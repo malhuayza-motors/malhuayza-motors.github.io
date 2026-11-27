@@ -7,11 +7,20 @@
       icono: '<path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 2v5h5M9 12h8M9 16h8M9 8h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
     { id: "carta-poder", ruta: "carta-poder/", titulo: "Carta de poder",
       desc: "Genera la carta para recoger la placa en la Cámara de Comercio, con los datos de la boleta, lista para imprimir.",
-      icono: '<rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 12h3M12.5 12h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 7V5.5M16 7V5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
+      icono: '<rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 12h3M12.5 12h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 7V5.5M16 7V5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
+    { id: "global-go", ruta: "global-go/", titulo: "Global Go",
+      desc: "Llena los documentos del financiamiento Global Go (pasos 1, 2, 4, 5 y acta de entrega) con los datos del cliente, listos para imprimir.",
+      icono: '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/><path d="M7 14.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
   ];
   var src = document.currentScript && document.currentScript.src;
   var BASE = src ? new URL("..", src).href : "./";
   window.MM = { herramientas: HERRAMIENTAS, base: BASE };
+
+  /* Al cargar archivos, que el explorador muestre todos los archivos (no solo "Archivos personalizados").
+     Cada herramienta revisa después si el archivo elegido le sirve. El selector del logo se deja como está. */
+  document.addEventListener("DOMContentLoaded", function(){
+    document.querySelectorAll('input[type="file"]').forEach(function(i){ if (i.id !== "logofile") i.removeAttribute("accept"); });
+  });
 
   var css = document.createElement("link");
   css.rel = "stylesheet"; css.href = BASE + "comun/portada.css";
