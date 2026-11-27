@@ -116,7 +116,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
     <section class="card">
       <p class="label">1 · Boleta de venta (opcional)</p>
       <div class="drop" id="drop" tabindex="0" role="button">
-        <strong>Carga el XML de la boleta</strong>
+        <strong>Carga el XML o el PDF de la boleta</strong>
         <p>Llena solo los datos del vehículo y del cliente</p>
       </div>
       <input type="file" id="xml" accept=".xml,text/xml" hidden>
@@ -187,6 +187,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
 <div class="toast" id="toast" hidden></div>
 
 <script src="config.js"></script>
+<script src="../comun/boleta-pdf.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 (function(){
@@ -369,7 +370,40 @@ function tipoNorm(t){
   if (/MOTOCICLETA|MOTO\b/.test(t)) return "MOTOCICLETA";
   return t;
 }
+async function loadPdf(f){
+  try {
+    toast("Leyendo el PDF…");
+    const r = await window.leerBoletaPdf(f), sp = r.specs || {};
+    const tieneVeh = !!(sp.CHASIS || sp.MOTOR || sp.VIN);
+    if (tieneVeh){
+      $("tipo").value = tipoNorm(sp._tipo || "");
+      $("marca").value = sp.MARCA || ""; $("modelo").value = sp.MODELO || "";
+      $("chasis").value = sp.CHASIS || sp.VIN || ""; $("motor").value = sp.MOTOR || "";
+      $("color").value = sp["COLOR ORIGINAL"] || sp.COLOR || ""; $("color2").value = sp["COLOR ACTUAL"] || "";
+    }
+    let aviso;
+    if (r.docTipo === "RUC" && /^20\d{9}$/.test(r.doc)){
+      setModo("empresa");
+      $("erazon").value = r.nombre; $("eruc").value = r.doc;
+      if (r.direccion) $("edom").value = r.direccion;
+      if (r.celular) $("ecel").value = celFmt(r.celular);
+      aviso = "Es una empresa: completa los datos del representante legal y revisa el domicilio fiscal.";
+    } else {
+      setModo("natural");
+      $("p1nombre").value = r.nombre;
+      $("p1dni").value = r.docTipo === "DNI" ? r.doc : (/^10\d{9}$/.test(r.doc) ? r.doc.slice(2,10) : "");
+      if (r.direccion) $("p1dom").value = r.direccion;
+      if (r.celular) $("p1cel").value = celFmt(r.celular);
+      aviso = "Revisa el nombre y completa el domicilio según el DNI.";
+    }
+    $("xmlok").hidden = false;
+    $("xmlok").textContent = `Datos tomados del PDF de ${r.serie || "la boleta"}. ${aviso}` + (tieneVeh ? "" : " No encontré chasis ni motor en la boleta.");
+    render();
+    toast("PDF leído");
+  } catch(e){ console.error(e); toast(e && e.message ? e.message : "No se pudo leer el PDF"); }
+}
 async function loadXml(f){
+  if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") return loadPdf(f);
   try {
     const doc = new DOMParser().parseFromString(decodeXml(await f.arrayBuffer()), "application/xml");
     const root = doc.documentElement;
