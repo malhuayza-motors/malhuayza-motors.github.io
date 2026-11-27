@@ -184,7 +184,7 @@ table.s-items{width:100%;border-collapse:collapse;font-variant-numeric:tabular-n
     <section class="card" aria-labelledby="lbl-carga">
       <p class="label" id="lbl-carga">1 · Cargar XML</p>
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Seleccionar archivos XML">
-        <strong>Arrastra aquí los XML</strong>
+        <strong>Arrastra aquí los XML o PDF</strong>
         <p>o toca para elegirlos · boletas, facturas y notas emitidas en SUNAT SOL</p>
       </div>
       <input type="file" id="file" accept=".xml,text/xml,application/xml" multiple hidden>
@@ -248,6 +248,7 @@ table.s-items{width:100%;border-collapse:collapse;font-variant-numeric:tabular-n
 <div class="pdfhost" id="pdfhost" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="../comun/boleta-pdf.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
@@ -579,7 +580,7 @@ function render(){
   }
   scaler.innerHTML = sheetHtml(c, c.ejemplo);
   $("tb-title").textContent = `${c.corto} ${c.id}`;
-  $("tb-sub").textContent = c.ejemplo ? "Ejemplo con datos ficticios · carga tus XML para reemplazarlo" : `${c.cliente.nombre} · ${fdate(c.fecha)} · ${MON[c.moneda]||c.moneda} ${money(c.tot.total)}`;
+  $("tb-sub").textContent = c.ejemplo ? "Ejemplo con datos ficticios · carga tus XML para reemplazarlo" : `${c.cliente.nombre} · ${fdate(c.fecha)} · ${MON[c.moneda]||c.moneda} ${money(c.tot.total)}` + (c.desdePdf ? " · leído del PDF (sin valor resumen): revisa los datos" : "");
   $("dl").disabled = !canDownload();
   fit();
 }
@@ -599,12 +600,13 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
 
 /* ---------- Carga de archivos ---------- */
 async function addFiles(files){
-  const xmls = [...files].filter(f => /\.xml$/i.test(f.name) || /xml/.test(f.type));
-  if (!xmls.length){ toast("Solo se aceptan archivos .xml"); return; }
+  const esPdf = f => /\.pdf$/i.test(f.name) || f.type === "application/pdf";
+  const xmls = [...files].filter(f => esPdf(f) || /\.xml$/i.test(f.name) || /xml/.test(f.type));
+  if (!xmls.length){ toast("Solo se aceptan archivos XML o PDF de SUNAT"); return; }
   let ok = 0, errs = [];
   for (const f of xmls){
     try {
-      const c = parseCpe(decodeXml(await f.arrayBuffer()), f.name);
+      const c = esPdf(f) ? await window.leerComprobantePdf(f) : parseCpe(decodeXml(await f.arrayBuffer()), f.name);
       docs = docs.filter(d => !d.ejemplo && !(d.id === c.id && d.emisor.ruc === c.emisor.ruc));
       docs.push(c); current = docs.length - 1; ok++;
     } catch(e){ errs.push(`${f.name}: ${e.message}`); }
