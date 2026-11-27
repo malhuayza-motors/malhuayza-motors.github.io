@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Financiamiento Global Go Malhuayza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Arimo:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* Layout: formulario a la izquierda, documentos tamaño carta a la derecha; al imprimir solo salen los documentos elegidos. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --stage:#D9DEE3; --soft:#F5F6F8; --warn:#9A5B00; --warn-bg:#FFF4DC;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --f-doc:Arial,Arimo,"Liberation Sans",Helvetica,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137;
+  --accent:#E2444E; --stage:#0B0D0F; --soft:#20252A; --warn:#F2B451; --warn-bg:#33270F; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:400px minmax(0,1fr);gap:16px;max-width:1500px;margin:0 auto;padding:16px}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.brandbar h1{font-family:var(--f-display);font-weight:700;font-size:28px;margin:0;line-height:1}
+.brandbar h1 span{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;cursor:pointer;background:var(--soft)}
+.drop:hover,.drop.over{border-color:var(--accent)}
+.drop strong{display:block;font-size:14.5px}
+.drop p{margin:0;color:var(--muted);font-size:12.5px}
+.ok{font-size:12.5px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+.f.full{grid-column:1/-1}
+.f input,.f select{font:inherit;font-size:13.5px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:8px 9px;width:100%}
+.f input.up{text-transform:uppercase}
+.f input:focus,.f select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.f input.miss,.f select.miss{border-color:var(--warn);background:var(--warn-bg)}
+.f input:disabled{opacity:.55}
+.check{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;font-size:13px}
+.check input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.checks{display:grid;grid-template-columns:1fr;gap:8px}
+.hint{font-size:11.5px;color:var(--muted);margin:0}
+.btn{font:inherit;font-weight:600;font-size:13.5px;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.toolbar b{font-family:var(--f-display);font-size:20px}
+.toolbar .sub{display:block;font-size:12px;color:var(--muted)}
+.toolbar .sub.warn{color:var(--warn);font-weight:600}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.stage{background:var(--stage);border-radius:10px;padding:20px;overflow:hidden}
+.scaler{transform-origin:top left;display:flex;flex-direction:column;gap:20px;width:816px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:13px;z-index:20;max-width:calc(100% - 32px)}
+
+/* ===== Documento (tamaño carta, márgenes de 1 pulgada como en Google Docs) ===== */
+.page{width:8.5in;height:11in;background:#fff;color:#000;font-family:var(--f-doc);font-size:11pt;line-height:1.15;
+  padding:0.85in 1in 0.7in;box-shadow:0 2px 14px rgba(0,0,0,.18);overflow:hidden;flex:none}
+.page p{margin:0 0 9pt}
+.page .r{text-align:right}
+.page .c{text-align:center}
+.page .j{text-align:justify;line-height:1.5}
+.page .t{text-align:center;font-weight:700;font-size:13pt;margin-bottom:16pt}
+.page .t14{text-align:center;font-weight:700;font-size:14pt;margin-bottom:18pt}
+.page .tu{text-decoration:underline}
+.page b{font-weight:700}
+.page .ph{background:#ffe9a8}
+.page table.tb{border-collapse:collapse;width:100%;margin:0 0 12pt}
+.page table.tb td{border:0.75pt solid #000;padding:4pt;text-align:center;height:20pt}
+.page table.ap td:first-child{width:10%}.page table.ap td:last-child{width:25%}
+.page .sig{display:flex;justify-content:space-between;align-items:flex-end;gap:24pt;margin-top:48pt}
+.page .sig .ln{flex:1;text-align:center}
+.page .sig .ln i{display:block;border-top:1px solid #000;margin:0 auto 4pt;width:220pt}
+.page .huella{width:82pt;height:96pt;border:1px solid #000;display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:0 4pt 4pt;font-size:9.5pt;flex:none}
+.page .two{display:flex;justify-content:space-around;margin-top:64pt;text-align:center}
+.page .two div{width:42%}
+.page .two i{display:block;border-top:1px solid #000;margin-bottom:4pt}
+.page .lines p{margin:0 0 12pt}
+.pdfhost{position:fixed;left:0;top:0;z-index:-5;pointer-events:none;background:#fff}
+.pdfhost:empty{display:none}
+
+@media print{
+  @page{size:letter;margin:0}
+  body{background:#fff}
+  .side,.toolbar,.toast{display:none!important}
+  .app{display:block;padding:0;max-width:none}
+  .stage{background:none;padding:0;border-radius:0}
+  .scaler{transform:none!important;height:auto!important;margin:0!important;gap:0;width:auto}
+  .page{box-shadow:none;break-after:page}
+  .page:last-child{break-after:auto}
+  .page .ph{background:none}
+}
+</style>
+</head>
+<body data-tool="global-go">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<div class="app">
+  <aside class="side">
+    <div class="brandbar"><h1>Financiamiento <span>Global Go</span></h1></div>
+
+    <section class="card">
+      <p class="label">1 · Boleta o factura (opcional)</p>
+      <div class="drop" id="drop" tabindex="0" role="button">
+        <strong>Carga el XML del comprobante</strong>
+        <p>Llena cliente, vehículo y comprobante. Revisa los datos después.</p>
+      </div>
+      <input type="file" id="xml" hidden>
+      <span class="ok" id="xmlok" hidden></span>
+    </section>
+
+    <section class="card">
+      <p class="label">2 · Cliente</p>
+      <div class="grid2">
+        <label class="f full">Nombres y apellidos (como en el DNI)<input class="up" id="nombre" placeholder="NOMBRES APELLIDO PATERNO MATERNO"></label>
+        <label class="f">Documento<select id="tdoc"><option value="DNI">DNI</option><option value="CE">Carné de extranjería</option></select></label>
+        <label class="f">Número<input id="doc" inputmode="numeric" maxlength="12"></label>
+        <label class="f">Es<select id="sexo"><option value="M">Hombre</option><option value="F">Mujer</option></select></label>
+        <label class="f">Estado civil<select id="ecivil"><option value="">— Elegir —</option><option>SOLTERO</option><option>CASADO</option><option>VIUDO</option><option>DIVORCIADO</option></select></label>
+        <label class="f full">Dirección (calle/jirón y número, Mz y Lt)<input class="up" id="dir" placeholder="JR. AGUILAR 840"></label>
+        <label class="f">Distrito<input class="up" id="dist" placeholder="AYACUCHO"></label>
+        <label class="f">Provincia<input class="up" id="prov" value="HUAMANGA"></label>
+        <label class="f">Departamento<input class="up" id="dep" value="AYACUCHO"></label>
+        <label class="f">Celular<input id="cel" inputmode="tel" placeholder="9xx xxx xxx"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="label">3 · Vehículo</p>
+      <div class="grid2">
+        <label class="f">Marca<input class="up" id="marca"></label>
+        <label class="f">Modelo<input class="up" id="modelo"></label>
+        <label class="f">Color<input class="up" id="color"></label>
+        <label class="f">Motor<input class="up" id="motor"></label>
+        <label class="f full">Chasis (VIN)<input class="up" id="chasis"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="label">4 · Comprobante que emitimos</p>
+      <div class="grid2">
+        <label class="f">Tipo<select id="ctipo"><option>BOLETA</option><option>FACTURA</option></select></label>
+        <label class="f">Serie-número<input class="up" id="cnum" placeholder="EB01-1950"></label>
+        <label class="f">Fecha<input type="date" id="cfecha"></label>
+        <label class="f">Importe total (S/)<input id="cimporte" inputmode="decimal" placeholder="6600"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <p class="label">5 · Transferencia (cuota inicial)</p>
+      <div class="grid2">
+        <label class="f">Código de operación<input id="tcod"></label>
+        <label class="f">Banco<input class="up" id="tbanco" value="INTERBANK"></label>
+        <label class="check f full" style="flex-direction:row;color:var(--fg)"><input type="checkbox" id="tmano">El código aún no llega: dejarlo para llenar a mano</label>
+        <label class="f">Fecha<input type="date" id="tfecha"></label>
+        <label class="f">Importe (S/)<input id="timporte" inputmode="decimal" placeholder="1320"></label>
+      </div>
+      <p class="hint">Este importe también va como cuota inicial (PASO 1) e importe total (PASO 2).</p>
+    </section>
+
+    <section class="card">
+      <p class="label">6 · Vendedor y firma</p>
+      <div class="grid2">
+        <label class="f">DNI del vendedor<input id="vdni" inputmode="numeric" maxlength="8"></label>
+        <label class="f">Ciudad de firma<input class="up" id="ciudad" value="AYACUCHO"></label>
+        <label class="f full">Fecha de los documentos<input type="date" id="fecha"></label>
+      </div>
+      <p class="hint">El acta de entrega siempre sale con la fecha en blanco para llenarla a mano.</p>
+    </section>
+
+    <section class="card">
+      <p class="label">7 · Documentos a imprimir</p>
+      <div class="checks">
+        <label class="check"><input type="checkbox" class="dsel" value="p1" checked>PASO 1 · Declaración jurada de pago de inicial</label>
+        <label class="check"><input type="checkbox" class="dsel" value="p2" checked>PASO 2 · Declaración jurada de medio de pago</label>
+        <label class="check"><input type="checkbox" class="dsel" value="p4" checked>PASO 4 · Carta poder SUNARP</label>
+        <label class="check"><input type="checkbox" class="dsel" value="p5" checked>PASO 5 · Carta Cámara de Comercio</label>
+        <label class="check"><input type="checkbox" class="dsel" value="acta" checked>Acta de entrega de moto (provincia)</label>
+      </div>
+      <button class="btn" id="limpiar" type="button">Nuevo cliente (borrar todo)</button>
+    </section>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div><b id="tt">Global Go</b><span class="sub" id="ts"></span></div>
+      <div class="btnrow">
+        <button class="btn" id="pdf" type="button">Descargar PDF</button>
+        <button class="btn primary" id="print" type="button">Imprimir</button>
+      </div>
+    </div>
+    <div class="stage" id="stage"><div class="scaler" id="scaler"></div></div>
+  </main>
+</div>
+<div class="pdfhost" id="pdfhost"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const G = Object.assign({razon:"INVERSIONES MALHUAYZA E.I.R.L.", ruc:"20534497351",
+  financiera:"COOPERATIVA DE AHORRO Y CREDITO PROMOTORA DE NEGOCIOS Y SERVICIOS", financieraRuc:"20523897048"}, window.GLOBALGO || {});
+
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const todayLima = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Lima",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const parts = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? {d:+m[3], m:MESES[+m[2]-1], y:m[1], dd:m[3], mm:m[2]} : null; };
+const larga = (v, del) => { const p = parts(v); return p ? `${p.d} de ${p.m} ${del ? "del" : "de"} ${p.y}` : ""; };
+const dmy = v => { const p = parts(v); return p ? `${p.dd}/${p.mm}/${p.y}` : ""; };
+const val = id => ($(id).value || "").trim();
+const up = s => s.toUpperCase();
+const titulo = s => s.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+function celFmt(s){ const d = s.replace(/\D/g,"").replace(/^51(?=9\d{8}$)/,""); return d.length === 9 ? d.replace(/(\d{3})(\d{3})(\d{3})/,"$1 $2 $3") : s; }
+function soles(s){
+  const n = parseFloat(String(s).replace(/[^\d.]/g,""));
+  return isNaN(n) ? "" : "S/ " + n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+const ph = (v, w) => v ? esc(v) : `<span class="ph">${"_".repeat(w || 14)}</span>`;
+const blank = w => "_".repeat(w);
+
+function state(){
+  const fem = $("sexo").value === "F";
+  const ec = $("ecivil").value;
+  const s = {
+    fem, nombre: up(val("nombre")), tdoc: $("tdoc").value, doc: val("doc").replace(/\s/g,""),
+    ecivil: ec ? (fem ? ec.replace(/O$/,"A") : ec) : "",
+    dir: up(val("dir")), dist: up(val("dist")), prov: up(val("prov")), dep: up(val("dep")), cel: celFmt(val("cel")),
+    marca: up(val("marca")), modelo: up(val("modelo")), color: up(val("color")), chasis: up(val("chasis")), motor: up(val("motor")),
+    ctipo: $("ctipo").value, cnum: up(val("cnum")), cfecha: dmy($("cfecha").value), cimporte: soles(val("cimporte")),
+    mano: $("tmano").checked, tcod: val("tcod"), tbanco: up(val("tbanco")), tfecha: dmy($("tfecha").value), timporte: soles(val("timporte")),
+    vdni: val("vdni").replace(/\D/g,""), ciudad: up(val("ciudad")) || "AYACUCHO",
+    fechaV: $("fecha").value,
+    sel: [...document.querySelectorAll(".dsel")].filter(c => c.checked).map(c => c.value)
+  };
+  s.cod = s.mano ? blank(12) : s.tcod;
+  return s;
+}
+
+/* ---------- Documentos ---------- */
+const firmaHuella = (txt, huella) => `<div class="sig"><div class="ln"><i></i>${txt}</div><div class="huella">${huella}</div></div>`;
+
+function paso1(s){
+  const p = parts(s.fechaV);
+  return `<div class="page">
+  <p class="t14">DECLARACIÓN JURADA DE PAGO DE INICIAL</p>
+  <p class="j">Yo, <b>${ph(s.nombre,30)}</b>, con documento de identidad <b>${esc(s.tdoc)}</b> número <b>${ph(s.doc,10)}</b>, de estado civil <b>${ph(s.ecivil,12)}</b>, con domicilio en <b>${ph(s.dir,24)}, DISTRITO DE ${ph(s.dist,12)}, PROVINCIA DE ${ph(s.prov,12)}, DEPARTAMENTO DE ${ph(s.dep,12)}</b>.</p>
+  <p class="j">Declaro bajo juramento haber pagado a:</p>
+  <p class="j"><b>${esc(G.razon)}</b> con RUC <b>${esc(G.ruc)}</b>, la cantidad de <b>${ph(s.timporte,12)}</b>, por concepto de pago del 100% de la CUOTA INICIAL por la compra del vehículo Marca <b>${ph(s.marca,10)}</b>, Modelo <b>${ph(s.modelo,10)}</b>, Color <b>${ph(s.color,10)}</b>.</p>
+  <p class="j">Me someto a todas las acciones legales en caso de falsedad genérica en la presente declaración.</p>
+  <p class="r" style="margin-top:14pt"><b>${esc(s.ciudad)}</b>, <b>${ph(p && String(p.d),4)}</b> de <b>${ph(p && p.m,10)}</b> de <b>${ph(p && p.y,6)}</b></p>
+  ${firmaHuella("Firma del Declarante", "Huella índice derecho")}
+</div>`;
+}
+
+function paso2(s){
+  return `<div class="page">
+  <p class="r">${esc(titulo(s.ciudad))}, ${ph(larga(s.fechaV),18)}</p>
+  <p class="t tu">DECLARACION JURADA DE MEDIO DE PAGO</p>
+  <p>Señores</p>
+  <p><b>SUPERINTENDENCIA NACIONAL DE LOS REGISTROS PUBLICOS</b></p>
+  <p>Registro de Propiedad Vehicular</p>
+  <p class="tu">Presente. -</p>
+  <p class="j">La empresa <b>${esc(G.razon)}</b> identificada con RUC Nº ${esc(G.ruc)}, en su calidad de <b>VENDEDOR</b> y <b>${ph(s.nombre,30)}</b> en su calidad de <b>COMPRADOR</b>; declaramos la compra del vehículo:</p>
+  <table class="tb"><tr><td><b>${esc(s.ctipo)}</b></td><td><b>FECHA</b></td><td><b>IMPORTE</b></td></tr>
+  <tr><td>${ph(s.cnum,12)}</td><td>${ph(s.cfecha,10)}</td><td>${ph(s.cimporte,10)}</td></tr></table>
+  <p><b class="tu">FORMA DE CANCELACION:</b></p>
+  <p class="j">La persona compradora ha efectuado la cancelación de la ${esc(s.ctipo)} indicada mediante el uso del medio de pago siguiente:</p>
+  <table class="tb"><tr><td><b>MEDIO DE PAGO</b></td><td><b>CÓDIGO</b></td><td><b>FECHA</b></td><td><b>BANCO</b></td><td><b>IMPORTE</b></td></tr>
+  <tr><td>TRANSFERENCIA</td><td>${s.mano ? esc(s.cod) : ph(s.cod,10)}</td><td>${ph(s.tfecha,10)}</td><td>${ph(s.tbanco,10)}</td><td>${ph(s.timporte,10)}</td></tr>
+  <tr><td></td><td></td><td></td><td></td><td></td></tr>
+  <tr><td><b>IMPORTE TOTAL</b></td><td><b>${ph(s.timporte,10)}</b></td><td></td><td></td><td></td></tr></table>
+  <div class="lines"><p>Aclaraciones: ${blank(58)}</p><p>${blank(72)}</p></div>
+  <p class="j">De conformidad con lo declarado, nos responsabilizamos por la información del presente documento.</p>
+  <p>Por lo que agradeceré proceder a la inscripción correspondiente.</p>
+  <p>Atentamente,</p>
+  <div class="two"><div><i></i><b>VENDEDOR</b><br>DNI N° ${ph(s.vdni,10)}</div><div><i></i><b>COMPRADOR</b><br>FIRMA Y HUELLA</div></div>
+</div>`;
+}
+
+function paso4(s){
+  return `<div class="page">
+  <p class="t14 tu">CARTA PODER</p>
+  <p class="r">${esc(titulo(s.ciudad))}, ${ph(larga(s.fechaV, true),18)}</p>
+  <p>Señores:</p>
+  <p><b>OFICINA REGISTRAL DE AYACUCHO</b></p>
+  <p><b>REGISTRO DE PROPIEDAD VEHICULAR</b></p>
+  <p class="tu">CIUDAD. -</p>
+  <p class="j">Yo, <b>${ph(s.nombre,30)}</b> ${s.fem ? "identificada" : "identificado"} con ${esc(s.tdoc)}. Nº <b>${ph(s.doc,10)}</b> ${s.fem ? "DOMICILIADA" : "DOMICILIADO"} EN ${ph(s.dir,24)}, DISTRITO DE ${ph(s.dist,12)}, PROVINCIA DE ${ph(s.prov,12)} Y DEPARTAMENTO DE ${ph(s.dep,12)}. Doy valor legal al poder que otorgo a favor de:</p>
+  <table class="tb ap"><tr><td><b>Nº</b></td><td><b>NOMBRES Y APELLIDOS</b></td><td><b>DNI</b></td></tr>
+  <tr><td>1</td><td></td><td></td></tr><tr><td>2</td><td></td><td></td></tr><tr><td>3</td><td></td><td></td></tr></table>
+  <p class="j">Domiciliados en Jr. Hermilio Valdizan ____, – HUÁNUCO, para que en mi nombre y Representación individualmente y cada uno de ellos según sea el caso indistintamente y a sola firma suscriba el formato de inmatriculación. Electrónico. Según Resolución No 039 – 2013 – SUNARP / SN., del <b>MARCA: ${ph(s.marca,10)}, MODELO: ${ph(s.modelo,10)} COLOR: ${ph(s.color,10)}, CHASIS: ${ph(s.chasis,18)} MOTOR: ${ph(s.motor,14)}</b>. Se deja constancia que este poder no puede ser tachado de Insuficiente en esta representación que le confiero y que cualquier facultad que pudiera no estar taxativamente mencionada debe ser considerada como conferida, pueda presentar dicho Expediente y recoger la respectiva Tarjeta de Propiedad.</p>
+  <p class="j">Agradezco su atención y solicito se sirvan brindarle las facilidades del caso a mi representante.</p>
+  <p>Atentamente,</p>
+  ${firmaHuella("<b>PODERDANTE</b>", "<b>HUELLA<br>OBLIGATORIO</b>")}
+</div>`;
+}
+
+function paso5(s){
+  return `<div class="page">
+  <p class="r">${esc(titulo(s.ciudad))}, ${ph(larga(s.fechaV),18)}.</p>
+  <p>Señores</p>
+  <p><b>CÁMARA DE COMERCIO E INDUSTRIAS DE AYACUCHO.</b></p>
+  <p>Oficina de entrega de Placas de Rodaje</p>
+  <p class="tu">Presente. -</p>
+  <p class="j">Yo, <b>${ph(s.nombre,30)}</b> ${s.fem ? "identificada" : "identificado"} con ${esc(s.tdoc)} Nº <b>${ph(s.doc,10)}</b>, con domicilio en ${ph(s.dir,24)} - ${ph(s.dist,12)} y Nº de celular ${ph(s.cel,12)}, ${s.fem ? "propietaria" : "propietario"} del vehículo <b>MARCA: ${ph(s.marca,10)}, MODELO: ${ph(s.modelo,10)} COLOR: ${ph(s.color,10)}, CHASIS: ${ph(s.chasis,18)} MOTOR: ${ph(s.motor,14)}</b>, tengo a bien dirigirme a ustedes con el objeto de conferir poder específico para que, en mi nombre y representación, las personas que a continuación se mencionan, puedan, indistintamente cualquiera de ellas, apersonarse a sus oficinas con el objeto de recoger la PLACA única nacional de rodaje Nº ............................, asignada al vehículo de mi propiedad antes señalado, así como suscribir la constancia de entrega correspondiente.</p>
+  <p>Los apoderados designados mediante la presente carta son:</p>
+  <table class="tb ap"><tr><td><b>Nº</b></td><td><b>NOMBRES Y APELLIDOS</b></td><td><b>DNI</b></td></tr>
+  <tr><td>1</td><td></td><td></td></tr><tr><td>2</td><td></td><td></td></tr></table>
+  <p class="j">Asimismo, a través de la presente carta autorizo a la ASOCIACIÓN AUTOMOTRIZ DEL PERÚ a llevar a cabo todas las verificaciones necesarias, ya sea en forma previa o posterior a la entrega de la placa de rodaje antes indicada, a efectos de verificar la veracidad de la información y la firma consignada.</p>
+  <p class="j">En consecuencia, agradeciéndoles por la atención prestada, quedo de ustedes.</p>
+  <p>Atentamente,</p>
+  <div class="sig" style="margin-top:20pt;align-items:flex-start">
+    <div class="lines" style="margin-top:30pt"><p>Firma: ____________________________</p><p>Nombres: __________________________</p><p>Apellidos: _________________________</p><p>Doc. de identidad: _________________</p></div>
+    <div class="huella">Huella</div>
+  </div>
+</div>`;
+}
+
+function acta(s){
+  return `<div class="page">
+  <p class="t14">ACTA DE ENTREGA DE MOTO (PROVINCIA)</p>
+  <p class="j">Yo, <b>${ph(s.nombre,30)}</b>, con documento de identidad <b>${esc(s.tdoc)}</b> número <b>${ph(s.doc,10)}</b> (en adelante “EL COMPRADOR”)</p>
+  <p class="j">Suscribe la presente en los términos y condiciones siguientes:</p>
+  <p><b>PRIMERA: ANTECEDENTES</b></p>
+  <p class="j">1. Mediante transferencia de fecha <b>${ph(s.cfecha,10)}</b>, la empresa <b>${esc(G.razon)}</b> con RUC <b>${esc(G.ruc)}</b>, (en adelante “EL VENDEDOR”), transfirió la propiedad de EL MUEBLE con Número de motor <b>${ph(s.motor,14)}</b> y número de Serie/Chasis <b>${ph(s.chasis,18)}</b>.</p>
+  <p class="j">2. EL COMPRADOR adquirió EL MUEBLE a través de un financiamiento no bancario otorgado por ${esc(G.financiera)}, con RUC N° ${esc(G.financieraRuc)}.</p>
+  <p><b>SEGUNDA: OBJETO</b></p>
+  <p class="j">1. Mediante el presente documento, EL COMPRADOR declara que recibió de EL VENDEDOR la posesión de EL MUEBLE, siendo que la entrega se realiza por común acuerdo de ambas partes. A partir de la entrega, EL COMPRADOR asume toda la responsabilidad por EL MUEBLE.</p>
+  <p class="j">2. En ese sentido, <b>EL COMPRADOR</b> procede a firmar la presente Acta de recepción, en señal de conformidad.</p>
+  <p><b>TERCERA: RATIFICACION</b></p>
+  <p class="j"><b>EL COMPRADOR</b> ratifica todos y cada uno de los términos y condiciones de <b>EL CONTRATO</b>, siempre que no se oponga al presente documento.</p>
+  <p class="j">Firmado en <b>${esc(s.ciudad)}</b>, el ${blank(6)} de ${blank(14)} de ${blank(8)} en señal de conformidad.</p>
+  ${firmaHuella("Firma del Comprador", "Huella índice derecho")}
+</div>`;
+}
+
+const DOCS = {p1:["PASO 1", paso1], p2:["PASO 2", paso2], p4:["PASO 4", paso4], p5:["PASO 5", paso5], acta:["Acta", acta]};
+const pagesHtml = s => s.sel.map(k => DOCS[k][1](s)).join("");
+
+/* ---------- Vista previa y validación ---------- */
+const REQ = [["nombre","nombre"],["doc","número de documento"],["ecivil","estado civil"],["dir","dirección"],["dist","distrito"],["prov","provincia"],["dep","departamento"],["cel","celular"],
+  ["marca","marca"],["modelo","modelo"],["color","color"],["chasis","chasis"],["motor","motor"],
+  ["cnum","serie-número"],["cfecha","fecha del comprobante"],["cimporte","importe del comprobante"],
+  ["tcod","código de operación"],["tfecha","fecha de la transferencia"],["tbanco","banco"],["timporte","importe de la transferencia"],["vdni","DNI del vendedor"],["fecha","fecha de los documentos"]];
+function render(){
+  const s = state();
+  $("scaler").innerHTML = s.sel.length ? pagesHtml(s) : `<div style="padding:60px 20px;text-align:center;color:var(--muted);width:816px">Elige al menos un documento.</div>`;
+  const miss = [];
+  REQ.forEach(([id, lab]) => {
+    let bad = !val(id);
+    if (id === "tcod" && s.mano) bad = false;
+    if (id === "doc" && s.tdoc === "DNI" && !bad) bad = !/^\d{8}$/.test(s.doc);
+    if (id === "vdni" && !bad) bad = !/^\d{8}$/.test(s.vdni);
+    $(id).classList.toggle("miss", bad);
+    if (bad) miss.push(lab);
+  });
+  $("tcod").disabled = s.mano;
+  $("tt").textContent = s.sel.length ? `${s.sel.length} ${s.sel.length === 1 ? "documento" : "documentos"} · ${s.sel.map(k => DOCS[k][0]).join(", ")}` : "Sin documentos";
+  $("ts").textContent = miss.length ? `Falta: ${miss.join(", ")}` : `Listo para imprimir${s.nombre ? " · " + s.nombre : ""}`;
+  $("ts").className = "sub" + (miss.length ? " warn" : "");
+  const n1 = parseFloat(val("cimporte").replace(/[^\d.]/g,"")), n2 = parseFloat(val("timporte").replace(/[^\d.]/g,""));
+  if (!miss.length && n1 && n2 && n2 > n1) { $("ts").textContent = "Ojo: la transferencia es mayor que el comprobante"; $("ts").className = "sub warn"; }
+  $("print").disabled = $("pdf").disabled = !s.sel.length;
+  fit();
+}
+function fit(){
+  const sc = $("scaler"), avail = $("stage").clientWidth - 40;
+  const k = Math.min(1, avail / 816);
+  sc.style.transform = ""; sc.style.height = ""; sc.style.marginBottom = "";
+  const h = sc.offsetHeight;
+  sc.style.transform = `scale(${k})`;
+  sc.style.height = h + "px";
+  sc.style.marginBottom = (h * (k - 1)) + "px";
+}
+window.addEventListener("resize", fit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+const side = document.querySelector(".side");
+side.addEventListener("input", render);
+side.addEventListener("change", render);
+
+function reset(){
+  side.querySelectorAll("input:not([type=checkbox]):not([type=date])").forEach(i => i.value = "");
+  side.querySelectorAll("select").forEach(s => s.selectedIndex = 0);
+  $("prov").value = "HUAMANGA"; $("dep").value = "AYACUCHO"; $("tbanco").value = "INTERBANK"; $("ciudad").value = "AYACUCHO";
+  $("tmano").checked = false;
+  ["fecha","cfecha","tfecha"].forEach(id => $(id).value = todayLima());
+  document.querySelectorAll(".dsel").forEach(c => c.checked = true);
+  $("xmlok").hidden = true;
+}
+$("limpiar").onclick = () => { reset(); render(); };
+
+/* ---------- Autollenado desde el XML (SUNAT) ---------- */
+const ch = (el, n) => { if (!el) return null; for (const c of el.children) if (c.localName === n) return c; return null; };
+const path = (el, p) => p.split("/").reduce((e, n) => ch(e, n), el);
+const tx = el => el ? el.textContent.replace(/\s+/g," ").trim() : "";
+function decodeXml(buf){
+  const head = new TextDecoder("latin1").decode(new Uint8Array(buf.slice(0,200)));
+  const m = head.match(/encoding=["']([\w-]+)["']/i);
+  let t;
+  try { t = new TextDecoder(m ? m[1] : "utf-8").decode(buf); } catch(e){ t = new TextDecoder().decode(buf); }
+  if (m && !/utf-?8/i.test(m[1])){ try { const u = new TextDecoder("utf-8", {fatal:true}).decode(buf); if (/[^\x00-\x7F]/.test(u)) t = u; } catch(e){} }
+  return t;
+}
+const KEYS = "MARCA|MODELO|CHASIS|VIN|MOTOR|COLOR ORIGINAL|COLOR ACTUAL|COLOR|DUA|AÑO DE FABRICACIÓN|AÑO MODELO|AÑO|PLACA|SERIE|CILINDRADA";
+function specs(d){
+  const hits = [...d.matchAll(new RegExp("\\b(" + KEYS + ")\\s*:\\s*", "gi"))];
+  const out = {};
+  hits.forEach((h,i) => { const k = h[1].toUpperCase(); if (!out[k]) out[k] = d.slice(h.index + h[0].length, i+1 < hits.length ? hits[i+1].index : d.length).trim().replace(/[,;]$/,""); });
+  return out;
+}
+async function loadFile(f){
+  try {
+    if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") { toast("Por ahora carga el XML: la lectura del PDF aún no está disponible"); return; }
+    const doc = new DOMParser().parseFromString(decodeXml(await f.arrayBuffer()), "application/xml");
+    const root = doc.documentElement;
+    if (doc.getElementsByTagName("parsererror").length || root.localName !== "Invoice") throw 0;
+    const lines = [...root.children].filter(c => c.localName === "InvoiceLine");
+    let sp = null;
+    for (const l of lines){ const s = specs(tx(path(l,"Item/Description"))); if (s.CHASIS || s.MOTOR || s.VIN){ sp = s; break; } }
+    if (sp){
+      $("marca").value = sp.MARCA || ""; $("modelo").value = sp.MODELO || "";
+      $("chasis").value = sp.CHASIS || sp.VIN || ""; $("motor").value = sp.MOTOR || "";
+      $("color").value = sp["COLOR ACTUAL"] || sp["COLOR ORIGINAL"] || sp.COLOR || "";
+    }
+    const tipo = tx(ch(root,"InvoiceTypeCode"));
+    $("ctipo").value = tipo === "01" ? "FACTURA" : "BOLETA";
+    $("cnum").value = tx(ch(root,"ID"));
+    const fe = tx(ch(root,"IssueDate")); if (/^\d{4}-\d{2}-\d{2}$/.test(fe)) $("cfecha").value = fe;
+    const tot = parseFloat(tx(path(root,"LegalMonetaryTotal/PayableAmount"))); if (!isNaN(tot)) $("cimporte").value = tot.toFixed(2);
+    const cp = path(root,"AccountingCustomerParty/Party"), idEl = path(cp,"PartyIdentification/ID");
+    const docNum = tx(idEl), scheme = idEl ? idEl.getAttribute("schemeID") : "";
+    $("nombre").value = tx(path(cp,"PartyLegalEntity/RegistrationName"));
+    if (scheme === "4"){ $("tdoc").value = "CE"; $("doc").value = docNum; }
+    else { $("tdoc").value = "DNI"; $("doc").value = scheme === "1" ? docNum : (/^10\d{9}$/.test(docNum) ? docNum.slice(2,10) : ""); }
+    const addr = path(cp,"PartyLegalEntity/RegistrationAddress");
+    const line = tx(path(addr,"AddressLine/Line"));
+    if (line) $("dir").value = line;
+    const dist = tx(ch(addr,"District")), prov = tx(ch(addr,"CityName")), dep = tx(ch(addr,"CountrySubentity"));
+    if (dist && dist !== "-") $("dist").value = dist;
+    if (prov && prov !== "-") $("prov").value = prov;
+    if (dep && dep !== "-") $("dep").value = dep;
+    const notes = [...root.children].filter(c => c.localName === "Note").map(tx).join(" ");
+    const cel = notes.match(/\b9\d{2}\s?\d{3}\s?\d{3}\b/); if (cel) $("cel").value = celFmt(cel[0]);
+    $("xmlok").hidden = false;
+    $("xmlok").textContent = `Datos tomados de ${tx(ch(root,"ID"))}. Revisa la dirección (separa distrito, provincia y departamento) y completa estado civil, celular, transferencia y DNI del vendedor.` + (sp ? "" : " No encontré chasis ni motor en el comprobante.");
+    render();
+  } catch(e){ toast("Ese archivo no es un XML de boleta o factura de SUNAT"); }
+}
+const drop = $("drop");
+drop.onclick = () => $("xml").click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("xml").click(); } };
+$("xml").onchange = e => { if (e.target.files[0]) loadFile(e.target.files[0]); e.target.value = ""; };
+["dragover","dragenter"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) drop.classList.remove("over"); });
+document.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer?.files?.[0]; if (f) loadFile(f); });
+
+/* ---------- Imprimir y PDF ---------- */
+$("print").onclick = () => window.print();
+$("pdf").onclick = async () => {
+  const s = state(), btn = $("pdf"), host = $("pdfhost");
+  if (!s.sel.length) return;
+  btn.disabled = true; btn.textContent = "Generando…";
+  try {
+    host.innerHTML = '<div id="pdfdoc" style="width:8.5in;background:#fff">' + pagesHtml(s).replace(/class="ph"/g, 'class="phx"') + '</div>';
+    host.querySelectorAll(".page").forEach((p, i) => { p.style.boxShadow = "none"; if (i) p.classList.add("brk"); });
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const name = ("Global Go - " + (s.nombre || "SIN NOMBRE")).replace(/[\\/:*?"<>|]+/g," ").slice(0,140) + ".pdf";
+    await html2pdf().set({
+      margin: 0, filename: name, image: {type:"jpeg", quality:0.97},
+      html2canvas: {scale:2, backgroundColor:"#ffffff", scrollX:0, scrollY:0, x:0, y:0, windowWidth:816},
+      jsPDF: {unit:"in", format:"letter", orientation:"portrait"},
+      pagebreak: {mode:["css"], before:".brk"}
+    }).from($("pdfdoc")).save();
+    toast("PDF descargado");
+  } catch(e){ console.error(e); toast("No se pudo generar el PDF. Usa Imprimir → Guardar como PDF."); }
+  finally { host.innerHTML = ""; btn.disabled = false; btn.textContent = "Descargar PDF"; }
+};
+
+let tt;
+function toast(m){ const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4200); }
+reset();
+render();
+})();
+</script>
+</body>
+</html>
