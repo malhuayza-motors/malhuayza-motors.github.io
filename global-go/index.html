@@ -111,7 +111,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
     <section class="card">
       <p class="label">1 · Boleta o factura (opcional)</p>
       <div class="drop" id="drop" tabindex="0" role="button">
-        <strong>Carga el XML del comprobante</strong>
+        <strong>Carga el XML o el PDF del comprobante</strong>
         <p>Llena cliente, vehículo y comprobante. Revisa los datos después.</p>
       </div>
       <input type="file" id="xml" hidden>
@@ -205,6 +205,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
 <div class="toast" id="toast" hidden></div>
 
 <script src="config.js"></script>
+<script src="../comun/boleta-pdf.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 (function(){
@@ -423,7 +424,7 @@ function specs(d){
 }
 async function loadFile(f){
   try {
-    if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") { toast("Por ahora carga el XML: la lectura del PDF aún no está disponible"); return; }
+    if (/\.pdf$/i.test(f.name) || f.type === "application/pdf") return loadPdf(f);
     const doc = new DOMParser().parseFromString(decodeXml(await f.arrayBuffer()), "application/xml");
     const root = doc.documentElement;
     if (doc.getElementsByTagName("parsererror").length || root.localName !== "Invoice") throw 0;
@@ -458,6 +459,30 @@ async function loadFile(f){
     $("xmlok").textContent = `Datos tomados de ${tx(ch(root,"ID"))}. Revisa la dirección (separa distrito, provincia y departamento) y completa estado civil, celular, transferencia y DNI del vendedor.` + (sp ? "" : " No encontré chasis ni motor en el comprobante.");
     render();
   } catch(e){ toast("Ese archivo no es un XML de boleta o factura de SUNAT"); }
+}
+async function loadPdf(f){
+  try {
+    toast("Leyendo el PDF…");
+    const r = await window.leerBoletaPdf(f), sp = r.specs || {};
+    if (sp.CHASIS || sp.MOTOR || sp.VIN){
+      $("marca").value = sp.MARCA || ""; $("modelo").value = sp.MODELO || "";
+      $("chasis").value = sp.CHASIS || sp.VIN || ""; $("motor").value = sp.MOTOR || "";
+      $("color").value = sp["COLOR ACTUAL"] || sp["COLOR ORIGINAL"] || sp.COLOR || "";
+    }
+    $("ctipo").value = r.tipo;
+    if (r.serie) $("cnum").value = r.serie;
+    if (r.fecha) $("cfecha").value = r.fecha;
+    if (r.total) $("cimporte").value = (+r.total).toFixed(2);
+    if (r.nombre) $("nombre").value = r.nombre;
+    if (r.docTipo === "CE"){ $("tdoc").value = "CE"; $("doc").value = r.doc; }
+    else { $("tdoc").value = "DNI"; $("doc").value = r.docTipo === "DNI" ? r.doc : (/^10\d{9}$/.test(r.doc) ? r.doc.slice(2,10) : ""); }
+    if (r.direccion) $("dir").value = r.direccion;
+    if (r.celular) $("cel").value = celFmt(r.celular);
+    $("xmlok").hidden = false;
+    $("xmlok").textContent = `Datos tomados del PDF de ${r.serie || "la boleta"}. Revisa todo y completa ${r.direccion ? "" : "dirección, "}estado civil, ${r.celular ? "" : "celular, "}transferencia y DNI del vendedor.` + ((sp.CHASIS || sp.MOTOR) ? "" : " No encontré chasis ni motor en el PDF.");
+    render();
+    toast("PDF leído");
+  } catch(e){ console.error(e); toast(e && e.message ? e.message : "No se pudo leer el PDF"); }
 }
 const drop = $("drop");
 drop.onclick = () => $("xml").click();
