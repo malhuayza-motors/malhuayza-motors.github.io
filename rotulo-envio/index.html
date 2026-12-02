@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rótulos de Envío Malhuayza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: formulario a la izquierda, hojas A4 a la derecha; al imprimir solo salen las hojas.
+   Cada rótulo mide 1/4 de A4 (105 x 148,5 mm) y va girado en horizontal. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --stage:#D9DEE3; --soft:#F5F6F8; --warn:#9A5B00; --warn-bg:#FFF4DC;
+  --okc:#17803D; --ok-bg:#E6F4EA;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --f-label:Anton,"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137;
+  --accent:#E2444E; --stage:#0B0D0F; --soft:#20252A; --warn:#F2B451; --warn-bg:#33270F;
+  --okc:#6FCF8E; --ok-bg:#16301F; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.45}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:400px minmax(0,1fr);gap:16px;max-width:1500px;margin:0 auto;padding:16px}
+@media (max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.brandbar h1{font-family:var(--f-display);font-weight:700;font-size:28px;margin:0;line-height:1}
+.brandbar h1 span{color:var(--accent)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500;min-width:0}
+.f.full{grid-column:1/-1}
+.f input,.f textarea{font:inherit;font-size:13.5px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:7px;padding:8px 9px;width:100%}
+.f textarea{resize:vertical;min-height:84px;font-size:13px}
+.f input:focus,.f textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.f input.miss{border-color:var(--warn);background:var(--warn-bg)}
+.hint{font-size:11.5px;color:var(--muted);margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:inherit;font-weight:600;font-size:13.5px;border-radius:8px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.sm{font-size:12.5px;padding:6px 10px}
+.btn.grow{flex:1}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:999px;padding:5px 10px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:4px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;padding:8px 6px;border-radius:6px;font-weight:600;font-size:13px;color:var(--muted)}
+.seg input:checked + span{background:var(--accent);color:var(--accent-fg)}
+.seg input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+.note{border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.4}
+.note.info{background:var(--ok-bg);color:var(--okc)}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.note b{font-weight:700}
+.note ul{margin:4px 0 0;padding-left:18px}
+.lote{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.lote li{display:flex;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.lote li span{flex:1;min-width:0;font-size:12.5px;line-height:1.3}
+.lote li small{display:block;color:var(--muted)}
+.lote li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.dot.on{background:#1FA052}.dot.err{background:var(--warn)}
+.hist{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto;margin:0;padding:0;list-style:none}
+.hist li{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0 6px}
+.hist li span{flex:1;min-width:0;font-size:12.5px;line-height:1.3}
+.hist li small{display:block;color:var(--muted)}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.toolbar b{font-family:var(--f-display);font-size:20px}
+.toolbar .sub{display:block;font-size:12px;color:var(--muted)}
+.toolbar .sub.warn{color:var(--warn);font-weight:600}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.stage{background:var(--stage);border-radius:10px;padding:20px;overflow:hidden}
+.scaler{transform-origin:top left;display:flex;flex-direction:column;gap:20px;width:210mm}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:var(--fg);color:var(--bg);padding:9px 14px;border-radius:8px;font-size:13px;z-index:20;max-width:92vw}
+.pdfhost{position:fixed;left:0;top:0;z-index:-5;pointer-events:none;background:#fff}
+.pdfhost:empty{display:none}
+
+/* ===== Hoja A4 y rótulos ===== */
+.page{position:relative;width:210mm;height:296mm;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);overflow:hidden;flex:none;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cut{position:absolute;border:0 dashed #B9BEC4}
+.cut.v{top:0;bottom:0;left:105mm;border-left-width:.25mm}
+.cut.h{left:0;right:0;top:148.5mm;border-top-width:.25mm}
+.cut.v1{top:0;height:148.5mm;left:105mm;border-left-width:.25mm}
+.cut.h1{left:0;width:105mm;top:148.5mm;border-top-width:.25mm}
+.slot{position:absolute;width:105mm;height:148.5mm;overflow:hidden}
+.slot .lbl{position:absolute;left:0;top:0;transform-origin:0 0;transform:translateY(148.5mm) rotate(-90deg)}
+
+.lbl{width:148.5mm;height:105mm;background:#fff;color:#0B0B0B;font-family:var(--f-label);text-transform:uppercase;font-weight:400;line-height:1}
+.lbl *{box-sizing:border-box}
+.lbl-top{position:absolute;left:3mm;right:3mm;top:2.5mm;height:21mm;display:flex;justify-content:center;align-items:center}
+.lbl-top img{height:20mm;width:auto;max-width:100%;display:block}
+.lbl-top .noimg{font-size:9mm;color:#E3141D}
+.lbl-tag{position:absolute;left:3mm;top:23mm;width:58mm;height:8mm}
+.lbl-tag img,.lbl-foot img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.lbl-tag span{position:absolute;left:2.4mm;top:0;height:8mm;display:flex;align-items:center;color:#fff;font-size:6mm;letter-spacing:.1mm}
+.lbl-t{position:absolute;left:3mm;top:31mm;width:142.5mm;border-collapse:collapse;table-layout:fixed}
+.lbl-t th,.lbl-t td{border:.55mm solid #E3141D;height:10.4mm;padding:0 2.4mm;vertical-align:middle;overflow:hidden}
+.lbl-t th{width:30mm;text-align:left;font-weight:400;font-size:4.4mm;color:#111}
+.lbl-t td{font-size:6.6mm}
+.lbl-t .v{display:block;white-space:nowrap;overflow:hidden;line-height:1.08}
+.lbl-t .v.wrap{white-space:normal;line-height:1}
+.lbl-foot{position:absolute;left:3mm;top:86mm;width:142.5mm;height:15.5mm;color:#fff}
+.lbl-foot .r1{position:absolute;left:8mm;top:0;height:15.5mm;display:flex;align-items:center;font-size:4mm}
+.lbl-foot .r2{position:absolute;left:30mm;right:8mm;top:0;height:15.5mm;display:flex;align-items:center;justify-content:center;font-size:4.4mm;white-space:nowrap}
+
+@media print{
+  @page{size:A4 portrait;margin:0}
+  body{background:#fff}
+  .side,.toolbar,.toast{display:none!important}
+  .app{display:block;padding:0;max-width:none}
+  .stage{background:none;padding:0;border-radius:0}
+  .scaler{transform:none!important;height:auto!important;margin:0!important;gap:0;width:auto}
+  .page{box-shadow:none;break-after:page}
+  .page:last-child{break-after:auto}
+}
+</style>
+</head>
+<body data-tool="rotulo-envio">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<div class="app">
+  <aside class="side">
+    <div class="brandbar"><h1>Rótulo de <span>envío</span></h1></div>
+
+    <section class="card">
+      <p class="label">1 · Pega el mensaje (opcional)</p>
+      <label class="f"><textarea id="msg" placeholder="Pega aquí el mensaje de WhatsApp con los datos del cliente. Ejemplo: DNI 70103639 Juan Torres Torre | Destino: San Miguel - Pucarumi | Agencia La Mar Autos | Cel. 949 050 816"></textarea></label>
+      <div class="row"><button class="btn primary grow" id="leer" type="button">Leer datos del mensaje</button></div>
+    </section>
+
+    <section class="card">
+      <p class="label" id="formtit">2 · Datos del destinatario</p>
+      <div id="clinote" hidden></div>
+      <div class="grid2">
+        <label class="f">DNI o RUC<input id="doc" inputmode="numeric" maxlength="11" placeholder="8 u 11 dígitos" autocomplete="off"></label>
+        <label class="f">Celular<input id="cel" inputmode="tel" placeholder="9xx xxx xxx" autocomplete="off"></label>
+        <label class="f full">Nombre<input id="nombre" list="dl-clientes" placeholder="Nombre y apellidos" autocomplete="off"></label>
+        <label class="f full">Destino<input id="destino" list="dl-destinos" placeholder="Ciudad - Lugar (ej. San Miguel - Ninabamba)" autocomplete="off"></label>
+        <label class="f full">Agencia (vacío = sin agencia)<input id="agencia" list="dl-agencias" placeholder="Sin agencia" autocomplete="off"></label>
+      </div>
+      <div class="chips" id="agchips" aria-label="Agencias frecuentes"></div>
+      <div class="row">
+        <button class="btn grow" id="agregar" type="button">+ Agregar otro rótulo</button>
+        <button class="btn" id="limpiar" type="button">Limpiar</button>
+      </div>
+      <datalist id="dl-clientes"></datalist><datalist id="dl-agencias"></datalist><datalist id="dl-destinos"></datalist>
+    </section>
+
+    <section class="card" id="lotecard" hidden>
+      <p class="label">Rótulos de este envío</p>
+      <ul class="lote" id="lote"></ul>
+      <button class="btn sm" id="nuevo" type="button">Nuevo envío (borrar todos)</button>
+    </section>
+
+    <section class="card">
+      <p class="label">3 · Rótulos por hoja</p>
+      <div class="seg" role="radiogroup" aria-label="Rótulos por hoja">
+        <label><input type="radio" name="modo" value="1" checked><span>1 por hoja</span></label>
+        <label><input type="radio" name="modo" value="4"><span>4 por hoja</span></label>
+      </div>
+      <p class="hint" id="modohint"></p>
+    </section>
+
+    <section class="card">
+      <p class="label">Google Sheet de clientes</p>
+      <div class="status"><span class="dot" id="dot"></span><span id="stxt">Sin conectar</span></div>
+      <p class="hint" id="shint">Conéctalo para que los clientes se guarden y se llenen solos con el DNI.</p>
+      <div id="conf" hidden>
+        <div class="grid2">
+          <label class="f full" id="apiwrap">URL de la aplicación (Apps Script)<input id="api" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+          <label class="f full">Clave del equipo<input id="clave" type="password" autocomplete="off"></label>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="btn primary grow" id="probar" type="button">Conectar</button><button class="btn" id="cancelar" type="button">Cancelar</button></div>
+      </div>
+      <div class="row" id="connbtns">
+        <button class="btn sm" id="conectar" type="button">Conectar</button>
+        <button class="btn sm" id="verhist" type="button" hidden>Últimos envíos</button>
+        <button class="btn sm" id="desconectar" type="button" hidden>Desconectar</button>
+      </div>
+      <ul class="hist" id="hist" hidden></ul>
+    </section>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <div><b id="tt">Rótulo de envío</b><span class="sub" id="ts"></span></div>
+      <div class="btnrow">
+        <button class="btn" id="pdf" type="button">Descargar PDF</button>
+        <button class="btn primary" id="print" type="button">Imprimir</button>
+      </div>
+    </div>
+    <div class="stage" id="stage"><div class="scaler" id="scaler"></div></div>
+  </main>
+</div>
+<div class="pdfhost" id="pdfhost"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CFG = window.ROTULO || {};
+const FIELDS = ["doc","nombre","cel","destino","agencia"];
+
+/* ---------- Memoria del navegador (puede no estar disponible) ---------- */
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("mm_rotulo_" + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem("mm_rotulo_" + k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem("mm_rotulo_" + k); } catch(e){} }
+};
+
+/* ---------- Texto ---------- */
+const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+const clean = s => String(s || "").replace(/\s+/g, " ").trim();
+const SMALL = new Set(["de","del","la","las","los","y","e","da","van","von"]);
+function cap(w){ return w ? w.charAt(0).toLocaleUpperCase("es") + w.slice(1) : w; }
+function nombreFmt(s){
+  return clean(s).toLocaleLowerCase("es").split(" ").map((w, i) => (i && SMALL.has(w)) ? w : w.split("-").map(cap).join("-")).join(" ");
+}
+function lugarFmt(s){
+  return clean(s).toLocaleLowerCase("es").split(" ").map(w => /^(de|del|y)$/.test(w) ? w : cap(w)).join(" ").replace(/^./, c => c.toLocaleUpperCase("es"));
+}
+function celFmt(s){
+  const d = String(s || "").replace(/\D/g, "").replace(/^51(?=9\d{8}$)/, "");
+  return d.length === 9 ? d.replace(/(\d{3})(\d{3})(\d{3})/, "$1 $2 $3") : clean(s);
+}
+const docClean = s => String(s || "").replace(/\D/g, "");
+
+/* Ciudades conocidas: sirven para ordenar el destino como "CIUDAD - LUGAR". */
+const CIUDADES = ["san miguel","tambo","huanta","la mar","andahuaylas","huamanga","ayacucho","cangallo","vilcashuaman","puquio","lucanas",
+  "coracora","pichari","kimbiri","san francisco","samugari","santa rosa","ayna","llochegua","sivia","chincheros","abancay","lima","ica",
+  "nazca","huancayo","cusco","quinua","vinchos","huancapi","querobamba","pausa","andamarca","chungui","anco","tambillo","socos"].sort((a,b) => b.length - a.length);
+function destinoFmt(s){
+  s = clean(s); if (!s) return "";
+  let parts = s.split(/\s*(?:,|\s-\s|–|—|\/)\s*/).filter(Boolean);
+  if (parts.length === 1){
+    const n = norm(s), words = s.split(" ");
+    for (const c of CIUDADES){
+      const k = c.split(" ").length;
+      if (words.length > k && norm(words.slice(-k).join(" ")) === c){ parts = [words.slice(-k).join(" "), words.slice(0, -k).join(" ")]; break; }
+      if (words.length > k && norm(words.slice(0, k).join(" ")) === c){ parts = [words.slice(0, k).join(" "), words.slice(k).join(" ")]; break; }
+    }
+    void n;
+  } else if (parts.length === 2){
+    const a = CIUDADES.some(c => norm(parts[0]).includes(c)), b = CIUDADES.some(c => norm(parts[1]) === c);
+    if (!a && b) parts = [parts[1], parts[0]];
+  }
+  return parts.map(lugarFmt).join(" - ");
+}
+function agenciaFmt(s){
+  s = clean(s); if (!s) return "";
+  const hit = agenciasTodas().find(a => norm(a) === norm(s));
+  if (hit) return hit;
+  return lugarFmt(s).replace(/\b(Sac|Eirl|Srl|Sa|Saa|Sl)\b\.?/g, m => m.replace(".", "").toUpperCase());
+}
+
+/* ---------- Leer el mensaje de WhatsApp ---------- */
+const K_DOC = /^(?:dni|ruc|doc(?:umento)?|d\.n\.i\.?)\b[\s.:#nº°-]*/i;
+const K_CEL = /^(?:cel(?:ular)?|n[uú]mero|nro|telf?|tel[eé]fono|whats?app|wsp|movil|m[oó]vil)\b[\s.:#nº°-]*/i;
+const K_DEST = /^(?:destino|direcci[oó]n|lugar|ciudad|enviar\s+a|env[ií]o\s+a|para)\b[\s.:-]*/i;
+const K_AG = /^(?:agencia|empresa|transporte|transportes|courier|por)\b[\s.:-]*/i;
+const K_NOM = /^(?:nombre|nombres|cliente|destinatario|sr\.?|sra\.?|se[nñ]or(?:a)?)\b[\s.:-]*/i;
+function parseMsg(txt){
+  const out = {}; const sueltos = []; let sinAgencia = false;
+  const segs = String(txt || "").split(/\n|\||;|\t/).map(clean).filter(Boolean);
+  for (let seg of segs){
+    if (/^sin\s+agencia\.?$/i.test(seg) || /\bsin\s+agencia\b/i.test(seg)){ sinAgencia = true; seg = clean(seg.replace(/\bsin\s+agencia\b\.?/i, "")); if (!seg) continue; }
+    const mc = seg.match(/(?:\+?51[\s.-]?)?(?<!\d)(9\d{2})[\s.-]?(\d{3})[\s.-]?(\d{3})(?!\d)/);
+    if (mc && !out.cel){ out.cel = mc[1] + " " + mc[2] + " " + mc[3]; seg = clean(seg.replace(mc[0], " ")); }
+    const md = seg.match(/(?<!\d)(\d{11}|\d{8})(?!\d)/);
+    if (md && !out.doc){ out.doc = md[1]; seg = clean(seg.replace(md[0], " ")); }
+    seg = clean(seg.replace(K_DOC, "").replace(K_CEL, "").replace(/\b(?:dni|ruc|cel(?:ular)?\.?)\s*[:.]?\s*$/i, ""));
+    seg = seg.replace(/^[\s.:,-]+|[\s.:,-]+$/g, "");
+    if (!seg || !/[a-záéíóúñü]/i.test(seg)) continue;
+    if (K_DEST.test(seg)){ out.destino = seg.replace(K_DEST, ""); continue; }
+    if (K_AG.test(seg)){ out.agencia = seg.replace(K_AG, ""); continue; }
+    if (K_NOM.test(seg)){ out.nombre = seg.replace(K_NOM, ""); continue; }
+    sueltos.push(seg);
+  }
+  for (const s of sueltos){
+    if (!out.nombre) out.nombre = s;
+    else if (!out.destino) out.destino = s;
+    else if (!out.agencia && !sinAgencia) out.agencia = s;
+  }
+  if (sinAgencia) out.agencia = "";
+  return {
+    doc: out.doc || "", nombre: out.nombre ? nombreFmt(out.nombre) : "", cel: out.cel ? celFmt(out.cel) : "",
+    destino: out.destino ? destinoFmt(out.destino) : "", agencia: out.agencia ? agenciaFmt(out.agencia) : "",
+    vistos: {doc: !!out.doc, nombre: !!out.nombre, cel: !!out.cel, destino: !!out.destino, agencia: out.agencia != null || sinAgencia}
+  };
+}
+
+/* ---------- Estado ---------- */
+const S = {
+  lote: store.get("lote", []),
+  modo: store.get("modo", 1) === 4 ? 4 : 1,
+  clientes: store.get("clientes", []),
+  agencias: store.get("agencias", []),
+  api: store.get("api", "") || CFG.api || "",
+  clave: store.get("clave", ""),
+  conectado: false
+};
+function agenciasTodas(){
+  const seen = new Map();
+  (CFG.agencias || []).concat(S.agencias, S.clientes.map(c => c.agencia)).forEach(a => { a = clean(a); if (a && !seen.has(norm(a))) seen.set(norm(a), a); });
+  return [...seen.values()];
+}
+const cur = () => ({ doc: docClean($("doc").value), nombre: clean($("nombre").value), cel: celFmt($("cel").value), destino: clean($("destino").value), agencia: clean($("agencia").value) });
+function setForm(d){ FIELDS.forEach(k => $(k).value = d[k] || ""); }
+function rotulos(){ const c = cur(); return S.lote.concat(c.nombre || c.doc || c.cel || c.destino ? [c] : []); }
+
+/* ---------- Clientes registrados ---------- */
+function buscar(doc, nombre){
+  doc = docClean(doc);
+  if (doc) return S.clientes.find(c => docClean(c.doc) === doc) || null;
+  if (nombre) return S.clientes.find(c => norm(c.nombre) === norm(nombre)) || null;
+  return null;
+}
+function difs(a, b){
+  const L = {nombre:"nombre", cel:"celular", destino:"destino", agencia:"agencia"}, out = [];
+  ["nombre","cel","destino","agencia"].forEach(k => { if (norm(a[k]) !== norm(b[k])) out.push({k, lab: L[k], antes: b[k] || "(vacío)", ahora: a[k] || "(vacío)"}); });
+  return out;
+}
+function nota(){
+  const c = cur(), box = $("clinote"), reg = buscar(c.doc, c.doc ? "" : c.nombre);
+  if (!reg){
+    box.hidden = !(c.doc.length === 8 || c.doc.length === 11) || !S.clientes.length;
+    box.className = "note warn"; box.innerHTML = "<b>Cliente nuevo.</b> Se guardará en el Sheet al imprimir.";
+    if (!S.conectado) box.hidden = true;
+    return;
+  }
+  const d = difs(c, reg);
+  box.hidden = false;
+  if (!d.length){ box.className = "note info"; box.innerHTML = `<b>Cliente registrado</b>${reg.fecha ? " · datos del " + esc(reg.fecha) : ""}. Todo igual.`; return; }
+  box.className = "note warn";
+  box.innerHTML = `<b>Cliente registrado, pero cambió:</b><ul>${d.map(x => `<li>${esc(x.lab)}: antes <b>${esc(x.antes)}</b>, ahora <b>${esc(x.ahora)}</b></li>`).join("")}</ul>
+    <div class="row" style="margin-top:6px"><button class="btn sm" type="button" id="usarReg">Usar datos guardados</button><span class="hint">Si imprimes así, se actualiza el Sheet.</span></div>`;
+  $("usarReg").onclick = () => { setForm(Object.assign({}, reg, {doc: reg.doc || c.doc})); render(); };
+}
+function autollenar(){
+  const c = cur(), reg = buscar(c.doc, c.doc ? "" : c.nombre);
+  if (reg && !c.cel && !c.destino && (!c.nombre || norm(c.nombre) === norm(reg.nombre))){ setForm(Object.assign({}, reg, {doc: reg.doc || c.doc})); toast("Cliente registrado: datos cargados"); }
+}
+
+/* ---------- Listas para elegir ---------- */
+function listas(){
+  $("dl-clientes").innerHTML = S.clientes.map(c => `<option value="${esc(c.nombre)}">${esc([c.doc, c.destino].filter(Boolean).join(" · "))}</option>`).join("");
+  const ags = agenciasTodas();
+  $("dl-agencias").innerHTML = ags.map(a => `<option value="${esc(a)}">`).join("");
+  const dests = [...new Map(S.clientes.filter(c => c.destino).map(c => [norm(c.destino), c.destino])).values()];
+  $("dl-destinos").innerHTML = dests.map(d => `<option value="${esc(d)}">`).join("");
+  chips();
+}
+function chips(){
+  const actual = norm($("agencia").value);
+  const cont = {}; S.clientes.forEach(c => { if (c.agencia) cont[norm(c.agencia)] = (cont[norm(c.agencia)] || 0) + 1; });
+  const ags = agenciasTodas().sort((a,b) => (cont[norm(b)] || 0) - (cont[norm(a)] || 0)).slice(0, 8);
+  $("agchips").innerHTML = `<button type="button" class="chip" data-ag="" aria-pressed="${!actual}">Sin agencia</button>` +
+    ags.map(a => `<button type="button" class="chip" data-ag="${esc(a)}" aria-pressed="${actual === norm(a)}">${esc(a)}</button>`).join("");
+}
+$("agchips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; $("agencia").value = b.dataset.ag; render(); });
+
+/* ---------- Rótulo ---------- */
+/* Formas del rótulo como imágenes SVG (así salen igual al imprimir y en "Descargar PDF"). */
+const svgImg = (vb, w, h, body) => '<img alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="' + vb + '" preserveAspectRatio="none">' + body + '</svg>') + '">';
+const TAG_SVG = svgImg("0 0 580 80", 219, 30, '<polygon points="0,0 505,0 580,80 0,80" fill="#E3141D"/>');
+const FOOT_SVG = svgImg("0 0 1425 155", 539, 59, '<polygon points="0,0 1425,0 1380,155 45,155" fill="#E3141D"/><polygon points="9,10 1416,10 1374,146 51,146" fill="#0B0B0B"/>');
+function labelHtml(r){
+  const logo = window.MARCA_LOGO ? `<img src="${window.MARCA_LOGO}" alt="">` : '<span class="noimg">MALHUAYZA MOTORS</span>';
+  const doc = docClean(r.doc);
+  const fila = (th, v) => `<tr><th>${esc(th)}</th><td><span class="v">${esc(v)}</span></td></tr>`;
+  return `<div class="lbl">
+    <div class="lbl-top">${logo}</div>
+    <div class="lbl-tag">${TAG_SVG}<span>DESTINATARIO</span></div>
+    <table class="lbl-t">
+      ${fila("Nombre", r.nombre)}
+      ${fila(doc.length === 11 ? "RUC" : "DNI", doc || "—")}
+      ${fila("Celular", r.cel)}
+      ${fila("Destino", r.destino)}
+      ${r.agencia ? fila("Agencia", r.agencia) : fila("", "")}
+    </table>
+    <div class="lbl-foot">${FOOT_SVG}<span class="r1">REMITENTE:</span><span class="r2">${esc(CFG.remitente || "MALHUAYZA MOTORS – HUAMANGA, AYACUCHO")}</span></div>
+  </div>`;
+}
+function pagesHtml(list, modo){
+  if (!list.length) list = [{}];
+  const por = modo === 4 ? 4 : 1, pages = [];
+  for (let i = 0; i < list.length; i += por){
+    const grupo = list.slice(i, i + por);
+    const slots = grupo.map((r, j) => `<div class="slot" style="left:${(j % 2) * 105}mm;top:${Math.floor(j / 2) * 148.5}mm">${labelHtml(r)}</div>`).join("");
+    const cuts = por === 4 ? '<div class="cut v"></div><div class="cut h"></div>' : '<div class="cut v1"></div><div class="cut h1"></div>';
+    pages.push(`<div class="page">${cuts}${slots}</div>`);
+  }
+  return pages.join("");
+}
+/* Achica la letra hasta que el texto entre en una línea; si no entra, lo pasa a dos líneas. */
+function ajustar(root){
+  root.querySelectorAll(".lbl-t .v").forEach(v => {
+    const td = v.parentElement;
+    let px = parseFloat(getComputedStyle(td).fontSize), min = px * 0.58;
+    v.classList.remove("wrap"); v.style.fontSize = "";
+    while (v.scrollWidth > v.clientWidth + 1 && px > min){ px -= 0.5; v.style.fontSize = px + "px"; }
+    if (v.scrollWidth > v.clientWidth + 1){ v.classList.add("wrap"); }
+  });
+}
+
+/* ---------- Pintar ---------- */
+function render(){
+  const list = rotulos(), sc = $("scaler");
+  sc.innerHTML = pagesHtml(list, S.modo);
+  ajustar(sc);
+  const c = cur();
+  [["nombre", !c.nombre], ["cel", !c.cel || c.cel.replace(/\D/g, "").length !== 9], ["destino", !c.destino], ["doc", !!c.doc && c.doc.length !== 8 && c.doc.length !== 11]]
+    .forEach(([k, bad]) => $(k).classList.toggle("miss", bad && (c.nombre || c.doc || c.cel || c.destino) !== ""));
+  const falta = [];
+  list.forEach((r, i) => { const m = []; if (!r.nombre) m.push("nombre"); if (!r.cel) m.push("celular"); if (!r.destino) m.push("destino");
+    if (m.length) falta.push((list.length > 1 ? `rótulo ${i + 1}: ` : "") + m.join(", ")); });
+  const hojas = Math.max(1, Math.ceil(list.length / S.modo));
+  $("tt").textContent = list.length > 1 ? `${list.length} rótulos · ${hojas} ${hojas > 1 ? "hojas" : "hoja"}` : "Rótulo de envío";
+  $("ts").textContent = !list.length ? "Escribe o pega los datos del cliente" : falta.length ? "Falta " + falta.join(" · ") : "Listo para imprimir · A4 vertical";
+  $("ts").className = "sub" + (falta.length && list.length ? " warn" : "");
+  $("modohint").textContent = S.modo === 4 ? "Hasta 4 rótulos en una hoja A4. Usa “+ Agregar otro rótulo” para sumar clientes." : "Cada rótulo en su propia hoja, en la cuarta parte superior izquierda.";
+  lote();
+  nota();
+  chips();
+  store.set("lote", S.lote);
+  store.set("borrador", cur());
+  fit();
+}
+function lote(){
+  $("lotecard").hidden = !S.lote.length;
+  $("lote").innerHTML = S.lote.map((r, i) => `<li><span><b>${esc(r.nombre || "(sin nombre)")}</b><small>${esc([r.destino, r.agencia].filter(Boolean).join(" · "))}</small></span>
+    <button class="btn sm" type="button" data-ed="${i}">Editar</button><button class="btn sm" type="button" data-del="${i}" aria-label="Quitar">✕</button></li>`).join("");
+  $("formtit").textContent = S.lote.length ? `2 · Datos del rótulo ${S.lote.length + 1}` : "2 · Datos del destinatario";
+}
+$("lote").addEventListener("click", e => {
+  const ed = e.target.closest("[data-ed]"), del = e.target.closest("[data-del]");
+  if (ed){ const i = +ed.dataset.ed, c = cur(); const r = S.lote.splice(i, 1)[0]; if (c.nombre || c.doc) S.lote.push(c); setForm(r); render(); }
+  if (del){ S.lote.splice(+del.dataset.del, 1); render(); }
+});
+function fit(){
+  const sc = $("scaler"), avail = $("stage").clientWidth - 40, w = sc.scrollWidth || 794;
+  const k = Math.min(1, avail / w);
+  sc.style.transform = ""; sc.style.height = ""; sc.style.marginBottom = "";
+  const h = sc.offsetHeight;
+  sc.style.transform = `scale(${k})`;
+  sc.style.height = h + "px";
+  sc.style.marginBottom = (h * (k - 1)) + "px";
+}
+window.addEventListener("resize", fit);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+
+/* ---------- Eventos del formulario ---------- */
+document.querySelectorAll("#doc,#nombre,#cel,#destino,#agencia").forEach(i => i.addEventListener("input", render));
+$("doc").addEventListener("input", () => { const d = docClean($("doc").value); if (d.length === 8 || d.length === 11){ autollenar(); render(); } });
+$("nombre").addEventListener("change", () => { if (!docClean($("doc").value)){ autollenar(); render(); } });
+$("cel").addEventListener("blur", () => { $("cel").value = celFmt($("cel").value); render(); });
+$("destino").addEventListener("blur", () => { const v = $("destino").value; if (v && !/\s-\s/.test(v) && !buscarDestino(v)) $("destino").value = destinoFmt(v); render(); });
+$("agencia").addEventListener("blur", () => { $("agencia").value = agenciaFmt($("agencia").value); render(); });
+$("nombre").addEventListener("blur", () => { const v = $("nombre").value; if (v && (v === v.toUpperCase() || v === v.toLowerCase())) $("nombre").value = nombreFmt(v); render(); });
+function buscarDestino(v){ return S.clientes.some(c => c.destino === v); }
+
+$("leer").onclick = () => {
+  const txt = $("msg").value;
+  if (!clean(txt)){ toast("Pega primero el mensaje con los datos"); return; }
+  const p = parseMsg(txt), c = cur();
+  const reg = buscar(p.doc, p.doc ? "" : p.nombre);
+  const d = {};
+  FIELDS.forEach(k => d[k] = p.vistos[k] ? p[k] : "");
+  if (reg){ FIELDS.forEach(k => { if (!p.vistos[k]) d[k] = reg[k] || ""; }); if (!d.doc) d.doc = reg.doc; }
+  if (c.nombre && norm(c.nombre) !== norm(d.nombre)) S.lote.push(c);
+  setForm(d);
+  $("msg").value = "";
+  render();
+  const falta = []; if (!d.nombre) falta.push("nombre"); if (!d.cel) falta.push("celular"); if (!d.destino) falta.push("destino");
+  toast(falta.length ? "Revisa: falta " + falta.join(", ") : reg ? "Datos leídos · cliente registrado" : "Datos leídos · revisa que estén bien");
+};
+$("agregar").onclick = () => {
+  const c = cur();
+  if (!c.nombre){ toast("Escribe al menos el nombre antes de agregar otro rótulo"); $("nombre").focus(); return; }
+  S.lote.push(c); setForm({}); render(); $("msg").focus();
+  toast(`Rótulo ${S.lote.length} agregado. Escribe o pega el siguiente.`);
+};
+$("limpiar").onclick = () => { setForm({}); render(); };
+$("nuevo").onclick = () => { S.lote = []; setForm({}); render(); };
+document.querySelectorAll('input[name="modo"]').forEach(r => { r.checked = +r.value === S.modo; r.addEventListener("change", () => { S.modo = +r.value; store.set("modo", S.modo); render(); }); });
+
+/* ---------- Google Sheet ---------- */
+async function apiGet(params){
+  const u = new URL(S.api); Object.entries(Object.assign({clave: S.clave}, params || {})).forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u.href, {redirect: "follow"}); return r.json();
+}
+async function apiPost(body){
+  const r = await fetch(S.api, {method: "POST", redirect: "follow", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({clave: S.clave}, body))});
+  return r.json();
+}
+function setDatos(j){
+  if (Array.isArray(j.clientes)){ S.clientes = j.clientes; store.set("clientes", S.clientes); }
+  if (Array.isArray(j.agencias)){ S.agencias = j.agencias; store.set("agencias", S.agencias); }
+  listas();
+}
+function estado(tipo, txt, hint){
+  $("dot").className = "dot" + (tipo === "on" ? " on" : tipo === "err" ? " err" : "");
+  $("stxt").textContent = txt; $("shint").textContent = hint || "";
+  $("conectar").hidden = tipo === "on"; $("desconectar").hidden = tipo !== "on" && !S.clave; $("verhist").hidden = tipo !== "on";
+}
+async function cargar(){
+  if (!S.api || !S.clave){ estado("off", "Sin conectar", "Conéctalo para que los clientes se guarden y se llenen solos con el DNI."); return; }
+  estado("off", "Conectando…", "");
+  try {
+    const j = await apiGet();
+    if (!j.ok) throw new Error(j.error || "Error");
+    S.conectado = true; setDatos(j);
+    estado("on", `Conectado · ${S.clientes.length} clientes`, "Al imprimir, los clientes nuevos o con cambios se guardan solos.");
+  } catch(e){
+    S.conectado = false;
+    estado("err", /clave/i.test(e.message) ? "Clave incorrecta" : "Sin conexión con el Sheet",
+      S.clientes.length ? `Se usan los ${S.clientes.length} clientes guardados en este equipo. Lo que imprimas ahora no se guarda en el Sheet.` : "Lo que imprimas ahora no se guarda en el Sheet.");
+  }
+  render();
+}
+$("conectar").onclick = () => { $("conf").hidden = false; $("connbtns").hidden = true; $("apiwrap").hidden = !!CFG.api; $("api").value = S.api; $("clave").value = ""; $(CFG.api ? "clave" : "api").focus(); };
+$("cancelar").onclick = () => { $("conf").hidden = true; $("connbtns").hidden = false; };
+$("probar").onclick = async () => {
+  const api = clean($("api").value) || CFG.api, clave = $("clave").value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(api)){ toast("La URL debe ser la de Apps Script (https://script.google.com/…/exec)"); return; }
+  if (!clave){ toast("Escribe la clave del equipo"); return; }
+  S.api = api; S.clave = clave;
+  $("probar").disabled = true; $("probar").textContent = "Conectando…";
+  await cargar();
+  $("probar").disabled = false; $("probar").textContent = "Conectar";
+  if (S.conectado){ store.set("api", api); store.set("clave", clave); $("conf").hidden = true; $("connbtns").hidden = false; toast("Conectado al Google Sheet"); }
+};
+$("desconectar").onclick = () => { ["api","clave","clientes","agencias"].forEach(store.del); S.clave = ""; S.api = CFG.api || ""; S.clientes = []; S.agencias = []; S.conectado = false; $("hist").hidden = true; listas(); cargar(); };
+$("verhist").onclick = async () => {
+  const h = $("hist");
+  if (!h.hidden){ h.hidden = true; return; }
+  h.hidden = false; h.innerHTML = "<li><span>Cargando…</span></li>";
+  try {
+    const j = await apiGet({accion: "historial", n: 30});
+    if (!j.ok) throw new Error(j.error);
+    h._data = j.envios;
+    h.innerHTML = j.envios.length ? j.envios.map((e, i) => `<li><span><b>${esc(e.nombre)}</b><small>${esc(e.fecha)} · ${esc([e.destino, e.agencia].filter(Boolean).join(" · "))}</small></span><button class="btn sm" type="button" data-h="${i}">Usar</button></li>`).join("")
+      : "<li><span>Todavía no hay envíos registrados.</span></li>";
+  } catch(e){ h.innerHTML = "<li><span>No se pudo leer el historial.</span></li>"; }
+};
+$("hist").addEventListener("click", e => {
+  const b = e.target.closest("[data-h]"); if (!b) return;
+  const r = $("hist")._data[+b.dataset.h], c = cur();
+  const reg = buscar(r.doc, r.doc ? "" : r.nombre) || r;
+  if (c.nombre) S.lote.push(c);
+  setForm(reg); render(); toast("Datos cargados: " + reg.nombre);
+});
+async function guardar(list){
+  if (!S.conectado) return;
+  try {
+    const j = await apiPost({accion: "guardar", porHoja: S.modo, rotulos: list});
+    if (!j.ok) throw new Error(j.error);
+    setDatos(j);
+    estado("on", `Conectado · ${S.clientes.length} clientes`, "Al imprimir, los clientes nuevos o con cambios se guardan solos.");
+    const p = []; if (j.nuevos) p.push(`${j.nuevos} ${j.nuevos > 1 ? "nuevos" : "nuevo"}`); if (j.actualizados) p.push(`${j.actualizados} ${j.actualizados > 1 ? "actualizados" : "actualizado"}`);
+    toast("Envío guardado en el Sheet" + (p.length ? " · " + p.join(", ") : ""));
+    nota();
+  } catch(e){ toast("No se pudo guardar en el Sheet. El rótulo sí se imprimió."); }
+}
+
+/* ---------- Imprimir y PDF ---------- */
+function listos(){ return rotulos().filter(r => r.nombre); }
+$("print").onclick = () => {
+  const list = listos();
+  if (!list.length){ toast("Escribe al menos el nombre del destinatario"); return; }
+  const g = guardar(list);
+  setTimeout(() => window.print(), 50);
+  return g;
+};
+$("pdf").onclick = async () => {
+  const list = listos(), btn = $("pdf"), host = $("pdfhost");
+  if (!list.length){ toast("Escribe al menos el nombre del destinatario"); return; }
+  btn.disabled = true; btn.textContent = "Generando…";
+  try {
+    host.innerHTML = '<div id="pdfdoc" style="width:210mm;background:#fff">' + pagesHtml(list, S.modo) + '</div>';
+    host.querySelectorAll(".page").forEach((p, i) => { p.style.boxShadow = "none"; if (i) p.classList.add("brk"); });
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await Promise.all([...host.querySelectorAll("img")].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+    ajustar(host);
+    const nom = list.length === 1 ? list[0].nombre : `${list[0].nombre} y ${list.length - 1} más`;
+    const name = ("Rotulo envio - " + nom).replace(/[\\/:*?"<>|]+/g, " ").slice(0, 140) + ".pdf";
+    await html2pdf().set({
+      margin: 0, filename: name, image: {type: "jpeg", quality: 0.97},
+      html2canvas: {scale: 2, backgroundColor: "#ffffff", scrollX: 0, scrollY: 0, x: 0, y: 0, windowWidth: 794},
+      jsPDF: {unit: "mm", format: "a4", orientation: "portrait"},
+      pagebreak: {mode: ["css"], before: ".brk"}
+    }).from($("pdfdoc")).save();
+    guardar(list);
+    toast("PDF descargado");
+  } catch(e){ console.error(e); toast("No se pudo generar el PDF. Usa Imprimir → Guardar como PDF."); }
+  finally { host.innerHTML = ""; btn.disabled = false; btn.textContent = "Descargar PDF"; }
+};
+
+let tt;
+function toast(m){ const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4200); }
+
+/* ---------- Inicio ---------- */
+setForm(store.get("borrador", {}));
+listas();
+render();
+cargar();
+window.__rotulo = {parseMsg, destinoFmt, nombreFmt};
+})();
+</script>
+</body>
+</html>

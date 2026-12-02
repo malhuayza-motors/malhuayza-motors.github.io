@@ -10,7 +10,10 @@
       icono: '<rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 12h3M12.5 12h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8 7V5.5M16 7V5.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
     { id: "global-go", ruta: "global-go/", titulo: "Global Go",
       desc: "Llena los documentos del financiamiento Global Go (pasos 1, 2, 4, 5 y acta de entrega) con los datos del cliente, listos para imprimir.",
-      icono: '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/><path d="M7 14.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
+      icono: '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/><path d="M7 14.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
+    { id: "rotulo-envio", ruta: "rotulo-envio/", titulo: "Rótulo de envío",
+      desc: "Arma el rótulo del pedido (1 o 4 por hoja A4) pegando el mensaje del cliente. Los clientes se guardan y se llenan solos con el DNI.",
+      icono: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 7.5 12 12l9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' }
   ];
   var src = document.currentScript && document.currentScript.src;
   var BASE = src ? new URL("..", src).href : "./";
