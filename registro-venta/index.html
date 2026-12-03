@@ -1,1 +1,350 @@
-PLACEHOLDER
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Registro de venta Malhuayza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Una sola columna: PIN, archivos de la boleta, revisión de datos y envío. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --soft:#F5F6F8;
+  --warn:#9A5B00; --warn-bg:#FFF4DC; --good:#146C3A; --good-bg:#E5F5EB; --bad:#B3261E; --bad-bg:#FDE8E6;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137; --accent:#E2444E; --soft:#20252A;
+  --warn:#F2B451; --warn-bg:#33270F; --good:#6FD39A; --good-bg:#11291B; --bad:#FF8A80; --bad-bg:#3A1714; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:700;font-size:30px;margin:4px 0 0;line-height:1}
+h1 span{color:var(--accent)}
+.intro{margin:0;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input.pin{font:inherit;font-size:20px;letter-spacing:.3em;width:170px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--fg)}
+input.pin:focus{outline:2px solid var(--accent);border-color:transparent}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.big{width:100%;font-size:16px;padding:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.drop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline}
+.who{font-weight:600}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px 14px;text-align:center;cursor:pointer;background:var(--soft)}
+.drop:hover,.drop.over{border-color:var(--accent)}
+.drop strong{display:block;font-size:15px}
+.drop p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:520px){.slots{grid-template-columns:1fr}}
+.slot{border:1px solid var(--line);border-radius:9px;padding:10px 12px;display:flex;align-items:center;gap:10px;min-width:0}
+.slot .tag{flex:none;font-family:var(--f-display);font-weight:700;font-size:15px;width:42px;height:32px;border-radius:6px;display:grid;place-items:center;background:var(--soft);color:var(--muted)}
+.slot.ok .tag{background:var(--good-bg);color:var(--good)}
+.slot .nm{min-width:0;flex:1;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.ok .nm{color:var(--fg)}
+.slot .x{flex:none}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.datos dt{color:var(--muted);font-size:12.5px;padding-top:1px}
+.datos dd{margin:0;font-weight:600;word-break:break-word}
+.big-id{font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1}
+.msg{border-radius:9px;padding:10px 12px;font-size:13.5px}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.good{background:var(--good-bg);color:var(--good)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg b{display:block;font-size:15px;margin-bottom:2px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+</style>
+</head>
+<body data-tool="registro-venta">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<div class="wrap">
+  <div>
+    <h1>Registro de <span>venta</span></h1>
+    <p class="intro">Sube la boleta o factura de la moto vendida (PDF y XML de SUNAT). Llega directo al registro de ventas.</p>
+  </div>
+
+  <div class="msg bad" id="noconf" hidden><b>Herramienta aún sin conectar</b>Falta poner la dirección del receptor en <code>registro-venta/config.js</code>. Avísale a David.</div>
+
+  <!-- 1. PIN -->
+  <section class="card" id="c-pin">
+    <p class="label">1 · Tu PIN de vendedor</p>
+    <div class="row" id="pin-in">
+      <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" aria-label="PIN de 6 dígitos">
+      <button class="btn primary" id="entrar" type="button">Entrar</button>
+    </div>
+    <div class="row" id="pin-ok" hidden>
+      <span>Registrando como <span class="who" id="quien"></span></span>
+      <button class="link" id="salir" type="button">No soy yo</button>
+    </div>
+    <p class="hint" id="pin-hint">El PIN queda guardado en este equipo para la próxima vez.</p>
+  </section>
+
+  <!-- 2. Archivos -->
+  <section class="card">
+    <p class="label">2 · Comprobante de venta</p>
+    <div class="drop" id="drop" tabindex="0" role="button">
+      <strong>Elige el PDF y el XML de la boleta</strong>
+      <p>Puedes elegir los dos a la vez o uno por uno</p>
+    </div>
+    <input type="file" id="files" multiple hidden>
+    <div class="slots">
+      <div class="slot" id="s-xml"><span class="tag">XML</span><span class="nm" id="n-xml">Falta el XML</span><button class="link x" id="x-xml" type="button" hidden>Quitar</button></div>
+      <div class="slot" id="s-pdf"><span class="tag">PDF</span><span class="nm" id="n-pdf">Falta el PDF</span><button class="link x" id="x-pdf" type="button" hidden>Quitar</button></div>
+    </div>
+  </section>
+
+  <!-- 3. Revisión -->
+  <section class="card" id="c-rev" hidden>
+    <p class="label">3 · Revisa que sea la venta correcta</p>
+    <div class="big-id" id="r-id"></div>
+    <dl class="datos" id="r-datos"></dl>
+    <div class="msg" id="r-check" hidden></div>
+  </section>
+
+  <button class="btn primary big" id="enviar" type="button" disabled>Enviar venta</button>
+  <div class="msg" id="resultado" hidden></div>
+  <button class="btn" id="otra" type="button" hidden>Registrar otra venta</button>
+</div>
+
+<script src="config.js"></script>
+<script src="../comun/boleta-pdf.js"></script>
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CFG = window.REGISTRO || {};
+const URL_RX = (CFG.url || "").trim();
+const RUC = CFG.rucEmpresa || "20534497351";
+if (!URL_RX) $("noconf").hidden = false;
+
+const S = {pin: "", nombre: "", xml: null, pdf: null, info: null, pdfInfo: null, pdfError: "", enviando: false, enviado: false};
+
+/* ---------- Almacén del PIN en este equipo ---------- */
+const guardar = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch(e){} };
+const leer = k => { try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } };
+
+/* ---------- Llamada al receptor (Apps Script) ---------- */
+async function llamar(datos){
+  if (!URL_RX) throw new Error("La herramienta aún no está conectada.");
+  let r;
+  try {
+    r = await fetch(URL_RX, {method: "POST", body: JSON.stringify(datos)});
+  } catch(e){ throw new Error("No hay conexión con el registro. Revisa tu internet e inténtalo otra vez."); }
+  let j; try { j = await r.json(); } catch(e){ throw new Error("El registro respondió algo inesperado. Avísale a David."); }
+  return j;
+}
+
+/* ---------- 1. PIN ---------- */
+function pinListo(nombre){
+  S.nombre = nombre;
+  $("quien").textContent = nombre;
+  $("pin-in").hidden = true; $("pin-hint").hidden = true; $("pin-ok").hidden = false;
+  if (!S.enviado) $("resultado").hidden = true;
+  actualizar();
+}
+async function entrar(){
+  const p = $("pin").value.replace(/\D/g, "");
+  if (p.length !== 6){ aviso("El PIN tiene 6 dígitos."); return; }
+  $("entrar").disabled = true; $("entrar").textContent = "Revisando…";
+  try {
+    const j = await llamar({accion: "pin", pin: p});
+    if (!j.ok){ aviso(j.error || "PIN incorrecto."); $("pin").select(); return; }
+    S.pin = p; guardar("mm-registro-pin", p); guardar("mm-registro-nombre", j.nombre);
+    pinListo(j.nombre);
+  } catch(e){ aviso(e.message); }
+  finally { $("entrar").disabled = false; $("entrar").textContent = "Entrar"; }
+}
+$("entrar").onclick = entrar;
+$("pin").onkeydown = e => { if (e.key === "Enter") entrar(); };
+$("salir").onclick = () => {
+  S.pin = ""; S.nombre = ""; guardar("mm-registro-pin", ""); guardar("mm-registro-nombre", "");
+  $("pin").value = ""; $("pin-in").hidden = false; $("pin-hint").hidden = false; $("pin-ok").hidden = true; $("pin").focus();
+  actualizar();
+};
+(function(){ const p = leer("mm-registro-pin"), n = leer("mm-registro-nombre"); if (p && n){ S.pin = p; pinListo(n); } })();
+
+/* ---------- 2. Lectura del XML (SUNAT UBL) ---------- */
+const ch = (el, n) => { if (!el) return null; for (const c of el.children) if (c.localName === n) return c; return null; };
+const path = (el, p) => p.split("/").reduce((e, n) => ch(e, n), el);
+const tx = el => el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+function decodeXml(buf){
+  const head = new TextDecoder("latin1").decode(new Uint8Array(buf.slice(0, 200)));
+  const m = head.match(/encoding=["']([\w-]+)["']/i);
+  try { return new TextDecoder(m ? m[1] : "utf-8").decode(buf); } catch(e){ return new TextDecoder().decode(buf); }
+}
+const KEYS = "MARCA|MODELO|CHASIS|VIN|MOTOR|COLOR ORIGINAL|COLOR ACTUAL|COLOR|DUA|AÑO DE FABRICACIÓN|AÑO MODELO|AÑO|PLACA|SERIE|CILINDRADA";
+function specs(d){
+  const hits = [...d.matchAll(new RegExp("\\b(" + KEYS + ")\\s*:\\s*", "gi"))];
+  const out = {_tipo: hits.length ? d.slice(0, hits[0].index).trim() : ""};
+  hits.forEach((h, i) => { const k = h[1].toUpperCase(); if (!out[k]) out[k] = d.slice(h.index + h[0].length, i + 1 < hits.length ? hits[i + 1].index : d.length).trim().replace(/[,;]$/, ""); });
+  return out;
+}
+function leerXml(buf){
+  const doc = new DOMParser().parseFromString(decodeXml(buf), "application/xml");
+  const root = doc.documentElement;
+  if (doc.getElementsByTagName("parsererror").length) throw new Error("Ese archivo no es un XML válido.");
+  if (root.localName === "CreditNote" || root.localName === "DebitNote") throw new Error("Ese XML es una nota de crédito o débito. Aquí solo van boletas y facturas de venta.");
+  if (root.localName !== "Invoice") throw new Error("Ese XML no es una boleta ni factura de SUNAT.");
+  const id = tx(ch(root, "ID"));
+  const tipoCod = tx(ch(root, "InvoiceTypeCode"));
+  const emisor = tx(path(root, "AccountingSupplierParty/Party/PartyIdentification/ID"));
+  const cp = path(root, "AccountingCustomerParty/Party"), idEl = path(cp, "PartyIdentification/ID");
+  const lines = [...root.children].filter(c => c.localName === "InvoiceLine");
+  let veh = null; const items = [];
+  lines.forEach(l => { const d = tx(path(l, "Item/Description")); items.push(d); const s = specs(d); if (!veh && (s.CHASIS || s.MOTOR || s.VIN)) veh = s; });
+  const notas = [...root.children].filter(c => c.localName === "Note" && c.getAttribute("languageLocaleID") !== "1000").map(tx).filter(Boolean);
+  const totEl = path(root, "LegalMonetaryTotal/PayableAmount");
+  return {
+    id, tipoCod, tipo: tipoCod === "01" ? "Factura" : tipoCod === "03" ? "Boleta" : "Comprobante",
+    fecha: tx(ch(root, "IssueDate")), emisor,
+    cliente: tx(path(cp, "PartyLegalEntity/RegistrationName")), doc: tx(idEl), docScheme: idEl ? idEl.getAttribute("schemeID") : "",
+    veh, items, notas, total: tx(totEl), moneda: totEl ? totEl.getAttribute("currencyID") : "PEN"
+  };
+}
+
+/* ---------- Carga de archivos ---------- */
+function esXml(f){ return /\.xml$/i.test(f.name) || /xml/.test(f.type); }
+function esPdf(f){ return /\.pdf$/i.test(f.name) || f.type === "application/pdf"; }
+async function cargar(lista){
+  if (S.enviado) reiniciar();
+  for (const f of lista){
+    if (esXml(f)){
+      if (f.size > 2 * 1024 * 1024){ aviso("Ese XML es demasiado grande para ser una boleta."); continue; }
+      try {
+        const buf = await f.arrayBuffer();
+        const info = leerXml(buf);
+        if (info.emisor && info.emisor !== RUC) throw new Error(`Ese comprobante es de otro RUC (${info.emisor}), no de Malhuayza Motors.`);
+        S.xml = {file: f, buf}; S.info = info;
+      } catch(e){ aviso(e.message || "No se pudo leer el XML."); }
+    } else if (esPdf(f)){
+      if (f.size > 10 * 1024 * 1024){ aviso("Ese PDF pesa más de 10 MB. Descarga de nuevo el PDF de SUNAT."); continue; }
+      S.pdf = {file: f, buf: await f.arrayBuffer()}; S.pdfInfo = null; S.pdfError = "";
+      try { S.pdfInfo = await window.leerBoletaPdf(f); }
+      catch(e){ S.pdfError = e && e.message ? e.message : "No se pudo leer el PDF."; }
+    } else {
+      aviso(`"${f.name}" no es PDF ni XML.`);
+    }
+  }
+  actualizar();
+}
+const drop = $("drop");
+drop.onclick = () => $("files").click();
+drop.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("files").click(); } };
+$("files").onchange = e => { const l = [...e.target.files]; e.target.value = ""; if (l.length) cargar(l); };
+["dragover", "dragenter"].forEach(ev => document.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) drop.classList.remove("over"); });
+document.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); const l = [...(e.dataTransfer?.files || [])]; if (l.length) cargar(l); });
+$("x-xml").onclick = () => { S.xml = null; S.info = null; actualizar(); };
+$("x-pdf").onclick = () => { S.pdf = null; S.pdfInfo = null; S.pdfError = ""; actualizar(); };
+
+/* ---------- 3. Revisión y estado ---------- */
+const fechaCorta = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : v; };
+const soles = (v, mon) => { const n = parseFloat(v); if (isNaN(n)) return v; return (mon && mon !== "PEN" ? mon + " " : "S/ ") + n.toLocaleString("es-PE", {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+function revisar(){
+  // Devuelve {nivel:"good"|"warn"|"bad", titulo, texto, bloquea}
+  if (!S.info || !S.pdf) return null;
+  if (S.pdfError) return {nivel: "warn", titulo: "No pude leer el PDF", texto: "Revisa tú mismo que el PDF sea de la misma boleta antes de enviar.", bloquea: false};
+  const serPdf = (S.pdfInfo && S.pdfInfo.serie || "").toUpperCase();
+  if (!serPdf) return {nivel: "warn", titulo: "No encontré el número en el PDF", texto: "Revisa tú mismo que el PDF sea de la misma boleta antes de enviar.", bloquea: false};
+  if (serPdf !== S.info.id.toUpperCase()) return {nivel: "bad", titulo: "El PDF y el XML no son de la misma venta", texto: `El XML es ${S.info.id} y el PDF es ${serPdf}. Elige los dos archivos de la misma boleta.`, bloquea: true};
+  return {nivel: "good", titulo: "PDF y XML coinciden", texto: `Los dos archivos son de ${S.info.id}.`, bloquea: false};
+}
+function actualizar(){
+  // Archivos
+  const slot = (k, st, nombre) => {
+    $("s-" + k).classList.toggle("ok", !!st);
+    $("n-" + k).textContent = st ? st.file.name : nombre;
+    $("x-" + k).hidden = !st || S.enviando || S.enviado;
+  };
+  slot("xml", S.xml, "Falta el XML"); slot("pdf", S.pdf, "Falta el PDF");
+
+  // Revisión
+  const i = S.info;
+  $("c-rev").hidden = !i;
+  if (i){
+    $("r-id").textContent = `${i.tipo} ${i.id}`;
+    const v = i.veh || {};
+    const vehTxt = i.veh ? [v._tipo, v.MARCA, v.MODELO].filter(Boolean).join(" · ") : (i.items[0] || "");
+    const filas = [
+      ["Fecha", fechaCorta(i.fecha)],
+      ["Cliente", i.cliente + (i.doc ? ` (${i.docScheme === "6" ? "RUC" : i.docScheme === "1" ? "DNI" : "Doc."} ${i.doc})` : "")],
+      ["Vehículo", vehTxt],
+      v.MOTOR ? ["Motor", v.MOTOR] : null,
+      (v.CHASIS || v.VIN) ? ["Chasis", v.CHASIS || v.VIN] : null,
+      (v["COLOR ORIGINAL"] || v.COLOR) ? ["Color", v["COLOR ORIGINAL"] || v.COLOR] : null,
+      ["Total", soles(i.total, i.moneda)],
+      i.notas.length ? ["Observaciones", i.notas.join(" · ")] : null
+    ].filter(Boolean);
+    $("r-datos").innerHTML = filas.map(f => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("");
+    const avisos = [];
+    if (!i.veh) avisos.push("No encontré chasis ni motor en este comprobante. ¿Seguro que es la venta de un vehículo?");
+    if (!i.notas.length) avisos.push("La boleta no tiene Observaciones (vendedor y sede).");
+    const r = revisar();
+    const box = $("r-check");
+    if (r || avisos.length){
+      const nivel = r && r.nivel === "bad" ? "bad" : (avisos.length || (r && r.nivel === "warn")) ? "warn" : "good";
+      box.className = "msg " + nivel; box.hidden = false;
+      box.innerHTML = (r ? `<b>${esc(r.titulo)}</b>${esc(r.texto)}` : "") + avisos.map(a => `<div>${esc(a)}</div>`).join("");
+    } else box.hidden = true;
+  }
+
+  // Botón
+  const r = revisar();
+  const listo = S.pin && S.nombre && S.xml && S.pdf && r && !r.bloquea && URL_RX;
+  $("enviar").disabled = !listo || S.enviando || S.enviado;
+  $("enviar").hidden = S.enviado;
+  $("enviar").textContent = S.enviando ? "Enviando…" : !S.nombre ? "Primero pon tu PIN" : (!S.xml || !S.pdf) ? "Faltan archivos" : "Enviar venta";
+}
+
+/* ---------- 4. Envío ---------- */
+function b64(buf){
+  const u = new Uint8Array(buf); let s = "";
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function resultado(nivel, titulo, texto){
+  const r = $("resultado"); r.className = "msg " + nivel; r.hidden = false;
+  r.innerHTML = `<b>${esc(titulo)}</b>${esc(texto || "")}`;
+}
+$("enviar").onclick = async () => {
+  S.enviando = true; $("resultado").hidden = true; actualizar();
+  try {
+    const j = await llamar({accion: "venta", pin: S.pin, serie: S.info.id, xmlNombre: S.xml.file.name, xml: b64(S.xml.buf), pdf: b64(S.pdf.buf)});
+    if (j.ok){
+      S.enviado = true;
+      resultado(j.aviso ? "warn" : "good", `Venta ${j.serie} enviada`, j.aviso || (j.registrado ? "Ya quedó registrada en la hoja de ventas." : "Quedó en la bandeja de registro. David la verá en el registro de ventas."));
+      $("otra").hidden = false;
+    } else {
+      if (/PIN/i.test(j.error || "")){ $("salir").click(); }
+      resultado(j.duplicado ? "warn" : "bad", j.duplicado ? "Esta venta ya se envió antes" : "No se pudo enviar", j.error);
+    }
+  } catch(e){ resultado("bad", "No se pudo enviar", e.message); }
+  finally { S.enviando = false; actualizar(); }
+};
+function reiniciar(){
+  Object.assign(S, {xml: null, pdf: null, info: null, pdfInfo: null, pdfError: "", enviado: false});
+  $("resultado").hidden = true; $("otra").hidden = true; actualizar();
+}
+$("otra").onclick = () => { reiniciar(); window.scrollTo({top: 0, behavior: "smooth"}); };
+
+let tt;
+function aviso(m){
+  const r = $("resultado"); r.className = "msg bad"; r.hidden = false; r.innerHTML = `<b>Revisa</b>${esc(m)}`;
+  clearTimeout(tt); tt = setTimeout(() => { if (!S.enviado) r.hidden = true; }, 6000);
+}
+actualizar();
+})();
+</script>
+</body>
+</html>
