@@ -13,7 +13,10 @@
       icono: '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18" stroke="currentColor" stroke-width="1.8"/><path d="M7 14.5h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
     { id: "rotulo-envio", ruta: "rotulo-envio/", titulo: "Rótulo de envío",
       desc: "Arma el rótulo del pedido (1 o 4 por hoja A4) pegando el mensaje del cliente. Los clientes se guardan y se llenan solos con el DNI.",
-      icono: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 7.5 12 12l9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' }
+      icono: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 7.5 12 12l9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' },
+    { id: "registro-venta", ruta: "registro-venta/", titulo: "Registro de venta",
+      desc: "Envía el PDF y el XML de la boleta de un vehículo vendido para que quede registrado en las ventas. Necesitas tu PIN.",
+      icono: '<path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 2v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 18v-7M9.8 14 13 10.8l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' }
   ];
   var src = document.currentScript && document.currentScript.src;
   var BASE = src ? new URL("..", src).href : "./";
