@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pagos Malhuayza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Una columna: tipo de pago, datos, archivos, vista previa del nombre y guardar. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --soft:#F5F6F8;
+  --warn:#9A5B00; --warn-bg:#FFF4DC; --good:#146C3A; --good-bg:#E5F5EB; --bad:#B3261E; --bad-bg:#FDE8E6;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137; --accent:#E2444E; --soft:#20252A;
+  --warn:#F2B451; --warn-bg:#33270F; --good:#6FD39A; --good-bg:#11291B; --bad:#FF8A80; --bad-bg:#3A1714; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:700;font-size:30px;margin:4px 0 0;line-height:1}
+h1 span{color:var(--accent)}
+.intro{margin:0;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.f small{font-weight:400}
+input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.big{width:100%;font-size:16px;padding:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.link{background:none;border:0;padding:0;font:inherit;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media (max-width:560px){.seg{grid-template-columns:1fr 1fr}}
+.seg button{font:inherit;font-weight:600;font-size:14px;padding:12px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer;line-height:1.2}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.linea{display:grid;grid-template-columns:72px 1fr auto;gap:8px;align-items:center}
+.sub{border:1px dashed var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.sub input,.sub select{background:var(--panel)}
+.info{font-size:13px;color:var(--muted);margin:0}
+.info b{color:var(--fg)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.th{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--muted);text-align:center;padding:4px}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.th .n{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:5px;padding:1px 6px;font-size:11px}
+.nombres{font-family:Consolas,"Courier New",monospace;font-size:13px;background:var(--soft);border:1px dashed var(--accent);border-radius:8px;padding:10px;word-break:break-word;display:flex;flex-direction:column;gap:4px}
+.msg{border-radius:9px;padding:10px 12px;font-size:13.5px}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.good{background:var(--good-bg);color:var(--good)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg b{display:block;font-size:15px;margin-bottom:2px}
+.msg a{color:inherit;font-weight:600}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.lista{display:flex;flex-direction:column;gap:6px}
+.lista .it{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px}
+dialog{border:0;border-radius:14px;padding:0;max-width:420px;width:calc(100% - 32px);background:var(--panel);color:var(--fg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,11,14,.6)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.dlg .cuerpo{font-size:14px;display:flex;flex-direction:column;gap:8px}
+.dlg .acciones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .acciones .btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+</style>
+</head>
+<body data-tool="pagos">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<div class="wrap">
+  <div>
+    <h1>Registro de <span>pagos</span></h1>
+    <p class="intro">Toma la foto del baucher o sube la captura. Se guarda en la carpeta que corresponde, con el nombre y el TC SUNAT puestos solos.</p>
+  </div>
+
+  <div class="msg bad" id="noconf" hidden><b>Herramienta aún sin conectar</b>Falta la dirección del sistema en <code>comun/menu.js</code>. Avísale a David.</div>
+  <div class="msg warn" id="cargando">Cargando proveedores y préstamos…</div>
+
+  <!-- 1. Tipo -->
+  <section class="card">
+    <p class="label">1 · ¿Qué pagaste?</p>
+    <div class="seg" id="tipos">
+      <button type="button" data-t="letra" aria-pressed="true">Letra</button>
+      <button type="button" data-t="vehiculos" aria-pressed="false">Compra de vehículos</button>
+      <button type="button" data-t="repuestos" aria-pressed="false">Repuestos / accesorios</button>
+      <button type="button" data-t="prestamo" aria-pressed="false">Préstamo</button>
+    </div>
+  </section>
+
+  <!-- 2. Datos -->
+  <section class="card">
+    <p class="label">2 · Datos del pago</p>
+
+    <!-- Proveedor (letra, vehículos, repuestos) -->
+    <div id="b-prov">
+      <label class="f">Proveedor
+        <select id="proveedor"><option value="">Cargando…</option></select>
+      </label>
+      <div class="row" style="margin-top:6px"><button class="link" id="ver-nprov" type="button">+ Proveedor nuevo</button></div>
+      <div class="sub" id="nprov" hidden>
+        <label class="f">Nombre del proveedor (se crea su carpeta)<input id="nprov-n" autocomplete="off"></label>
+        <div class="row"><button class="btn primary" id="nprov-ok" type="button">Crear proveedor</button><button class="link" id="nprov-x" type="button">Cancelar</button></div>
+      </div>
+    </div>
+
+    <!-- Letra -->
+    <div id="b-letra">
+      <label class="f">N.º de letra <small>Si el baucher paga 2 o más letras, escríbelas todas (una por línea o separadas por coma).</small>
+        <textarea id="letras" rows="2" placeholder="762-2038-0" autocomplete="off"></textarea>
+      </label>
+    </div>
+
+    <!-- Vehículos -->
+    <div id="b-veh" hidden>
+      <div class="grid2">
+        <label class="f">¿Es pago completo o en partes?
+          <select id="parte">
+            <option value="">Pago completo</option>
+            <option value="adelanto">Adelanto</option>
+            <option value="1ra">1ra parte</option>
+            <option value="2da">2da parte</option>
+            <option value="3ra">3ra parte</option>
+            <option value="4ta">4ta parte</option>
+            <option value="saldo">Saldo</option>
+          </select>
+        </label>
+        <label class="f">Tipo de vehículo <small>(solo se usa si hay 2 o más modelos)</small>
+          <select id="categoria">
+            <option>MOTOS</option><option>TRIMOTOS</option><option>CUATRIMOTOS</option><option>CARGUEROS</option>
+            <option>SCOOTERS ELECTRICAS</option><option>MOTORES</option>
+          </select>
+        </label>
+      </div>
+      <p class="label" style="margin-top:12px">Modelos (cantidad · modelo y colores)</p>
+      <div id="lineas" class="lista" style="margin-top:6px"></div>
+      <div class="row" style="margin-top:6px"><button class="link" id="mas-linea" type="button">+ Agregar otro modelo</button></div>
+    </div>
+
+    <!-- Repuestos -->
+    <div id="b-rep" hidden>
+      <div class="grid2">
+        <label class="f">Descripción<input id="desc" value="REPUESTOS VARIOS" autocomplete="off"></label>
+        <label class="f">Cantidad <small>(opcional, ej. 10 cajas)</small><input id="cant" type="number" inputmode="numeric" min="1"></label>
+      </div>
+    </div>
+
+    <!-- Préstamo -->
+    <div id="b-prest" hidden>
+      <label class="f">Préstamo
+        <select id="prestamo"></select>
+      </label>
+      <p class="info" id="p-info"></p>
+      <div class="row"><button class="link" id="ver-npres" type="button">+ Préstamo nuevo</button>
+        <span style="flex:1"></span><button class="link" id="ver-canc" type="button"></button></div>
+      <div class="sub" id="npres" hidden>
+        <div class="grid2">
+          <label class="f">Entidad (banco o caja)<input id="np-ent" placeholder="CAJA HUANCAYO" autocomplete="off"></label>
+          <label class="f">Fecha de desembolso<input id="np-fec" type="date"></label>
+          <label class="f">Total de cuotas<input id="np-tot" type="number" inputmode="numeric" min="1"></label>
+          <label class="f">Monto del préstamo <small>(opcional)</small>
+            <div class="row" style="flex-wrap:nowrap"><select id="np-mon" style="width:90px"><option value="PEN">S/</option><option value="USD">US$</option></select><input id="np-mto" type="number" inputmode="decimal" step="0.01"></div>
+          </label>
+        </div>
+        <div class="row"><button class="btn primary" id="npres-ok" type="button">Crear préstamo</button><button class="link" id="npres-x" type="button">Cancelar</button></div>
+      </div>
+      <div class="sub" id="canc" hidden>
+        <p class="label">Préstamos cancelados</p>
+        <div class="lista" id="canc-lista"></div>
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <label class="f">N.º de cuota<input id="cuota" type="number" inputmode="numeric" min="1"></label>
+        <label class="f" id="w-totn" hidden>Total de cuotas <small>(falta en este préstamo)</small><input id="totn" type="number" inputmode="numeric" min="1"></label>
+      </div>
+      <div class="row" style="margin-top:10px"><button class="btn danger" id="cancelar" type="button">Marcar como cancelado</button></div>
+    </div>
+
+    <div class="grid2">
+      <label class="f">Fecha de pago<input id="fecha" type="date"></label>
+      <label class="f">TC SUNAT (venta)<input id="tc" type="number" inputmode="decimal" step="0.01"><small id="tc-info"></small></label>
+      <label class="f">Monto pagado <small>(opcional)</small>
+        <div class="row" style="flex-wrap:nowrap"><select id="moneda" style="width:90px"><option value="PEN">S/</option><option value="USD">US$</option></select><input id="monto" type="number" inputmode="decimal" step="0.01"></div>
+      </label>
+    </div>
+  </section>
+
+  <!-- 3. Archivos -->
+  <section class="card">
+    <p class="label">3 · Baucher, captura o PDF</p>
+    <div class="grid2">
+      <button class="btn primary" id="b-cam" type="button">Tomar foto</button>
+      <button class="btn" id="b-gal" type="button">Elegir de galería / archivos</button>
+    </div>
+    <input type="file" id="cam" accept="image/*" capture="environment" data-keep-accept hidden>
+    <input type="file" id="gal" accept="image/*,application/pdf" data-keep-accept multiple hidden>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="hint">Si un pago tiene varias imágenes (por ejemplo, el baucher y la captura del Yape), agrégalas todas: se guardan con el mismo nombre y "- 2", "- 3".</p>
+  </section>
+
+  <!-- 4. Vista previa -->
+  <section class="card">
+    <p class="label">4 · Se guardará así</p>
+    <p class="info" id="destino"></p>
+    <div class="nombres" id="nombres">—</div>
+  </section>
+
+  <button class="btn primary big" id="guardar" type="button" disabled>Guardar pago</button>
+  <div class="msg" id="resultado" hidden></div>
+  <button class="btn" id="otro" type="button" hidden>Registrar otro pago</button>
+</div>
+
+<dialog id="dlg"><form method="dialog" class="dlg">
+  <h3 id="dlg-t"></h3>
+  <div class="cuerpo" id="dlg-c"></div>
+  <div class="acciones" id="dlg-a"></div>
+</form></dialog>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MM = window.MM || {};
+const guardarLS = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch(e){} };
+const leerLS = k => { try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } };
+
+const S = {tipo: "letra", proveedores: [], prestamos: [], cancelados: [], archivos: [], guardando: false, listo: false, tcPedido: 0};
+
+/* ---------- Nombre del archivo: misma lógica que el servidor (Sistema.gs) ---------- */
+const pad2 = n => { n = parseInt(n, 10) || 0; return (n < 10 ? "0" : "") + n; };
+const tc2 = v => (Math.round(Number(v) * 100 + 1e-6) / 100).toFixed(2);
+const fechaTxt = iso => { const p = String(iso).split("-"); return p[2] + "-" + p[1] + "-" + p[0]; };
+const limpio = s => String(s || "").replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, " ").trim();
+const PARTES = {"": "", "1ra": "1ra PARTE DE ", "2da": "2da PARTE DE ", "3ra": "3ra PARTE DE ", "4ta": "4ta PARTE DE ", "adelanto": "ADELANTO DE ", "saldo": "SALDO DE "};
+function nombreBase(d){
+  const cola = " TC" + tc2(d.tc) + " " + fechaTxt(d.fecha);
+  let cuerpo = "";
+  if (d.tipo === "letra"){
+    const nums = (d.letras || []).map(limpio).filter(Boolean);
+    if (!nums.length) throw new Error("Escribe el N.º de letra.");
+    cuerpo = pad2(nums.length) + (nums.length > 1 ? " LETRAS N° " : " LETRA N° ") + nums.join(", ");
+  } else if (d.tipo === "vehiculos"){
+    const ls = (d.lineas || []).map(l => ({cant: parseInt(l.cant, 10) || 0, modelo: limpio(l.modelo)})).filter(l => l.cant > 0 && l.modelo);
+    if (!ls.length) throw new Error("Escribe al menos un modelo con su cantidad.");
+    const total = ls.reduce((a, l) => a + l.cant, 0);
+    cuerpo = ls.length === 1 ? pad2(total) + " " + ls[0].modelo
+      : pad2(total) + " " + limpio(d.categoria || "MOTOS") + " " + ls.map(l => pad2(l.cant) + " " + l.modelo).join(", ");
+    cuerpo = (PARTES[d.parte] || "") + cuerpo;
+  } else if (d.tipo === "repuestos"){
+    const desc = limpio(d.descripcion) || "REPUESTOS VARIOS";
+    const n = parseInt(d.cantidad, 10) || 0;
+    cuerpo = (n > 0 ? pad2(n) + " " : "") + desc;
+  } else if (d.tipo === "prestamo"){
+    const n = parseInt(d.cuota, 10) || 0;
+    if (n < 1) throw new Error("Escribe el N.º de cuota.");
+    cuerpo = "CUOTA " + pad2(n) + (parseInt(d.total, 10) > 0 ? " de " + parseInt(d.total, 10) : "");
+  }
+  if (cuerpo.length > 170) cuerpo = cuerpo.slice(0, 170).trim();
+  return limpio(cuerpo + cola);
+}
+
+/* ---------- Ventana de confirmación ---------- */
+function preguntar(titulo, html, botones){
+  return new Promise(res => {
+    const d = $("dlg");
+    $("dlg-t").textContent = titulo; $("dlg-c").innerHTML = html;
+    $("dlg-a").innerHTML = botones.map((b, i) => `<button class="btn ${b.clase || ""}" value="${i}">${esc(b.texto)}</button>`).join("");
+    d.returnValue = "";
+    d.onclose = () => { const v = d.returnValue; res(v === "" ? null : botones[Number(v)].valor); };
+    d.showModal();
+  });
+}
+
+/* ---------- Carga inicial ---------- */
+const hoy = () => { const d = new Date(new Date().toLocaleString("en-US", {timeZone: "America/Lima"})); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+$("fecha").value = hoy();
+
+function pintarProveedores(sel){
+  const prev = sel || $("proveedor").value || leerLS("mm-pagos-prov");
+  $("proveedor").innerHTML = '<option value="">— Elige el proveedor —</option>' + S.proveedores.map(p => `<option>${esc(p)}</option>`).join("");
+  if (prev && S.proveedores.indexOf(prev) !== -1) $("proveedor").value = prev;
+}
+function pintarPrestamos(sel){
+  const prev = sel || $("prestamo").value;
+  $("prestamo").innerHTML = S.prestamos.length
+    ? S.prestamos.map(p => `<option value="${esc(p.id)}">${esc(p.entidad + " " + p.desembolso)}</option>`).join("")
+    : '<option value="">No hay préstamos activos</option>';
+  if (prev && S.prestamos.some(p => p.id === prev)) $("prestamo").value = prev;
+  $("ver-canc").textContent = S.cancelados.length ? `Ver cancelados (${S.cancelados.length})` : "";
+  $("canc-lista").innerHTML = S.cancelados.map(p => `<div class="it"><span><b>${esc(p.entidad + " " + p.desembolso)}</b><br><small>${esc(p.canceladoEl ? "Cancelado: " + p.canceladoEl : "")}</small></span><button class="btn" type="button" data-reac="${esc(p.id)}">Reactivar</button></div>`).join("") || '<p class="hint">No hay préstamos cancelados.</p>';
+  elegirPrestamo();
+}
+function prestamoActual(){ return S.prestamos.find(p => p.id === $("prestamo").value) || null; }
+function elegirPrestamo(){
+  const p = prestamoActual();
+  $("cancelar").hidden = !p;
+  if (!p){ $("p-info").textContent = ""; $("w-totn").hidden = true; actualizar(); return; }
+  $("p-info").innerHTML = `Cuotas pagadas: <b>${p.pagadas || 0}${p.total ? " de " + p.total : ""}</b>` + (p.monto ? ` · Monto: ${esc(p.moneda)} ${esc(p.monto)}` : "");
+  $("cuota").value = (p.pagadas || 0) + 1;
+  $("w-totn").hidden = !!p.total;
+  actualizar();
+}
+function aplicar(j){
+  if (j.proveedores) S.proveedores = j.proveedores;
+  if (j.prestamos) S.prestamos = j.prestamos;
+  if (j.cancelados) S.cancelados = j.cancelados;
+}
+
+async function iniciar(){
+  if (!MM.api || !MM.llamar){ $("noconf").hidden = false; $("cargando").hidden = true; return; }
+  if (!MM.sesion) return; // primero inicia sesión (pantalla de ingreso del menú)
+  try {
+    const j = await MM.llamar({accion: "pagos_inicio"});
+    if (!j.ok) throw new Error(j.error);
+    aplicar(j); pintarProveedores(); pintarPrestamos();
+    S.listo = true; $("cargando").hidden = true;
+    pedirTC();
+  } catch(e){ $("cargando").className = "msg bad"; $("cargando").textContent = e.message; }
+  actualizar();
+}
+
+/* ---------- TC SUNAT ---------- */
+async function pedirTC(){
+  const f = $("fecha").value; if (!f || !S.listo) return;
+  const n = ++S.tcPedido;
+  $("tc-info").textContent = "Consultando TC SUNAT…";
+  try {
+    const j = await MM.llamar({accion: "tc", fecha: f});
+    if (n !== S.tcPedido) return;
+    if (!j.ok) throw new Error(j.error);
+    $("tc").value = j.tc; $("tc-info").textContent = "SUNAT del " + fechaTxt(f) + " (cierre SBS " + j.base + ")";
+  } catch(e){ if (n === S.tcPedido) $("tc-info").textContent = e.message; }
+  actualizar();
+}
+$("fecha").onchange = pedirTC;
+
+/* ---------- Tipo de pago ---------- */
+$("tipos").onclick = e => {
+  const b = e.target.closest("button[data-t]"); if (!b) return;
+  S.tipo = b.dataset.t;
+  document.querySelectorAll("#tipos button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("b-prov").hidden = S.tipo === "prestamo";
+  $("b-letra").hidden = S.tipo !== "letra";
+  $("b-veh").hidden = S.tipo !== "vehiculos";
+  $("b-rep").hidden = S.tipo !== "repuestos";
+  $("b-prest").hidden = S.tipo !== "prestamo";
+  actualizar();
+};
+
+/* ---------- Vehículos: líneas ---------- */
+function agregarLinea(cant, modelo){
+  const d = document.createElement("div"); d.className = "linea";
+  d.innerHTML = `<input type="number" inputmode="numeric" min="1" placeholder="Cant." value="${esc(cant || "")}"><input placeholder="LEVIN 150cc NEGRO" value="${esc(modelo || "")}" autocomplete="off"><button class="link" type="button" aria-label="Quitar">Quitar</button>`;
+  d.querySelector("button").onclick = () => { d.remove(); if (!$("lineas").children.length) agregarLinea(); actualizar(); };
+  $("lineas").appendChild(d);
+}
+agregarLinea();
+$("mas-linea").onclick = () => { agregarLinea(); actualizar(); };
+
+/* ---------- Proveedor nuevo ---------- */
+$("ver-nprov").onclick = () => { $("nprov").hidden = false; $("nprov-n").focus(); };
+$("nprov-x").onclick = () => { $("nprov").hidden = true; };
+$("nprov-ok").onclick = async () => {
+  const n = $("nprov-n").value.trim(); if (!n) return;
+  const ok = await preguntar("Crear proveedor", `Se creará la carpeta <b>${esc(n.toUpperCase())}</b> en Pagos / Proveedores.`, [{texto: "Volver", valor: false}, {texto: "Crear", valor: true, clase: "primary"}]);
+  if (!ok) return;
+  $("nprov-ok").disabled = true;
+  try {
+    const j = await MM.llamar({accion: "nuevo_proveedor", nombre: n});
+    if (!j.ok) throw new Error(j.error);
+    S.proveedores = j.proveedores; pintarProveedores(j.nombre); $("nprov").hidden = true; $("nprov-n").value = "";
+  } catch(e){ aviso(e.message); }
+  $("nprov-ok").disabled = false; actualizar();
+};
+
+/* ---------- Préstamo nuevo / cancelar / reactivar ---------- */
+$("prestamo").onchange = elegirPrestamo;
+$("ver-npres").onclick = () => { $("npres").hidden = false; $("np-ent").focus(); };
+$("npres-x").onclick = () => { $("npres").hidden = true; };
+$("npres-ok").onclick = async () => {
+  const ent = $("np-ent").value.trim(), fec = $("np-fec").value, tot = parseInt($("np-tot").value, 10);
+  if (!ent || !fec || !(tot > 0)){ aviso("Completa entidad, fecha de desembolso y total de cuotas."); return; }
+  $("npres-ok").disabled = true;
+  try {
+    const j = await MM.llamar({accion: "nuevo_prestamo", entidad: ent, desembolso: fec, total: tot, moneda: $("np-mon").value, monto: $("np-mto").value});
+    if (!j.ok) throw new Error(j.error);
+    aplicar(j); pintarPrestamos(j.nuevo); $("npres").hidden = true;
+    ["np-ent", "np-fec", "np-tot", "np-mto"].forEach(id => $(id).value = "");
+  } catch(e){ aviso(e.message); }
+  $("npres-ok").disabled = false;
+};
+$("cancelar").onclick = async () => {
+  const p = prestamoActual(); if (!p) return;
+  const faltan = p.total ? p.total - (p.pagadas || 0) : 0;
+  const ok = await preguntar("¿Marcar como cancelado?",
+    `<div>Vas a marcar como <b>cancelado</b> el préstamo:</div>
+     <div style="font-size:16px"><b>${esc(p.entidad + " " + p.desembolso)}</b><br>Cuotas pagadas: ${p.pagadas || 0}${p.total ? " de " + p.total : ""}</div>
+     ${faltan > 0 ? `<div class="msg warn">Según el registro todavía faltan <b>${faltan}</b> cuota(s). Hazlo solo si se pagó por adelantado o se refinanció.</div>` : ""}
+     <div>Su carpeta se moverá a <b>Préstamos / Cancelados</b> y dejará de aparecer en la lista. Si te equivocas, puedes reactivarlo.</div>`,
+    [{texto: "No, volver", valor: false}, {texto: "Sí, marcar como cancelado", valor: true, clase: "danger"}]);
+  if (!ok) return;
+  $("cancelar").disabled = true;
+  try {
+    const j = await MM.llamar({accion: "cancelar_prestamo", id: p.id});
+    if (!j.ok) throw new Error(j.error);
+    aplicar(j); pintarPrestamos();
+    resultado("good", "Préstamo cancelado", `${p.entidad} ${p.desembolso} se movió a Préstamos / Cancelados.`);
+  } catch(e){ aviso(e.message); }
+  $("cancelar").disabled = false;
+};
+$("ver-canc").onclick = () => { $("canc").hidden = !$("canc").hidden; };
+$("canc-lista").onclick = async e => {
+  const b = e.target.closest("button[data-reac]"); if (!b) return;
+  const p = S.cancelados.find(x => x.id === b.dataset.reac); if (!p) return;
+  const ok = await preguntar("¿Reactivar préstamo?", `<b>${esc(p.entidad + " " + p.desembolso)}</b> volverá a la lista de préstamos activos y su carpeta saldrá de Cancelados.`,
+    [{texto: "No, volver", valor: false}, {texto: "Sí, reactivar", valor: true, clase: "primary"}]);
+  if (!ok) return;
+  b.disabled = true;
+  try {
+    const j = await MM.llamar({accion: "reactivar_prestamo", id: p.id});
+    if (!j.ok) throw new Error(j.error);
+    aplicar(j); pintarPrestamos(p.id);
+  } catch(e){ aviso(e.message); b.disabled = false; }
+};
+
+/* ---------- Archivos (las fotos se reducen a 2000 px para que suban rápido) ---------- */
+$("b-cam").onclick = () => $("cam").click();
+$("b-gal").onclick = () => $("gal").click();
+$("cam").onchange = $("gal").onchange = async e => {
+  const files = Array.from(e.target.files || []); e.target.value = "";
+  for (const f of files){ try { S.archivos.push(await leerArchivo(f)); } catch(err){ aviso(err.message); } }
+  pintarArchivos(); actualizar();
+};
+function leerBase64(f){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("No se pudo leer " + f.name)); r.readAsDataURL(f); });
+}
+function extDe(f){ const m = /\.([a-z0-9]+)$/i.exec(f.name || ""); return (m ? m[1] : (f.type.split("/")[1] || "jpg")).toLowerCase(); }
+async function leerArchivo(f){
+  if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) return {nombre: f.name, base64: await leerBase64(f), mimeType: "application/pdf", ext: "pdf", vista: ""};
+  if (!/^image\//.test(f.type) && !/\.(jpe?g|png|jfif|webp|heic|heif|gif)$/i.test(f.name)) throw new Error(f.name + ": solo fotos, capturas o PDF.");
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    const d = cv.toDataURL("image/jpeg", 0.85);
+    return {nombre: f.name, base64: d.split(",")[1], mimeType: "image/jpeg", ext: "jpg", vista: d};
+  } catch(e){
+    // Formato que el navegador no puede mostrar (p. ej. HEIC): se guarda tal cual
+    return {nombre: f.name, base64: await leerBase64(f), mimeType: f.type || "application/octet-stream", ext: extDe(f), vista: ""};
+  } finally { URL.revokeObjectURL(url); }
+}
+function pintarArchivos(){
+  $("thumbs").innerHTML = S.archivos.map((a, i) => `<div class="th">${a.vista ? `<img src="${a.vista}" alt="">` : esc(a.ext.toUpperCase() + " · " + a.nombre)}<span class="n">${i + 1}</span><button type="button" data-q="${i}" aria-label="Quitar">×</button></div>`).join("");
+}
+$("thumbs").onclick = e => { const b = e.target.closest("button[data-q]"); if (!b) return; S.archivos.splice(Number(b.dataset.q), 1); pintarArchivos(); actualizar(); };
+
+/* ---------- Datos, vista previa y validación ---------- */
+function datos(){
+  const p = prestamoActual();
+  return {
+    tipo: S.tipo, fecha: $("fecha").value, tc: $("tc").value, moneda: $("moneda").value, monto: $("monto").value,
+    proveedor: $("proveedor").value,
+    letras: $("letras").value.split(/[\n,;]+/).map(s => s.replace(/^\s*N[°º]?\s*/i, "").trim()).filter(Boolean),
+    parte: $("parte").value, categoria: $("categoria").value,
+    lineas: Array.from($("lineas").children).map(d => { const i = d.querySelectorAll("input"); return {cant: i[0].value, modelo: i[1].value}; }),
+    descripcion: $("desc").value, cantidad: $("cant").value,
+    prestamoId: p ? p.id : "", cuota: $("cuota").value,
+    total: p ? (p.total || parseInt($("totn").value, 10) || 0) : 0, totalNuevo: p && !p.total ? $("totn").value : ""
+  };
+}
+function actualizar(){
+  const d = datos();
+  let error = "", base = "";
+  if (S.tipo === "prestamo"){ if (!d.prestamoId) error = "Elige o crea el préstamo."; }
+  else if (!d.proveedor) error = "Elige el proveedor.";
+  if (!error && !d.fecha) error = "Falta la fecha de pago.";
+  if (!error && !(Number(d.tc) > 0)) error = "Falta el TC.";
+  if (!error){ try { base = nombreBase(d); } catch(e){ error = e.message; } }
+  const p = prestamoActual();
+  $("destino").innerHTML = "Carpeta: <b>Pagos / " + (S.tipo === "prestamo" ? "Préstamos / " + esc(p ? p.entidad + " " + p.desembolso : "…") : "Proveedores / " + esc(d.proveedor || "…")) + "</b>";
+  const n = Math.max(1, S.archivos.length);
+  $("nombres").innerHTML = base ? Array.from({length: n}, (_, i) => {
+    const a = S.archivos[i]; return esc(base + (i ? " - " + (i + 1) : "") + "." + (a ? a.ext : "jpg"));
+  }).join("<br>") : `<span style="font-family:var(--f-body);color:var(--muted)">${esc(error)}</span>`;
+  if (!error && !S.archivos.length) error = "Falta la foto, captura o PDF.";
+  const listo = S.listo && !error && !S.guardando;
+  $("guardar").disabled = !listo;
+  $("guardar").textContent = S.guardando ? "Guardando…" : error && S.listo ? error : "Guardar pago";
+}
+document.querySelector(".wrap").addEventListener("input", actualizar);
+document.querySelector(".wrap").addEventListener("change", e => { if (e.target.id === "proveedor") guardarLS("mm-pagos-prov", e.target.value); actualizar(); });
+
+/* ---------- Guardar ---------- */
+function resultado(nivel, titulo, html){
+  const r = $("resultado"); r.className = "msg " + nivel; r.hidden = false;
+  r.innerHTML = `<b>${esc(titulo)}</b>${html || ""}`;
+}
+let tt;
+function aviso(m){ resultado("bad", "Revisa", esc(m)); clearTimeout(tt); tt = setTimeout(() => { if ($("otro").hidden) $("resultado").hidden = true; }, 7000); }
+
+$("guardar").onclick = async () => {
+  const d = datos();
+  let cancelar = false;
+  if (S.tipo === "prestamo"){
+    const p = prestamoActual(), total = d.total, cuota = parseInt(d.cuota, 10) || 0;
+    if (total && cuota >= total){
+      const r = await preguntar("Es la última cuota", `<div>Estás registrando la cuota <b>${cuota} de ${total}</b> del préstamo <b>${esc(p.entidad + " " + p.desembolso)}</b>.</div><div>¿Quieres marcarlo como <b>cancelado</b>? Su carpeta pasará a <b>Préstamos / Cancelados</b>.</div>`,
+        [{texto: "Solo guardar", valor: "no"}, {texto: "Guardar y marcar cancelado", valor: "si", clase: "danger"}]);
+      if (!r) return;
+      cancelar = r === "si";
+    }
+  }
+  S.guardando = true; $("resultado").hidden = true; actualizar();
+  try {
+    const j = await MM.llamar(Object.assign({accion: "guardar_pago", cancelar: cancelar,
+      archivos: S.archivos.map(a => ({base64: a.base64, mimeType: a.mimeType, ext: a.ext}))}, d));
+    if (!j.ok) throw new Error(j.error || "No se pudo guardar.");
+    resultado("good", "Pago guardado" + (j.cancelado ? " y préstamo cancelado" : ""),
+      j.archivos.map(a => `<div><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a></div>`).join("") +
+      `<div style="margin-top:6px"><a href="${esc(j.carpeta)}" target="_blank" rel="noopener">Abrir carpeta</a></div>`);
+    $("otro").hidden = false; $("guardar").hidden = true;
+    if (S.tipo === "prestamo"){
+      const j2 = await MM.llamar({accion: "pagos_inicio"}); if (j2.ok){ aplicar(j2); pintarPrestamos(); }
+    }
+  } catch(e){ resultado("bad", "No se pudo guardar", esc(e.message)); }
+  finally { S.guardando = false; actualizar(); }
+};
+$("otro").onclick = () => {
+  S.archivos = []; pintarArchivos();
+  ["letras", "monto", "cant"].forEach(id => $(id).value = "");
+  $("lineas").innerHTML = ""; agregarLinea(); $("parte").value = ""; $("desc").value = "REPUESTOS VARIOS";
+  if (S.tipo === "prestamo") elegirPrestamo();
+  $("otro").hidden = true; $("guardar").hidden = false; $("resultado").hidden = true;
+  actualizar(); window.scrollTo({top: 0, behavior: "smooth"});
+};
+
+iniciar();
+actualizar();
+})();
+</script>
+</body>
+</html>

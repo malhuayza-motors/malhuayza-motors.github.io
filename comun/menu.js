@@ -1,6 +1,12 @@
 /* Menú común de las herramientas de Malhuayza Motors.
-   Para agregar una herramienta nueva, añádela a HERRAMIENTAS: aparece en el menú y en la página de inicio. */
+   Para agregar una herramienta nueva, añádela a HERRAMIENTAS: aparece en el menú y en la página de inicio.
+
+   INICIO DE SESIÓN: SISTEMA_API es la dirección de la aplicación web de Apps Script "Sistema de Herramientas"
+   (termina en /exec). Si está vacía, la página funciona como antes, sin usuarios.
+   Quién ve qué herramienta se maneja en el Sheet "Usuarios Herramientas" (Drive > 08 Sistema de Herramientas). */
 (function(){
+  var SISTEMA_API = "https://script.google.com/macros/s/AKfycbyFAsdHBhNW1M7_ZONhdAPDYBh5dw5d5uY49GzoPD01pldj87pqZhOgQLvqc-sZ0Us0/exec";
+
   var HERRAMIENTAS = [
     { id: "comprobantes", ruta: "comprobantes/", titulo: "Comprobantes",
       desc: "Convierte el XML de la boleta o factura de SUNAT en un comprobante con el diseño de la tienda y descárgalo en PDF.",
@@ -16,23 +22,137 @@
       icono: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 7.5 12 12l9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' },
     { id: "registro-venta", ruta: "registro-venta/", titulo: "Registro de venta",
       desc: "Envía el PDF y el XML de la boleta de un vehículo vendido para que quede registrado en las ventas. Necesitas tu PIN.",
-      icono: '<path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 2v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 18v-7M9.8 14 13 10.8l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' }
+      icono: '<path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 2v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 18v-7M9.8 14 13 10.8l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
+    { id: "pagos", ruta: "pagos/", titulo: "Pagos",
+      desc: "Guarda la foto del baucher o la captura de un pago (letras, préstamos, vehículos, repuestos) en su carpeta, con el nombre y el TC SUNAT puestos solos.",
+      icono: '<rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5v5M18 9.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
   ];
   var src = document.currentScript && document.currentScript.src;
   var BASE = src ? new URL("..", src).href : "./";
-  window.MM = { herramientas: HERRAMIENTAS, base: BASE };
+  var actual = document.body ? document.body.getAttribute("data-tool") : "";
+
+  /* ---------- Sesión ---------- */
+  var CLAVE = "mm-sesion";
+  function leerSesion(){ try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch(e){ return null; } }
+  function guardarSesion(s){ try { s ? localStorage.setItem(CLAVE, JSON.stringify(s)) : localStorage.removeItem(CLAVE); } catch(e){} }
+  var sesion = SISTEMA_API ? leerSesion() : null;
+  if (sesion && (!sesion.token || !sesion.herramientas)) { sesion = null; guardarSesion(null); }
+
+  function salir(){ guardarSesion(null); location.href = BASE; }
+  /* Llamada al servidor del sistema. Agrega la sesión y, si venció, vuelve al inicio de sesión. */
+  function llamar(datos){
+    return fetch(SISTEMA_API, {method: "POST", redirect: "follow", headers: {"Content-Type": "text/plain;charset=utf-8"},
+      body: JSON.stringify(Object.assign({token: sesion ? sesion.token : ""}, datos))})
+      .catch(function(){ throw new Error("Sin conexión. Revisa tu internet e inténtalo otra vez."); })
+      .then(function(r){ return r.json().catch(function(){ throw new Error("El sistema respondió algo inesperado. Avísale a David."); }); })
+      .then(function(j){ if (j && j.sesion && sesion){ sesion = null; guardarSesion(null); alert(j.error || "Inicia sesión otra vez."); location.reload(); } return j; });
+  }
+
+  var visibles = HERRAMIENTAS;
+  if (SISTEMA_API && sesion) visibles = HERRAMIENTAS.filter(function(t){ return sesion.herramientas.indexOf(t.id) !== -1; });
+  window.MM = { herramientas: visibles, todas: HERRAMIENTAS, base: BASE, api: SISTEMA_API, sesion: sesion, llamar: llamar, salir: salir };
 
   /* Al cargar archivos, que el explorador muestre todos los archivos (no solo "Archivos personalizados").
-     Cada herramienta revisa después si el archivo elegido le sirve. El selector del logo se deja como está. */
+     Cada herramienta revisa después si el archivo elegido le sirve. El selector del logo y los que tienen
+     data-keep-accept (por ejemplo, el botón de cámara) se dejan como están. */
   document.addEventListener("DOMContentLoaded", function(){
-    document.querySelectorAll('input[type="file"]').forEach(function(i){ if (i.id !== "logofile") i.removeAttribute("accept"); });
+    document.querySelectorAll('input[type="file"]').forEach(function(i){ if (i.id !== "logofile" && !i.hasAttribute("data-keep-accept")) i.removeAttribute("accept"); });
   });
 
   var css = document.createElement("link");
   css.rel = "stylesheet"; css.href = BASE + "comun/portada.css";
   document.head.appendChild(css);
 
-  var actual = document.body ? document.body.getAttribute("data-tool") : "";
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
+
+  if (SISTEMA_API){
+    var stl = document.createElement("style");
+    stl.textContent =
+      "html.mm-bloq body>*:not(.mm-login){display:none!important}" +
+      ".mm-login{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background-color:#0E1013;background-position:center;background-size:cover;background-repeat:no-repeat;position:relative;font-family:'IBM Plex Sans','Segoe UI',Roboto,Arial,sans-serif}" +
+      ".mm-login::before{content:'';position:absolute;inset:0;background:rgba(10,11,14,.82)}" +
+      ".mm-box{position:relative;width:100%;max-width:360px;background:#fff;color:#16191D;border-radius:16px;padding:26px 22px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:12px}" +
+      ".mm-box img{height:58px;width:auto;align-self:center}" +
+      ".mm-box h2{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-weight:700;font-size:28px;margin:4px 0 0;text-align:center;line-height:1}" +
+      ".mm-box p{margin:0;color:#5B6570;font-size:14px;text-align:center}" +
+      ".mm-box label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5B6570;display:flex;flex-direction:column;gap:5px}" +
+      ".mm-box input{font:inherit;font-size:18px;padding:11px 12px;border:1px solid #D5DAE0;border-radius:9px;background:#F5F6F8;color:#16191D;text-transform:none;letter-spacing:normal}" +
+      ".mm-box input.pin{letter-spacing:.35em}" +
+      ".mm-box input:focus{outline:2px solid #E3141D;border-color:transparent}" +
+      ".mm-box button{font:inherit;font-weight:700;font-size:16px;padding:13px;border:0;border-radius:10px;background:#E3141D;color:#fff;cursor:pointer}" +
+      ".mm-box button:disabled{opacity:.6}" +
+      ".mm-box .err{background:#FDE8E6;color:#B3261E;border-radius:8px;padding:9px 11px;font-size:13.5px;text-align:left}" +
+      ".mm-box a{color:#B70F17;font-weight:600;text-align:center}" +
+      ".mm-user{display:flex;align-items:center;gap:8px;font-size:13px;color:#E8EAED;white-space:nowrap}" +
+      ".mm-user b{color:#fff}" +
+      ".mm-user button{font:inherit;font-size:12.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;cursor:pointer}" +
+      ".mm-user.flot{align-self:flex-end;background:rgba(10,11,14,.55);padding:6px 6px 6px 12px;border-radius:999px;margin-bottom:-4px}";
+    document.head.appendChild(stl);
+
+    var pantalla = function(html){
+      document.documentElement.classList.add("mm-bloq");
+      var d = document.createElement("div");
+      d.className = "mm-login mm-photo";
+      d.innerHTML = '<div class="mm-box">' + (window.MARCA_LOGO ? '<img src="' + window.MARCA_LOGO + '" alt="Malhuayza Motors">' : '') + html + '</div>';
+      document.body.insertBefore(d, document.body.firstChild);
+      return d;
+    };
+
+    if (!sesion){
+      var box = pantalla(
+        '<h2>Herramientas de la tienda</h2><p>Ingresa con tu usuario y tu PIN.</p>' +
+        '<form id="mm-f" autocomplete="off" style="display:flex;flex-direction:column;gap:12px">' +
+        '<label>Usuario<input id="mm-u" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>' +
+        '<label>PIN<input id="mm-p" class="pin" type="password" inputmode="numeric" maxlength="6" required></label>' +
+        '<div class="err" id="mm-e" hidden></div>' +
+        '<button id="mm-b" type="submit">Entrar</button></form>' +
+        '<p style="font-size:12.5px">La sesión queda abierta en este equipo hasta por 30 días.</p>');
+      var f = box.querySelector("#mm-f"), e = box.querySelector("#mm-e"), b = box.querySelector("#mm-b");
+      f.onsubmit = function(ev){
+        ev.preventDefault();
+        b.disabled = true; b.textContent = "Revisando…"; e.hidden = true;
+        llamar({accion: "login", usuario: box.querySelector("#mm-u").value, pin: box.querySelector("#mm-p").value})
+          .then(function(j){
+            if (!j.ok) throw new Error(j.error || "Usuario o PIN incorrecto.");
+            guardarSesion({token: j.token, usuario: j.usuario, nombre: j.nombre, herramientas: j.herramientas});
+            location.reload();
+          })
+          .catch(function(err){ e.textContent = err.message; e.hidden = false; b.disabled = false; b.textContent = "Entrar"; });
+      };
+      setTimeout(function(){ var u = box.querySelector("#mm-u"); if (u) u.focus(); }, 50);
+      return;
+    }
+
+    if (actual !== "inicio" && sesion.herramientas.indexOf(actual) === -1){
+      pantalla('<h2>Sin acceso</h2><p>' + esc(sesion.nombre) + ', esta herramienta no está asignada a tu usuario. Si la necesitas, pídesela a David.</p>' +
+        '<a href="' + BASE + '">Ir al inicio</a><a href="#" id="mm-out">Cerrar sesión</a>');
+      document.getElementById("mm-out").onclick = function(ev){ ev.preventDefault(); salir(); };
+      return;
+    }
+
+    /* Revisa en segundo plano si cambiaron los permisos o si el usuario fue desactivado. */
+    llamar({accion: "yo"}).then(function(j){
+      if (j && j.ok && JSON.stringify(j.herramientas) !== JSON.stringify(sesion.herramientas)){
+        sesion.herramientas = j.herramientas; sesion.nombre = j.nombre; guardarSesion(sesion); location.reload();
+      }
+    }).catch(function(){});
+
+    var chip = function(flotante){
+      var c = document.createElement("div");
+      c.className = "mm-user" + (flotante ? " flot" : "");
+      c.innerHTML = '<span>Hola, <b>' + esc(String(sesion.nombre).split(" ")[0]) + '</b></span><button type="button">Salir</button>';
+      c.querySelector("button").onclick = salir;
+      return c;
+    };
+    if (actual === "inicio"){
+      document.addEventListener("DOMContentLoaded", function(){
+        var hero = document.querySelector(".hero-in"); if (hero) hero.insertBefore(chip(true), hero.firstChild);
+      });
+    } else {
+      window.MM._chip = chip;
+    }
+  }
+
   if (actual === "inicio") return;
 
   var st = document.createElement("style");
@@ -55,7 +175,7 @@
   var M = window.MARCA || {};
   var h = document.createElement("header");
   h.className = "mm-head mm-photo";
-  var nav = '<a href="' + BASE + '"' + '>Inicio</a>' + HERRAMIENTAS.map(function(t){
+  var nav = '<a href="' + BASE + '"' + '>Inicio</a>' + visibles.map(function(t){
     return '<a href="' + BASE + t.ruta + '"' + (t.id === actual ? ' aria-current="page"' : '') + '>' + t.titulo + '</a>';
   }).join("");
   h.innerHTML = '<div class="mm-in">' +
@@ -63,5 +183,6 @@
     '<nav class="mm-nav" aria-label="Herramientas">' + nav + '</nav>' +
     '<div class="mm-tel">' + (M.telefonos ? 'Tel. <b>' + M.telefonos + '</b><br>' : '') + (M.whatsapp ? 'WhatsApp <b>' + M.whatsapp + '</b>' : '') + '</div>' +
     '</div>';
+  if (window.MM._chip) h.querySelector(".mm-in").appendChild(window.MM._chip(false));
   document.body.insertBefore(h, document.body.firstChild);
 })();
