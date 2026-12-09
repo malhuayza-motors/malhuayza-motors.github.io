@@ -312,10 +312,11 @@ const S = {
   modo: store.get("modo", 1) === 4 ? 4 : 1,
   clientes: store.get("clientes", []),
   agencias: store.get("agencias", []),
-  api: store.get("api", "") || CFG.api || "",
-  clave: store.get("clave", ""),
+  api: CFG.api || store.get("api", "") || "",
+  clave: (window.MM && window.MM.sesion && window.MM.sesion.token) || "", // pase del inicio de sesión de la página
   conectado: false
 };
+store.del("clave"); // la clave del equipo ya no se usa: ahora vale el inicio de sesión
 function agenciasTodas(){
   const seen = new Map();
   (CFG.agencias || []).concat(S.agencias, S.clientes.map(c => c.agencia)).forEach(a => { a = clean(a); if (a && !seen.has(norm(a))) seen.set(norm(a), a); });
@@ -503,11 +504,11 @@ document.querySelectorAll('input[name="modo"]').forEach(r => { r.checked = +r.va
 
 /* ---------- Google Sheet ---------- */
 async function apiGet(params){
-  const u = new URL(S.api); Object.entries(Object.assign({clave: S.clave}, params || {})).forEach(([k, v]) => u.searchParams.set(k, v));
+  const u = new URL(S.api); Object.entries(Object.assign({token: S.clave}, params || {})).forEach(([k, v]) => u.searchParams.set(k, v));
   const r = await fetch(u.href, {redirect: "follow"}); return r.json();
 }
 async function apiPost(body){
-  const r = await fetch(S.api, {method: "POST", redirect: "follow", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({clave: S.clave}, body))});
+  const r = await fetch(S.api, {method: "POST", redirect: "follow", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(Object.assign({token: S.clave}, body))});
   return r.json();
 }
 function setDatos(j){
@@ -518,10 +519,10 @@ function setDatos(j){
 function estado(tipo, txt, hint){
   $("dot").className = "dot" + (tipo === "on" ? " on" : tipo === "err" ? " err" : "");
   $("stxt").textContent = txt; $("shint").textContent = hint || "";
-  $("conectar").hidden = tipo === "on"; $("desconectar").hidden = tipo !== "on" && !S.clave; $("verhist").hidden = tipo !== "on";
+  $("conectar").hidden = true; $("desconectar").hidden = true; $("verhist").hidden = tipo !== "on";
 }
 async function cargar(){
-  if (!S.api || !S.clave){ estado("off", "Sin conectar", "Conéctalo para que los clientes se guarden y se llenen solos con el DNI."); return; }
+  if (!S.api || !S.clave){ estado("off", "Sin conectar", "Inicia sesión en la página para que los clientes se guarden y se llenen solos con el DNI."); return; }
   estado("off", "Conectando…", "");
   try {
     const j = await apiGet();
@@ -530,7 +531,7 @@ async function cargar(){
     estado("on", `Conectado · ${S.clientes.length} clientes`, "Al imprimir, los clientes nuevos o con cambios se guardan solos.");
   } catch(e){
     S.conectado = false;
-    estado("err", /clave/i.test(e.message) ? "Clave incorrecta" : "Sin conexión con el Sheet",
+    estado("err", /sesi/i.test(e.message) ? "Inicia sesión otra vez" : "Sin conexión con el Sheet",
       S.clientes.length ? `Se usan los ${S.clientes.length} clientes guardados en este equipo. Lo que imprimas ahora no se guarda en el Sheet.` : "Lo que imprimas ahora no se guarda en el Sheet.");
   }
   render();
