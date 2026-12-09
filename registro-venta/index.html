@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Una sola columna: PIN, archivos de la boleta, revisión de datos y envío. */
+/* Una sola columna: quién registra, archivos de la boleta, revisión de datos y envío. */
 :root{
   --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
   --accent:#D0141C; --accent-fg:#FFFFFF; --soft:#F5F6F8;
@@ -75,18 +75,11 @@ input.pin:focus{outline:2px solid var(--accent);border-color:transparent}
 
   <div class="msg bad" id="noconf" hidden><b>Herramienta aún sin conectar</b>Falta poner la dirección del receptor en <code>registro-venta/config.js</code>. Avísale a David.</div>
 
-  <!-- 1. PIN -->
+  <!-- 1. Quién registra (sale del inicio de sesión de la página) -->
   <section class="card" id="c-pin">
-    <p class="label">1 · Tu PIN de vendedor</p>
-    <div class="row" id="pin-in">
-      <input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" aria-label="PIN de 6 dígitos">
-      <button class="btn primary" id="entrar" type="button">Entrar</button>
-    </div>
-    <div class="row" id="pin-ok" hidden>
-      <span>Registrando como <span class="who" id="quien"></span></span>
-      <button class="link" id="salir" type="button">No soy yo</button>
-    </div>
-    <p class="hint" id="pin-hint">El PIN queda guardado en este equipo para la próxima vez.</p>
+    <p class="label">1 · Quién registra</p>
+    <div class="row"><span>Registrando como <span class="who" id="quien">—</span></span></div>
+    <p class="hint">Es el usuario con el que iniciaste sesión. Si no eres tú, usa "Salir" arriba.</p>
   </section>
 
   <!-- 2. Archivos -->
@@ -128,9 +121,9 @@ const URL_RX = (CFG.url || "").trim();
 const RUC = CFG.rucEmpresa || "20534497351";
 if (!URL_RX) $("noconf").hidden = false;
 
-const S = {pin: "", nombre: "", xml: null, pdf: null, info: null, pdfInfo: null, pdfError: "", enviando: false, enviado: false};
+const S = {nombre: "", xml: null, pdf: null, info: null, pdfInfo: null, pdfError: "", enviando: false, enviado: false};
 
-/* ---------- Almacén del PIN en este equipo ---------- */
+/* ---------- Almacén en este equipo ---------- */
 const guardar = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch(e){} };
 const leer = k => { try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } };
 
@@ -145,34 +138,10 @@ async function llamar(datos){
   return j;
 }
 
-/* ---------- 1. PIN ---------- */
-function pinListo(nombre){
-  S.nombre = nombre;
-  $("quien").textContent = nombre;
-  $("pin-in").hidden = true; $("pin-hint").hidden = true; $("pin-ok").hidden = false;
-  if (!S.enviado) $("resultado").hidden = true;
-  actualizar();
-}
-async function entrar(){
-  const p = $("pin").value.replace(/\D/g, "");
-  if (p.length !== 6){ aviso("El PIN tiene 6 dígitos."); return; }
-  $("entrar").disabled = true; $("entrar").textContent = "Revisando…";
-  try {
-    const j = await llamar({accion: "pin", pin: p});
-    if (!j.ok){ aviso(j.error || "PIN incorrecto."); $("pin").select(); return; }
-    S.pin = p; guardar("mm-registro-pin", p); guardar("mm-registro-nombre", j.nombre);
-    pinListo(j.nombre);
-  } catch(e){ aviso(e.message); }
-  finally { $("entrar").disabled = false; $("entrar").textContent = "Entrar"; }
-}
-$("entrar").onclick = entrar;
-$("pin").onkeydown = e => { if (e.key === "Enter") entrar(); };
-$("salir").onclick = () => {
-  S.pin = ""; S.nombre = ""; guardar("mm-registro-pin", ""); guardar("mm-registro-nombre", "");
-  $("pin").value = ""; $("pin-in").hidden = false; $("pin-hint").hidden = false; $("pin-ok").hidden = true; $("pin").focus();
-  actualizar();
-};
-(function(){ const p = leer("mm-registro-pin"), n = leer("mm-registro-nombre"); if (p && n){ S.pin = p; pinListo(n); } })();
+/* ---------- 1. Quién registra: usuario del inicio de sesión (comun/menu.js) ---------- */
+const SES = (window.MM && window.MM.sesion) || null;
+guardar("mm-registro-pin", ""); guardar("mm-registro-nombre", ""); // el PIN antiguo ya no se usa
+if (SES){ S.nombre = SES.nombre; $("quien").textContent = SES.nombre; }
 
 /* ---------- 2. Lectura del XML (SUNAT UBL) ---------- */
 const ch = (el, n) => { if (!el) return null; for (const c of el.children) if (c.localName === n) return c; return null; };
@@ -301,10 +270,10 @@ function actualizar(){
 
   // Botón
   const r = revisar();
-  const listo = S.pin && S.nombre && S.xml && S.pdf && r && !r.bloquea && URL_RX;
+  const listo = S.nombre && S.xml && S.pdf && r && !r.bloquea && URL_RX;
   $("enviar").disabled = !listo || S.enviando || S.enviado;
   $("enviar").hidden = S.enviado;
-  $("enviar").textContent = S.enviando ? "Enviando…" : !S.nombre ? "Primero pon tu PIN" : (!S.xml || !S.pdf) ? "Faltan archivos" : "Enviar venta";
+  $("enviar").textContent = S.enviando ? "Enviando…" : !S.nombre ? "Primero inicia sesión" : (!S.xml || !S.pdf) ? "Faltan archivos" : "Enviar venta";
 }
 
 /* ---------- 4. Envío ---------- */
@@ -320,13 +289,13 @@ function resultado(nivel, titulo, texto){
 $("enviar").onclick = async () => {
   S.enviando = true; $("resultado").hidden = true; actualizar();
   try {
-    const j = await llamar({accion: "venta", pin: S.pin, serie: S.info.id, xmlNombre: S.xml.file.name, xml: b64(S.xml.buf), pdf: b64(S.pdf.buf)});
+    const j = await llamar({accion: "venta", token: SES ? SES.token : "", serie: S.info.id, xmlNombre: S.xml.file.name, xml: b64(S.xml.buf), pdf: b64(S.pdf.buf)});
     if (j.ok){
       S.enviado = true;
       resultado(j.aviso ? "warn" : "good", `Venta ${j.serie} enviada`, j.aviso || (j.registrado ? "Ya quedó registrada en la hoja de ventas." : "Quedó en la bandeja de registro. David la verá en el registro de ventas."));
       $("otra").hidden = false;
     } else {
-      if (/PIN/i.test(j.error || "")){ $("salir").click(); }
+      if (j.sesion && window.MM){ resultado("bad", "Inicia sesión otra vez", j.error); setTimeout(window.MM.salir, 2500); return; }
       resultado(j.duplicado ? "warn" : "bad", j.duplicado ? "Esta venta ya se envió antes" : "No se pudo enviar", j.error);
     }
   } catch(e){ resultado("bad", "No se pudo enviar", e.message); }
