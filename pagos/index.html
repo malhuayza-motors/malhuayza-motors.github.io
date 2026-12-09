@@ -321,7 +321,7 @@ function aplicar(j){
 
 async function iniciar(){
   if (!MM.api || !MM.llamar){ $("noconf").hidden = false; $("cargando").hidden = true; return; }
-  if (!MM.sesion) return; // primero inicia sesión (pantalla de ingreso del menú)
+  if (!MM.sesion || MM.sesion.herramientas.indexOf("pagos") === -1) return; // sin sesión o sin acceso: el menú muestra su pantalla
   try {
     const j = await MM.llamar({accion: "pagos_inicio"});
     if (!j.ok) throw new Error(j.error);
