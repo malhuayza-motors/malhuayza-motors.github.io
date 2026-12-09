@@ -21,7 +21,7 @@
       desc: "Arma el rótulo del pedido (1 o 4 por hoja A4) pegando el mensaje del cliente. Los clientes se guardan y se llenan solos con el DNI.",
       icono: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 7.5 12 12l9-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' },
     { id: "registro-venta", ruta: "registro-venta/", titulo: "Registro de venta",
-      desc: "Envía el PDF y el XML de la boleta de un vehículo vendido para que quede registrado en las ventas. Necesitas tu PIN.",
+      desc: "Envía el PDF y el XML de la boleta de un vehículo vendido para que quede registrado en las ventas.",
       icono: '<path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 2v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 18v-7M9.8 14 13 10.8l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
     { id: "pagos", ruta: "pagos/", titulo: "Pagos",
       desc: "Guarda la foto del baucher o la captura de un pago (letras, préstamos, vehículos, repuestos) en su carpeta, con el nombre y el TC SUNAT puestos solos.",
