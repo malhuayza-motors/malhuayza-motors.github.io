@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cierre de caja Malhuayza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Una columna: fecha, ¿abrió?, montos con total en vivo, nota, guardar y últimos días. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --soft:#F5F6F8;
+  --warn:#9A5B00; --warn-bg:#FFF4DC; --good:#146C3A; --good-bg:#E5F5EB; --bad:#B3261E; --bad-bg:#FDE8E6;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137; --accent:#E2444E; --soft:#20252A;
+  --warn:#F2B451; --warn-bg:#33270F; --good:#6FD39A; --good-bg:#11291B; --bad:#FF8A80; --bad-bg:#3A1714; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:700;font-size:30px;margin:4px 0 0;line-height:1}
+h1 span{color:var(--accent)}
+.intro{margin:0;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+input,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%;min-width:0}
+input.monto{font-size:20px;font-variant-numeric:tabular-nums}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+input.err{border-color:var(--bad);background:var(--bad-bg)}
+.suma{font-size:12.5px;font-weight:500;color:var(--muted);min-height:18px}
+.suma.err{color:var(--bad)}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.big{width:100%;font-size:16px;padding:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font:inherit;font-weight:600;font-size:14px;padding:12px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dia{font-size:13px;color:var(--muted);margin:0}
+.dia b{color:var(--fg)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:10px}
+.total span{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.total b{font-family:var(--f-display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.msg{border-radius:9px;padding:10px 12px;font-size:13.5px}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.good{background:var(--good-bg);color:var(--good)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg b{display:block;font-size:15px;margin-bottom:2px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.dias{display:flex;flex-direction:column;gap:6px}
+.d{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;background:var(--panel);color:inherit;font:inherit;text-align:left;width:100%}
+.d .f1{font-weight:600}
+.d .f2{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d .f3{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:4px;letter-spacing:.03em}
+.tag.falta{background:var(--bad-bg);color:var(--bad)}
+.tag.pend{background:var(--warn-bg);color:var(--warn)}
+.tag.cerr{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+button.d{cursor:pointer}
+button.d:hover{border-color:var(--accent)}
+dialog{border:0;border-radius:14px;padding:0;max-width:420px;width:calc(100% - 32px);background:var(--panel);color:var(--fg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,11,14,.6)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.dlg .cuerpo{font-size:14px;display:flex;flex-direction:column;gap:8px}
+.dlg table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.dlg td,.dlg th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+.dlg td:first-child,.dlg th:first-child{text-align:left}
+.dlg th{font-size:12px;color:var(--muted);font-weight:600}
+.dlg .acciones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .acciones .btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+</style>
+</head>
+<body data-tool="caja">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<div class="wrap">
+  <div>
+    <h1>Cierre de <span>caja</span></h1>
+    <p class="intro">Registra lo que se vendió en repuestos y accesorios el día. Queda al instante en la hoja Caja Diaria.</p>
+  </div>
+
+  <div class="msg bad" id="noconf" hidden><b>Herramienta aún sin conectar</b>Falta la dirección del sistema en <code>comun/menu.js</code>. Avísale a David.</div>
+  <div class="msg warn" id="cargando">Cargando los últimos registros…</div>
+
+  <section class="card">
+    <p class="label">1 · Día de la venta</p>
+    <label class="f">Fecha de la venta<input type="date" id="fecha"></label>
+    <p class="dia" id="dia"></p>
+    <div class="seg" id="abrio">
+      <button type="button" data-v="si" aria-pressed="true">La tienda abrió</button>
+      <button type="button" data-v="no" aria-pressed="false">Estuvo cerrada</button>
+    </div>
+  </section>
+
+  <section class="card" id="c-montos">
+    <p class="label">2 · Montos del día (S/)</p>
+    <div class="grid2">
+      <label class="f">Efectivo
+        <input class="monto" id="efectivo" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        <span class="suma" id="s-efectivo"></span>
+      </label>
+      <label class="f">Yape / Transferencia
+        <input class="monto" id="yape" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        <span class="suma" id="s-yape"></span>
+      </label>
+    </div>
+    <p class="hint">Puedes sumar con +, por ejemplo <b>100+35+5</b>.</p>
+    <div class="total"><span>Total del día</span><b id="total">S/ 0.00</b></div>
+  </section>
+
+  <section class="card">
+    <p class="label">3 · Nota (opcional)</p>
+    <textarea id="nota" maxlength="400" placeholder="Ej.: trabajamos hasta el mediodía, se vendió un scooter…"></textarea>
+  </section>
+
+  <button class="btn primary big" id="guardar" type="button" disabled>Guardar cierre</button>
+  <div class="msg" id="resultado" hidden></div>
+  <button class="btn" id="otro" type="button" hidden>Registrar otro día</button>
+
+  <section class="card" id="c-ultimos" hidden>
+    <p class="label">Últimos días</p>
+    <div class="dias" id="dias"></div>
+    <p class="hint">Toca un día que falta para registrarlo.</p>
+  </section>
+</div>
+
+<dialog id="dlg"><form method="dialog" class="dlg">
+  <h3 id="dlg-t"></h3>
+  <div class="cuerpo" id="dlg-c"></div>
+  <div class="acciones" id="dlg-a"></div>
+</form></dialog>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MM = window.MM || {};
+const S = {listo: false, guardando: false, cerrada: false, hoy: "", registros: {}};
+const pad2 = n => (n < 10 ? "0" : "") + n;
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const dow = iso => new Date(iso + "T12:00:00Z").getUTCDay();
+const fTxt = iso => { const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; };
+const fLarga = iso => { const d = DIAS[dow(iso)]; return d.charAt(0).toUpperCase() + d.slice(1) + " " + fTxt(iso); };
+const sumarDias = (iso, n) => { const p = iso.split("-").map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)); return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate()); };
+const hoyLima = () => { const d = new Date(new Date().toLocaleString("en-US", {timeZone: "America/Lima"})); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+const soles = n => n == null || isNaN(n) ? "?" : "S/ " + Number(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+/* ---------- Montos: misma lógica que el servidor (Sistema.gs, montoCaja_) ---------- */
+function num(p){
+  if (!/^\d[\d.,]*$/.test(p)) return NaN;
+  const c = p.lastIndexOf(","), d = p.lastIndexOf(".");
+  if (c > -1 && d > -1){ const dec = c > d ? "," : ".", mil = dec === "," ? "." : ","; p = p.split(mil).join("").replace(dec, "."); }
+  else if (c > -1 || d > -1){ const t = p.split(c > -1 ? "," : "."); p = (t.length > 2 || t[t.length - 1].length === 3) ? t.join("") : t.join("."); }
+  return Number(p);
+}
+function monto(v){
+  const s = String(v || "").replace(/s\s*\/\s*\.?/gi, "").replace(/\s/g, "");
+  if (!s) return {n: 0, partes: 0};
+  let tot = 0, partes = 0;
+  for (const p of s.split("+")){ if (!p) continue; const n = num(p); if (isNaN(n)) return {n: NaN, partes: 0}; tot += n; partes++; }
+  return {n: Math.round(tot * 100) / 100, partes: partes};
+}
+
+/* ---------- Ventana de confirmación ---------- */
+function preguntar(titulo, html, botones){
+  return new Promise(res => {
+    const d = $("dlg");
+    $("dlg-t").textContent = titulo; $("dlg-c").innerHTML = html;
+    $("dlg-a").innerHTML = botones.map((b, i) => `<button class="btn ${b.clase || ""}" value="${i}">${esc(b.texto)}</button>`).join("");
+    d.returnValue = "";
+    d.onclose = () => { const v = d.returnValue; res(v === "" ? null : botones[Number(v)].valor); };
+    d.showModal();
+  });
+}
+
+/* ---------- Estado del formulario ---------- */
+function leer(){
+  const e = S.cerrada ? {n: 0} : monto($("efectivo").value), y = S.cerrada ? {n: 0} : monto($("yape").value);
+  return {fecha: $("fecha").value, e: e, y: y};
+}
+function actualizar(){
+  const x = leer();
+  [["efectivo", x.e], ["yape", x.y]].forEach(([id, m]) => {
+    const bad = isNaN(m.n);
+    $(id).classList.toggle("err", bad);
+    $("s-" + id).className = "suma" + (bad ? " err" : "");
+    $("s-" + id).textContent = bad ? "No entiendo este monto." : (m.partes > 1 ? "Suma: " + soles(m.n) : "");
+  });
+  const tot = (x.e.n || 0) + (x.y.n || 0);
+  $("total").textContent = isNaN(x.e.n) || isNaN(x.y.n) ? "—" : soles(tot);
+  // Día elegido
+  const f = x.fecha;
+  if (f){
+    const r = S.registros[f];
+    let extra = "";
+    if (f > (S.hoy || hoyLima())) extra = ' · <span style="color:var(--bad)">fecha futura</span>';
+    else if (r && r.estado === "registrado") extra = " · ya registrado: <b>" + esc(soles(r.efectivo + r.yape)) + "</b>";
+    else if (r && r.estado === "pendiente") extra = " · hay una respuesta de la encuesta sin pasar";
+    else if (dow(f) === 0) extra = " · domingo";
+    $("dia").innerHTML = "<b>" + esc(fLarga(f)) + "</b>" + extra;
+  } else $("dia").textContent = "";
+  const ok = S.listo && !S.guardando && f && f <= (S.hoy || hoyLima()) && !isNaN(x.e.n) && !isNaN(x.y.n) && (S.cerrada || tot > 0);
+  $("guardar").disabled = !ok;
+}
+function ponerCerrada(v){
+  S.cerrada = v;
+  $("abrio").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.v === "no") === v)));
+  $("c-montos").hidden = v;
+  actualizar();
+}
+$("abrio").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) ponerCerrada(b.dataset.v === "no"); });
+["efectivo", "yape", "fecha", "nota"].forEach(id => $(id).addEventListener("input", actualizar));
+
+/* ---------- Últimos días ---------- */
+function pintarDias(){
+  const hoy = S.hoy || hoyLima(), filas = [];
+  for (let i = 0; i <= 14; i++){
+    const f = sumarDias(hoy, -i), r = S.registros[f];
+    if (i === 0 && !r) continue;                    // hoy todavía no se cierra
+    const corto = DIAS[dow(f)].slice(0, 3) + " " + f.slice(8) + "/" + f.slice(5, 7);
+    if (r){
+      const cerr = r.cerrada || (/cerrado/i.test(r.nota || "") && !((r.efectivo || 0) + (r.yape || 0)));
+      const nota = String(r.nota || "").replace(/\s*·?\s*Reg\. .*$/i, "");
+      filas.push(`<div class="d"><span class="f1">${esc(corto)}</span><span class="f2">${r.estado === "pendiente" ? '<span class="tag pend">Encuesta, sin pasar</span>' : ""}${cerr ? '<span class="tag cerr">Cerrado</span>' : ""}${esc(cerr ? "" : nota)}</span><span class="f3">${cerr ? "" : esc(soles((r.efectivo || 0) + (r.yape || 0)))}</span></div>`);
+    } else if (dow(f) !== 0){
+      filas.push(`<button type="button" class="d" data-f="${f}"><span class="f1">${esc(corto)}</span><span class="f2"><span class="tag falta">Falta registrar</span></span><span class="f3">›</span></button>`);
+    }
+  }
+  $("dias").innerHTML = filas.join("");
+  $("c-ultimos").hidden = !filas.length;
+}
+$("dias").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-f]"); if (!b) return;
+  nuevo(); $("fecha").value = b.dataset.f; actualizar(); window.scrollTo({top: 0, behavior: "smooth"}); $("efectivo").focus({preventScroll: true});
+});
+
+/* ---------- Carga inicial ---------- */
+async function cargar(){
+  const j = await MM.llamar({accion: "caja_inicio"});
+  if (!j.ok) throw new Error(j.error);
+  S.hoy = j.hoy; S.registros = j.registros || {};
+  $("fecha").max = j.hoy;
+  return j;
+}
+async function iniciar(){
+  $("fecha").max = hoyLima();
+  if (!MM.api || !MM.llamar){ $("noconf").hidden = false; $("cargando").hidden = true; return; }
+  if (!MM.sesion || MM.sesion.herramientas.indexOf("caja") === -1) return; // el menú muestra su pantalla
+  try {
+    const j = await cargar();
+    $("fecha").value = j.sugerida;
+    S.listo = true; $("cargando").hidden = true;
+    pintarDias();
+  } catch(e){ $("cargando").className = "msg bad"; $("cargando").textContent = e.message; }
+  actualizar();
+}
+
+/* ---------- Guardar ---------- */
+async function enviar(corregir){
+  const x = leer();
+  return MM.llamar({accion: "guardar_caja", fecha: x.fecha, cerrada: S.cerrada,
+    efectivo: S.cerrada ? "" : $("efectivo").value, yape: S.cerrada ? "" : $("yape").value,
+    nota: $("nota").value, corregir: !!corregir});
+}
+$("guardar").addEventListener("click", async () => {
+  const x = leer();
+  const resumen = S.cerrada
+    ? `<p><b>${esc(fLarga(x.fecha))}</b>: la tienda estuvo <b>cerrada</b>.</p>`
+    : `<table><tr><td>Efectivo</td><td>${esc(soles(x.e.n))}</td></tr><tr><td>Yape / Transferencia</td><td>${esc(soles(x.y.n))}</td></tr><tr><th>Total</th><th>${esc(soles(x.e.n + x.y.n))}</th></tr></table><p style="margin:0">Fecha de la venta: <b>${esc(fLarga(x.fecha))}</b></p>`;
+  const sigue = await preguntar("¿Guardar el cierre?", resumen, [{texto: "Revisar", valor: false}, {texto: "Guardar", clase: "primary", valor: true}]);
+  if (!sigue) return;
+  S.guardando = true; actualizar();
+  $("guardar").textContent = "Guardando…"; $("resultado").hidden = true;
+  try {
+    let j = await enviar(false);
+    if (!j.ok && j.conflicto){
+      const ex = j.existente;
+      const html = `<p style="margin:0">Para el <b>${esc(fLarga(j.fecha))}</b> ya hay montos distintos en ${esc(ex.origen)}${ex.por ? " (" + esc(ex.por) + ")" : ""}:</p>
+        <table><tr><th></th><th>Ya registrado</th><th>Lo que pusiste</th></tr>
+        <tr><td>Efectivo</td><td>${esc(soles(ex.efectivo))}</td><td>${esc(soles(x.e.n))}</td></tr>
+        <tr><td>Yape</td><td>${esc(soles(ex.yape))}</td><td>${esc(soles(x.y.n))}</td></tr>
+        <tr><th>Total</th><th>${esc(soles((ex.efectivo || 0) + (ex.yape || 0)))}</th><th>${esc(soles(x.e.n + x.y.n))}</th></tr></table>
+        <p style="margin:0">Si elegiste mal la fecha, cámbiala. Si es una corrección, se reemplazan los montos.</p>`;
+      const r = await preguntar("Esa fecha ya tiene registro", html, [{texto: "Cambiar la fecha", valor: false}, {texto: "Es una corrección: reemplazar", clase: "danger", valor: true}]);
+      if (!r){ $("fecha").focus(); return; }
+      j = await enviar(true);
+    }
+    if (!j.ok) throw new Error(j.error || "No se pudo guardar.");
+    const titulo = j.accion === "corregido" ? "Cierre corregido" : j.accion === "duplicado" ? "Ya estaba registrado" : "Cierre guardado";
+    let txt = j.cerrada ? `${esc(fLarga(j.fecha))}: tienda cerrada.`
+      : `${esc(fLarga(j.fecha))} · Efectivo ${esc(soles(j.efectivo))} · Yape ${esc(soles(j.yape))} · <b style="display:inline;font-size:inherit">Total ${esc(soles(j.total))}</b>`;
+    if (j.anterior) txt += `<br>Antes: ${esc(soles((j.anterior.efectivo || 0) + (j.anterior.yape || 0)))}.`;
+    if (j.accion === "duplicado") txt += "<br>Los montos coinciden con lo que ya estaba; no se cambió nada.";
+    $("resultado").className = "msg good"; $("resultado").innerHTML = `<b>${titulo}</b>${txt}`; $("resultado").hidden = false;
+    $("otro").hidden = false; $("guardar").hidden = true;
+    try { await cargar(); pintarDias(); } catch(e){}
+  } catch(e){
+    $("resultado").className = "msg bad"; $("resultado").innerHTML = "<b>No se guardó</b>" + esc(e.message); $("resultado").hidden = false;
+  } finally {
+    S.guardando = false; $("guardar").textContent = "Guardar cierre"; actualizar();
+  }
+});
+
+function nuevo(){
+  $("efectivo").value = ""; $("yape").value = ""; $("nota").value = "";
+  $("resultado").hidden = true; $("otro").hidden = true; $("guardar").hidden = false;
+  ponerCerrada(false);
+}
+$("otro").addEventListener("click", () => {
+  nuevo();
+  const hoy = S.hoy || hoyLima();
+  let f = "";
+  for (let i = 1; i <= 7 && !f; i++){ const x = sumarDias(hoy, -i); if (dow(x) !== 0 && !S.registros[x]) f = x; }
+  $("fecha").value = f || $("fecha").value;
+  actualizar(); window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+iniciar();
+})();
+</script>
+</body>
+</html>
