@@ -25,7 +25,10 @@
       icono: '<path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 2v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 18v-7M9.8 14 13 10.8l3.2 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
     { id: "pagos", ruta: "pagos/", titulo: "Pagos",
       desc: "Guarda la foto del baucher o la captura de un pago (letras, préstamos, vehículos, repuestos) en su carpeta, con el nombre y el TC SUNAT puestos solos.",
-      icono: '<rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5v5M18 9.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' }
+      icono: '<rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5v5M18 9.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
+    { id: "caja", ruta: "caja/", titulo: "Cierre de caja",
+      desc: "Registra el efectivo y el Yape/transferencias del día. Pasa al instante a la hoja Caja Diaria y avisa si esa fecha ya tenía registro.",
+      icono: '<path d="M4 10h16v10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10V5h7v5M4 15h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 7.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.6" r="0.9" fill="currentColor"/>' }
   ];
   var src = document.currentScript && document.currentScript.src;
   var BASE = src ? new URL("..", src).href : "./";
