@@ -5,7 +5,8 @@
    Qué agrega: estrella de Belén junto al logo, luces y estrellas en el encabezado, versículo del día,
    banner del Nacimiento con cuenta regresiva en la portada, saludo personal, destellos que caen y
    una pequeña celebración cuando algo se guarda bien. Nada de esto sale al imprimir.
-   Versículos: Reina-Valera 1909 (dominio público). */
+   Versículos: Reina-Valera 1960, escogidos porque muestran que la Navidad es por Cristo.
+   Comprobantes y Rótulo de envío usan window.MM_NAVIDAD para poner el diseño navideño en el documento. */
 (function(){
   "use strict";
 
@@ -29,15 +30,11 @@
   /* ---------- Versículos (RV 1909) ---------- */
   var VERSOS = [
     ["Que os ha nacido hoy, en la ciudad de David, un Salvador, que es CRISTO el Señor.", "Lucas 2:11"],
-    ["Porque un niño nos es nacido, hijo nos es dado; y el principado sobre su hombro: y se llamará su nombre Admirable, Consejero, Dios fuerte, Padre eterno, Príncipe de paz.", "Isaías 9:6"],
+    ["Porque un niño nos es nacido, hijo nos es dado, y el principado sobre su hombro; y se llamará su nombre Admirable, Consejero, Dios Fuerte, Padre Eterno, Príncipe de Paz.", "Isaías 9:6"],
+    ["Y dará a luz un hijo, y llamarás su nombre JESÚS, porque él salvará a su pueblo de sus pecados.", "Mateo 1:21"],
+    ["He aquí, una virgen concebirá y dará a luz un hijo, y llamarás su nombre Emanuel, que traducido es: Dios con nosotros.", "Mateo 1:23"],
     ["Porque de tal manera amó Dios al mundo, que ha dado a su Hijo unigénito, para que todo aquel que en él cree, no se pierda, mas tenga vida eterna.", "Juan 3:16"],
-    ["Y parirá un hijo, y llamarás su nombre JESÚS, porque él salvará a su pueblo de sus pecados.", "Mateo 1:21"],
-    ["Gloria en las alturas a Dios, y en la tierra paz, buena voluntad para con los hombres.", "Lucas 2:14"],
-    ["He aquí la virgen concebirá y parirá un hijo, y llamarás su nombre Emmanuel, que declarado, es: Con nosotros Dios.", "Mateo 1:23"],
-    ["No temáis; porque he aquí os doy nuevas de gran gozo, que será para todo el pueblo.", "Lucas 2:10"],
-    ["Y aquel Verbo fue hecho carne, y habitó entre nosotros, lleno de gracia y de verdad.", "Juan 1:14"],
-    ["Y vista la estrella, se regocijaron con muy grande gozo.", "Mateo 2:10"],
-    ["Y parió a su hijo primogénito, y lo envolvió en pañales, y lo acostó en un pesebre, porque no había lugar para ellos en el mesón.", "Lucas 2:7"]
+    ["Palabra fiel y digna de ser recibida por todos: que Cristo Jesús vino al mundo para salvar a los pecadores.", "1 Timoteo 1:15"]
   ];
   var nDia = Math.floor(Date.UTC(H.y, H.m - 1, H.d) / 864e5);
   var versoHoy = VERSOS[nDia % VERSOS.length];
@@ -50,6 +47,29 @@
     if (H.m === 12) return {grande: "¡Feliz Navidad!", chico: "Cristo nació, ¡Aleluya!"};
     return {grande: "¡Feliz " + H.y + "!", chico: "Un año bendecido para todos"};
   }
+
+  /* ---------- Para documentos (Comprobantes, Rótulo): diseño navideño que sí se imprime ---------- */
+  var docSvg = function(w, h, body){ return "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>'); };
+  var lucesDoc = function(w){
+    var col = ["#E3141D", "#E0A21B", "#2E9E5B", "#2F7FD8"], b = '<path d="M0 4 Q ' + (w / 2) + ' 9 ' + w + ' 4" stroke="#3A3F45" stroke-width="1.2" fill="none"/>', n = Math.floor(w / 22);
+    for (var i = 0; i < n; i++){ var x = 11 + i * 22, y = 4 + 5 * (1 - Math.pow((x - w / 2) / (w / 2), 2)); b += '<rect x="' + (x - 1.6) + '" y="' + (y - 1) + '" width="3.2" height="2.4" fill="#3A3F45"/><ellipse cx="' + x + '" cy="' + (y + 4.6) + '" rx="3.3" ry="4.3" fill="' + col[i % 4] + '"/>'; }
+    return docSvg(w, 18, b);
+  };
+  var estrellaDoc = docSvg(24, 24, '<path d="M12 0c.6 5.7 1.6 9.3 3.2 10.8C16.7 12.4 20 12 24 12c-4 0-7.3-.4-8.8 1.2C13.6 14.7 12.6 18.3 12 24c-.6-5.7-1.6-9.3-3.2-10.8C7.3 11.6 4 12 0 12c4 0 7.3.4 8.8-1.2C10.4 9.3 11.4 5.7 12 0z" fill="#E0A21B"/>');
+  var belenDoc = docSvg(120, 90, '<path d="M60 4c.5 5 1.4 8 2.8 9.4C64.2 14.8 67 14.6 71 15c-4 .4-6.8.2-8.2 1.6C61.4 18 60.5 21 60 26c-.5-5-1.4-8-2.8-9.4C55.8 15.2 53 15.4 49 15c4-.4 6.8-.2 8.2-1.6C58.6 12 59.5 9 60 4z" fill="#E0A21B"/>' +
+    '<g fill="#1C2127"><path d="M26 44 L60 26 L94 44 L90 47 L60 31 L30 47 Z"/><rect x="34" y="44" width="4" height="40"/><rect x="82" y="44" width="4" height="40"/><rect x="28" y="84" width="64" height="4"/>' +
+    '<circle cx="46" cy="58" r="4"/><path d="M43 63 C39 66 38 74 39 84 L54 84 C54 77 52 72 50 69 C52 66 51 63 49 63 Z"/>' +
+    '<circle cx="75" cy="53" r="4.2"/><path d="M71 59 C69 64 68 74 68 84 L81 84 C81 74 80 64 79 59 Z"/>' +
+    '<path d="M53 75 L67 75 L65 81 L55 81 Z"/></g><ellipse cx="60" cy="74" rx="6" ry="2.4" fill="#E0A21B"/>');
+  var docClave = function(k){ return "mm-nv-doc-" + k; };
+  window.MM_NAVIDAD = {
+    activo: true, anio: H.y, versos: VERSOS, versoHoy: versoHoy,
+    versoDoc: VERSOS[0],
+    img: {luces: lucesDoc, estrella: estrellaDoc, belen: belenDoc},
+    doc: function(k){ try { return localStorage.getItem(docClave(k)) !== "off"; } catch(e){ return true; } },
+    setDoc: function(k, v){ try { localStorage.setItem(docClave(k), v ? "on" : "off"); } catch(e){} }
+  };
+  try { document.dispatchEvent(new Event("mm-navidad")); } catch(e){}
 
   var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   var ESTRELLA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.6 5.7 1.6 9.3 3.2 10.8C16.7 12.4 20 12 24 12c-4 0-7.3-.4-8.8 1.2C13.6 14.7 12.6 18.3 12 24c-.6-5.7-1.6-9.3-3.2-10.8C7.3 11.6 4 12 0 12c4 0 7.3.4 8.8-1.2C10.4 9.3 11.4 5.7 12 0z" fill="currentColor"/></svg>';
@@ -232,7 +252,7 @@
       var lead = hero.querySelector(".lead");
       if (lead){
         var vv = document.createElement("p"); vv.className = "nv-verso";
-        vv.innerHTML = esc(versoHoy[0]) + "<span>" + esc(versoHoy[1]) + " · RV 1909</span>";
+        vv.innerHTML = esc(versoHoy[0]) + "<span>" + esc(versoHoy[1]) + " · RVR 1960</span>";
         lead.parentNode.insertBefore(vv, lead.nextSibling);
       }
       var foot = document.getElementById("foot");
