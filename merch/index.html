@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Merch Navidad Malhuayza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Una columna: stock rápido, datos del cliente, elegir regalo, registrar y últimas entregas. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --soft:#F5F6F8; --sel:#FDECEC;
+  --warn:#9A5B00; --warn-bg:#FFF4DC; --good:#146C3A; --good-bg:#E5F5EB; --bad:#B3261E; --bad-bg:#FDE8E6;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137; --accent:#E2444E; --soft:#20252A; --sel:#3A1A1C;
+  --warn:#F2B451; --warn-bg:#33270F; --good:#6FD39A; --good-bg:#11291B; --bad:#FF8A80; --bad-bg:#3A1714; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:680px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:700;font-size:30px;margin:4px 0 0;line-height:1}
+h1 span{color:var(--accent)}
+.intro{margin:0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:var(--f-display);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.f small{font-weight:500}
+input,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:56px}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+input.err{border-color:var(--bad);background:var(--bad-bg)}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.big{width:100%;font-size:16px;padding:14px}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font:inherit;font-weight:600;font-size:14px;padding:12px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.items{display:flex;flex-direction:column;gap:6px}
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;width:100%}
+.it:hover{border-color:var(--accent)}
+.it[aria-pressed=true]{border:2px solid var(--accent);background:var(--sel);padding:9px 11px}
+.it:disabled{opacity:.45;cursor:not-allowed}
+.it .n{font-weight:600;grid-column:1}
+.it .hint{grid-column:1}
+.it .t{display:inline-block;font-size:11.5px;font-weight:700;border-radius:5px;padding:1px 7px;margin-left:6px;background:var(--soft);border:1px solid var(--line);color:var(--muted);vertical-align:1px}
+.it .q{grid-column:2;grid-row:1/span 2;font-variant-numeric:tabular-nums;font-weight:700;text-align:right;white-space:nowrap}
+.it .q small{display:block;font-weight:500;font-size:11.5px;color:var(--muted)}
+.it .q.poco{color:var(--warn)}
+.it .q.cero{color:var(--bad)}
+.msg{border-radius:9px;padding:10px 12px;font-size:13.5px}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.good{background:var(--good-bg);color:var(--good)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg b{display:block;font-size:15px;margin-bottom:2px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.sel{font-size:14px;margin:0;padding:10px 12px;border-radius:9px;background:var(--soft);border:1px dashed var(--line)}
+.sel b{color:var(--accent)}
+.lista{display:flex;flex-direction:column;gap:6px}
+.e{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.e .a{font-weight:600}
+.e .b{color:var(--muted);font-size:12.5px;grid-column:1}
+.e.anulado{opacity:.55}
+.e.anulado .a{text-decoration:line-through}
+.e .x{grid-row:1/span 2;grid-column:2}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13.5px}
+td,th{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tr.cero td{color:var(--bad)}
+tr.grupo td{font-weight:700;background:var(--soft);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none}
+details summary::before{content:"▸ ";color:var(--muted)}
+details[open] summary::before{content:"▾ "}
+dialog{border:0;border-radius:14px;padding:0;max-width:440px;width:calc(100% - 32px);background:var(--panel);color:var(--fg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,11,14,.6)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.dlg .cuerpo{font-size:14px;display:flex;flex-direction:column;gap:8px}
+.dlg .cuerpo p{margin:0}
+.dlg .acciones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.dlg td{text-align:left}
+.dlg td:first-child{color:var(--muted);width:40%}
+</style>
+</head>
+<body data-tool="merch">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<div class="wrap">
+  <div>
+    <h1>Merch <span>Navidad</span></h1>
+    <p class="intro">Registra el regalo que se lleva cada cliente. El stock se descuenta al instante para todos.</p>
+  </div>
+
+  <div class="msg bad" id="noconf" hidden><b>Herramienta aún sin conectar</b>Falta la dirección del sistema en <code>comun/menu.js</code>. Avísale a David.</div>
+  <div class="msg warn" id="cargando">Cargando el stock…</div>
+
+  <div class="stats" id="stats" hidden>
+    <div class="stat"><b id="st-disp">0</b><span>Para regalar</span></div>
+    <div class="stat"><b id="st-hoy">0</b><span>Entregados hoy</span></div>
+    <div class="stat"><b id="st-tot">0</b><span>Total entregados</span></div>
+  </div>
+
+  <section class="card" id="c-cliente" hidden>
+    <p class="label">1 · Cliente y compra</p>
+    <label class="f">Nombre del cliente<input id="cliente" autocomplete="off" maxlength="120" placeholder="Nombre y apellido"></label>
+    <div class="grid2">
+      <label class="f">DNI <small>(o RUC si es factura)</small><input id="doc" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="8 dígitos"></label>
+      <label class="f">N° de boleta / factura<input id="boleta" autocomplete="off" maxlength="30" placeholder="Ej.: EB01-6730" style="text-transform:uppercase"></label>
+    </div>
+    <div class="seg" id="tipo">
+      <button type="button" data-v="Vehículo" aria-pressed="false">Compró vehículo</button>
+      <button type="button" data-v="Repuestos y accesorios" aria-pressed="false">Repuestos / accesorios</button>
+    </div>
+    <label class="f">Monto de la compra (S/) <small>opcional</small><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+  </section>
+
+  <section class="card" id="c-regalo" hidden>
+    <p class="label">2 · Regalo que se lleva</p>
+    <div class="chips" id="cats"></div>
+    <div class="items" id="items"></div>
+    <p class="hint">Toca el artículo que se lleva el cliente. Lo que está en 0 ya no se puede elegir.</p>
+  </section>
+
+  <section class="card" id="c-nota" hidden>
+    <p class="label">3 · Nota (opcional)</p>
+    <textarea id="nota" maxlength="300" placeholder="Ej.: se lo llevó su hijo, cambió de talla…"></textarea>
+  </section>
+
+  <p class="sel" id="resumen" hidden></p>
+  <button class="btn primary big" id="registrar" type="button" disabled hidden>Registrar entrega</button>
+  <div class="msg" id="resultado" hidden></div>
+  <button class="btn" id="otro" type="button" hidden>Registrar otro cliente</button>
+
+  <section class="card" id="c-ultimas" hidden>
+    <p class="label">Últimas entregas</p>
+    <div class="lista" id="ultimas"></div>
+  </section>
+
+  <section class="card" id="c-stock" hidden>
+    <details>
+      <summary>Ver stock completo</summary>
+      <div style="overflow-x:auto;margin-top:10px"><table id="tabla"></table></div>
+    </details>
+  </section>
+</div>
+
+<dialog id="dlg"><form method="dialog" class="dlg">
+  <h3 id="dlg-t"></h3>
+  <div class="cuerpo" id="dlg-c"></div>
+  <div class="acciones" id="dlg-a"></div>
+</form></dialog>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MM = window.MM || {};
+const S = {listo: false, enviando: false, items: [], cat: "Todos", id: "", tipo: ""};
+
+/* ---------- Categorías: "Polo" y "Polo camisero" van juntos en Polos ---------- */
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+function cat(x){
+  const a = norm(x.articulo);
+  if (a.indexOf("polo") === 0) return "Polos";
+  const w = String(x.articulo).trim().split(/\s+/)[0];
+  const p = w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  return /[aeiou]$/i.test(p) ? p + "s" : p + "es";
+}
+const etiqueta = x => [x.marca, x.modelo].filter(Boolean).join(" · ");
+
+/* ---------- Monto: número o suma (misma idea que Cierre de caja) ---------- */
+function num(p){
+  if (!/^\d[\d.,]*$/.test(p)) return NaN;
+  const c = p.lastIndexOf(","), d = p.lastIndexOf(".");
+  if (c > -1 && d > -1){ const dec = c > d ? "," : ".", mil = dec === "," ? "." : ","; p = p.split(mil).join("").replace(dec, "."); }
+  else if (c > -1 || d > -1){ const t = p.split(c > -1 ? "," : "."); p = (t.length > 2 || t[t.length - 1].length === 3) ? t.join("") : t.join("."); }
+  return Number(p);
+}
+function monto(v){
+  const s = String(v || "").replace(/s\s*\/\s*\.?/gi, "").replace(/\s/g, "");
+  if (!s) return 0;
+  let tot = 0;
+  for (const p of s.split("+")){ if (!p) continue; const n = num(p); if (isNaN(n)) return NaN; tot += n; }
+  return Math.round(tot * 100) / 100;
+}
+const soles = n => "S/ " + Number(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+/* ---------- Ventana de confirmación ---------- */
+function preguntar(titulo, html, botones){
+  return new Promise(res => {
+    const d = $("dlg");
+    $("dlg-t").textContent = titulo; $("dlg-c").innerHTML = html;
+    $("dlg-a").innerHTML = botones.map((b, i) => `<button class="btn ${b.clase || ""}" value="${i}">${esc(b.texto)}</button>`).join("");
+    d.returnValue = "";
+    d.onclose = () => { const v = d.returnValue; res(v === "" ? null : botones[Number(v)].valor); };
+    d.showModal();
+  });
+}
+
+/* ---------- Pintar ---------- */
+function pintar(j){
+  S.items = j.items || [];
+  const reg = S.items.filter(x => x.regala);
+  $("st-disp").textContent = reg.reduce((a, x) => a + Math.max(0, x.disponible), 0);
+  $("st-hoy").textContent = j.hoy || 0;
+  $("st-tot").textContent = j.total || 0;
+
+  const cats = ["Todos"];
+  reg.forEach(x => { const c = cat(x); if (cats.indexOf(c) === -1) cats.push(c); });
+  if (cats.indexOf(S.cat) === -1) S.cat = "Todos";
+  $("cats").innerHTML = cats.map(c => {
+    const n = c === "Todos" ? reg.reduce((a, x) => a + Math.max(0, x.disponible), 0) : reg.filter(x => cat(x) === c).reduce((a, x) => a + Math.max(0, x.disponible), 0);
+    return `<button type="button" data-c="${esc(c)}" aria-pressed="${c === S.cat}">${esc(c)} · ${n}</button>`;
+  }).join("");
+  pintarItems();
+
+  // Últimas entregas
+  const r = j.recientes || [];
+  $("ultimas").innerHTML = r.length ? r.map(e => `<div class="e ${e.estado === "Anulado" ? "anulado" : ""}">
+      <span class="a">${esc(e.articulo)}</span>
+      ${e.anular ? `<button type="button" class="btn sm x" data-fila="${e.fila}" data-art="${esc(e.articulo)}" data-cli="${esc(e.cliente)}">Anular</button>` : (e.estado === "Anulado" ? '<span class="x hint">Anulado</span>' : "")}
+      <span class="b">${esc(e.fecha)} · ${esc(e.cliente)} · ${esc(e.boleta)} · ${esc(e.tipo === "Vehículo" ? "Vehículo" : "Repuestos")} · ${esc(String(e.por).split(" ")[0])}</span>
+    </div>`).join("") : '<p class="hint">Todavía no hay entregas.</p>';
+  $("c-ultimas").hidden = false;
+
+  // Stock completo (incluye lo que no se regala, si el usuario lo puede ver)
+  const filas = [];
+  const grupos = {};
+  S.items.forEach(x => { const g = x.regala ? cat(x) : cat(x) + " (no se regala)"; (grupos[g] = grupos[g] || []).push(x); });
+  Object.keys(grupos).forEach(g => {
+    filas.push(`<tr class="grupo"><td colspan="4">${esc(g)}</td></tr>`);
+    grupos[g].forEach(x => filas.push(`<tr class="${x.disponible <= 0 ? "cero" : ""}"><td>${esc([x.marca, x.modelo].filter(Boolean).join(" ") || x.articulo)}${x.talla ? " · " + esc(x.talla) : ""}</td><td>${x.inicial}</td><td>${x.entregados}</td><td><b>${x.disponible}</b></td></tr>`));
+  });
+  $("tabla").innerHTML = `<tr><th>Artículo</th><th>Inicial</th><th>Entregados</th><th>Quedan</th></tr>` + filas.join("");
+  $("c-stock").hidden = !S.items.length;
+}
+function pintarItems(){
+  const lista = S.items.filter(x => x.regala && (S.cat === "Todos" || cat(x) === S.cat));
+  const sel = S.items.filter(x => x.id === S.id)[0];
+  if (sel && sel.disponible <= 0) S.id = "";
+  $("items").innerHTML = lista.length ? lista.map(x => {
+    const q = x.disponible <= 0 ? "cero" : x.disponible <= 3 ? "poco" : "";
+    const sub = etiqueta(x);
+    return `<button type="button" class="it" data-id="${esc(x.id)}" aria-pressed="${x.id === S.id}" ${x.disponible <= 0 ? "disabled" : ""}>
+      <span class="n">${esc(x.articulo)}${x.talla ? `<span class="t">${esc(x.talla)}</span>` : ""}</span>
+      <span class="q ${q}">${x.disponible <= 0 ? "Agotado" : x.disponible}<small>${x.disponible > 0 ? "quedan" : ""}</small></span>
+      <span class="hint">${esc(sub)}</span></button>`;
+  }).join("") : '<p class="hint">No hay artículos para regalar en esta categoría.</p>';
+  actualizar();
+}
+
+/* ---------- Estado del formulario ---------- */
+function leer(){
+  return {
+    cliente: $("cliente").value.trim(),
+    doc: $("doc").value.replace(/\D/g, ""),
+    boleta: $("boleta").value.trim().toUpperCase().replace(/\s+/g, ""),
+    tipo: S.tipo, montoTxt: $("monto").value, monto: monto($("monto").value),
+    item: S.items.filter(x => x.id === S.id)[0] || null,
+    nota: $("nota").value.trim()
+  };
+}
+function actualizar(){
+  const x = leer();
+  const docMal = x.doc.length > 0 && x.doc.length !== 8 && x.doc.length !== 11 && document.activeElement !== $("doc");
+  $("doc").classList.toggle("err", docMal);
+  $("monto").classList.toggle("err", isNaN(x.monto));
+  const ok = S.listo && !S.enviando && x.cliente.length >= 3 && (x.doc.length === 8 || x.doc.length === 11) && x.boleta && x.tipo && !isNaN(x.monto) && x.item && x.item.disponible > 0;
+  $("registrar").disabled = !ok;
+  if (x.item && !$("registrar").hidden){
+    $("resumen").innerHTML = `Regalo: <b>${esc(x.item.nombre)}</b>${x.cliente ? " para " + esc(x.cliente) : ""}`;
+    $("resumen").hidden = false;
+  } else $("resumen").hidden = true;
+}
+
+$("cats").addEventListener("click", ev => { const b = ev.target.closest("button[data-c]"); if (!b) return; S.cat = b.dataset.c; $("cats").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); pintarItems(); });
+$("items").addEventListener("click", ev => { const b = ev.target.closest("button[data-id]"); if (!b || b.disabled) return; S.id = S.id === b.dataset.id ? "" : b.dataset.id; pintarItems(); });
+$("tipo").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; S.tipo = b.dataset.v; $("tipo").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); actualizar(); });
+["cliente", "doc", "boleta", "monto", "nota"].forEach(id => $(id).addEventListener("input", actualizar));
+$("doc").addEventListener("blur", actualizar);
+$("doc").addEventListener("input", () => { const v = $("doc").value.replace(/\D/g, ""); if (v !== $("doc").value) $("doc").value = v; });
+
+/* ---------- Carga ---------- */
+async function cargar(){
+  const j = await MM.llamar({accion: "merch_inicio"});
+  if (!j.ok) throw new Error(j.error);
+  pintar(j);
+  return j;
+}
+async function iniciar(){
+  if (!MM.api || !MM.llamar){ $("noconf").hidden = false; $("cargando").hidden = true; return; }
+  if (!MM.sesion || MM.sesion.herramientas.indexOf("merch") === -1) return; // el menú muestra su pantalla
+  try {
+    await cargar();
+    S.listo = true; $("cargando").hidden = true;
+    ["stats", "c-cliente", "c-regalo", "c-nota", "registrar"].forEach(id => $(id).hidden = false);
+  } catch(e){ $("cargando").className = "msg bad"; $("cargando").textContent = e.message; }
+  actualizar();
+}
+
+/* ---------- Registrar ---------- */
+const datosHtml = x => `<table>
+  <tr><td>Cliente</td><td><b>${esc(x.cliente)}</b></td></tr>
+  <tr><td>${x.doc.length === 11 ? "RUC" : "DNI"}</td><td>${esc(x.doc)}</td></tr>
+  <tr><td>Boleta / factura</td><td>${esc(x.boleta)}</td></tr>
+  <tr><td>Compra</td><td>${esc(x.tipo)}${x.monto ? " · " + esc(soles(x.monto)) : ""}</td></tr>
+  <tr><td>Regalo</td><td><b>${esc(x.item.nombre)}</b></td></tr></table>`;
+
+async function enviar(x, confirmarRepetido){
+  return MM.llamar({accion: "merch_entregar", cliente: x.cliente, doc: x.doc, boleta: x.boleta, tipo: x.tipo,
+    monto: x.montoTxt, id: x.item.id, nota: x.nota, confirmarRepetido: !!confirmarRepetido});
+}
+$("registrar").addEventListener("click", async () => {
+  const x = leer();
+  const sigue = await preguntar("¿Registrar la entrega?", datosHtml(x), [{texto: "Revisar", valor: false}, {texto: "Registrar", clase: "primary", valor: true}]);
+  if (!sigue) return;
+  S.enviando = true; actualizar();
+  $("registrar").textContent = "Registrando…"; $("resultado").hidden = true;
+  try {
+    let j = await enviar(x, false);
+    if (!j.ok && j.repetido){
+      const p = j.previos.map(e => `<li>${esc(e.fecha)} · ${esc(e.cliente)} (${esc(e.doc)}) · ${esc(e.boleta)}: <b>${esc(e.articulo)}</b> · ${esc(String(e.por).split(" ")[0])}</li>`).join("");
+      const r = await preguntar("Este cliente ya recibió regalo",
+        `<p>Ya hay una entrega con este DNI o esta boleta:</p><ul style="margin:0;padding-left:18px">${p}</ul><p>¿Igual quieres registrar otro regalo?</p>`,
+        [{texto: "No, cancelar", valor: false}, {texto: "Sí, registrar igual", clase: "danger", valor: true}]);
+      if (!r) return;
+      j = await enviar(x, true);
+    }
+    if (!j.ok && j.agotado){ if (j.datos) pintar(j.datos); throw new Error(j.error); }
+    if (!j.ok) throw new Error(j.error || "No se pudo registrar.");
+    pintar(j.datos);
+    $("resultado").className = "msg good";
+    $("resultado").innerHTML = `<b>Entrega registrada</b>${esc(j.articulo)} para ${esc(j.cliente)}. Quedan <b style="display:inline;font-size:inherit">${j.quedan}</b>.`;
+    $("resultado").hidden = false;
+    $("registrar").hidden = true; $("otro").hidden = false;
+    ["c-cliente", "c-regalo", "c-nota", "resumen"].forEach(id => $(id).hidden = true);
+  } catch(e){
+    $("resultado").className = "msg bad"; $("resultado").innerHTML = "<b>No se registró</b>" + esc(e.message); $("resultado").hidden = false;
+  } finally {
+    S.enviando = false; $("registrar").textContent = "Registrar entrega"; actualizar();
+  }
+});
+
+function nuevo(){
+  ["cliente", "doc", "boleta", "monto", "nota"].forEach(id => $(id).value = "");
+  S.id = ""; S.tipo = "";
+  $("tipo").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+  $("resultado").hidden = true; $("otro").hidden = true; $("registrar").hidden = false;
+  ["c-cliente", "c-regalo", "c-nota"].forEach(id => $(id).hidden = false);
+  pintarItems();
+  window.scrollTo({top: 0, behavior: "smooth"});
+  $("cliente").focus({preventScroll: true});
+}
+$("otro").addEventListener("click", () => { nuevo(); cargar().catch(() => {}); });
+
+/* ---------- Anular ---------- */
+$("ultimas").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-fila]"); if (!b) return;
+  const r = await preguntar("¿Anular esta entrega?", `<p><b>${esc(b.dataset.art)}</b> para ${esc(b.dataset.cli)}.</p><p>El artículo vuelve al stock. Úsalo si se registró por error o el cliente lo devolvió.</p>`,
+    [{texto: "No", valor: false}, {texto: "Sí, anular", clase: "danger", valor: true}]);
+  if (!r) return;
+  b.disabled = true; b.textContent = "Anulando…";
+  try {
+    const j = await MM.llamar({accion: "merch_anular", fila: Number(b.dataset.fila)});
+    if (!j.ok) throw new Error(j.error || "No se pudo anular.");
+    pintar(j.datos);
+  } catch(e){ alert(e.message); b.disabled = false; b.textContent = "Anular"; }
+});
+
+iniciar();
+})();
+</script>
+</body>
+</html>
