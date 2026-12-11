@@ -120,6 +120,18 @@ details.card[open] summary::after{content:"–"}
   display:flex;flex-direction:column;box-shadow:0 2px 14px rgba(0,0,0,.18);position:relative}
 .pdfhost .sheet{box-shadow:none}
 .s-strip{height:8px;background:var(--c1)}
+/* Diseño navideño del comprobante (solo en temporada, ver comun/navidad.js) */
+.nvd-strip{height:24px;background:var(--c1);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-family:var(--f-display);font-weight:700;font-size:13.5px;letter-spacing:.2em}
+.nvd-strip img{width:13px;height:13px;display:block}
+.nvd-luces{height:18px;margin-bottom:-14px;position:relative;z-index:1;overflow:hidden}
+.nvd-luces img{display:block;width:794px;height:18px}
+.nvd-msg{display:flex;gap:16px;align-items:center;border:1.5px solid #E0A21B;border-radius:10px;padding:10px 16px;background:#FFFBEF;margin-top:4px}
+.nvd-msg img{width:88px;height:66px;flex:none;display:block}
+.nvd-msg .t1{font-family:var(--f-display);font-weight:700;font-size:18px;color:var(--c1);line-height:1.1}
+.nvd-msg .t2{font-style:italic;color:#4a3d16;font-size:11px;margin-top:4px;line-height:1.4}
+.nvd-msg .t2 b{font-style:normal;color:#9A7310;margin-left:4px}
+.nvd-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;padding:6px 10px;border:1px solid #E0A21B;border-radius:8px;background:rgba(224,162,27,.1);white-space:nowrap}
+.nvd-sw input{accent-color:#E0A21B;width:16px;height:16px;margin:0}
 .s-in{padding:26px 34px 0;display:flex;flex-direction:column;gap:16px;flex:1}
 .s-head{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
 .s-brand{display:flex;flex-direction:column;gap:10px;align-items:flex-start;min-width:0}
@@ -484,7 +496,7 @@ function sheetHtml(c, ejemplo){
 
   return `<div class="sheet" style="--c1:${esc(cfg.color1||DEFAULTS.color1)};--c2:${esc(cfg.color2||DEFAULTS.color2)}">
   ${ejemplo ? `<div class="s-ex">EJEMPLO</div>` : ""}
-  <div class="s-strip"></div>
+  ${nvDoc() ? nvStrip() : `<div class="s-strip"></div>`}
   <div class="s-in">
     <div class="s-head">
       <div class="s-brand">
@@ -555,6 +567,7 @@ function sheetHtml(c, ejemplo){
     </div>
 
     <div class="s-grow"></div>
+    ${nvDoc() ? nvMsg() : ""}
     ${(cfg.pie || cfg.gracias) ? `<div class="s-pie">${cfg.gracias ? `<div class="s-thanks">${esc(cfg.gracias)}</div>` : ""}${cfg.pie ? esc(cfg.pie) : ""}</div>` : ""}
   </div>
   <div class="s-foot"><span>${cfg.nombre ? `<b>${esc(cfg.nombre)}</b> · ` : ""}<b>${esc(c.emisor.razon)}</b> · RUC ${esc(c.emisor.ruc)}</span><span>${esc(c.serie)}-${esc(c.numero)}</span></div>
@@ -669,6 +682,28 @@ $("dl").onclick = async () => {
 };
 
 let tt;
+/* ---------- Diseño navideño (lo activa comun/navidad.js del 1 dic al 6 ene) ---------- */
+function nvDoc(){ return !!(window.MM_NAVIDAD && window.MM_NAVIDAD.doc("comprobante")); }
+function nvStrip(){
+  const N = window.MM_NAVIDAD, st = `<img src="${N.img.estrella}" alt="">`;
+  return `<div class="nvd-strip">${st}<span>¡FELIZ NAVIDAD! · CRISTO NACIÓ</span>${st}</div><div class="nvd-luces"><img src="${N.img.luces(794)}" alt=""></div>`;
+}
+function nvMsg(){
+  const N = window.MM_NAVIDAD, v = N.versoDoc;
+  return `<div class="nvd-msg"><img src="${N.img.belen}" alt=""><div><div class="t1">Malhuayza Motors le desea una ¡Feliz Navidad! y un bendecido ${N.anio + (new Date().getMonth() === 0 ? 0 : 1)}</div><div class="t2">“${esc(v[0])}”<b>${esc(v[1])}</b></div></div></div>`;
+}
+function nvControl(){
+  const N = window.MM_NAVIDAD; if (!N || $("nvdoc")) return;
+  const l = document.createElement("label"); l.className = "nvd-sw";
+  l.innerHTML = '<input type="checkbox" id="nvdoc"> Diseño navideño';
+  $("dl").parentNode.insertBefore(l, $("dl"));
+  $("nvdoc").checked = N.doc("comprobante");
+  $("nvdoc").onchange = e => { N.setDoc("comprobante", e.target.checked); render(); };
+  render();
+}
+document.addEventListener("mm-navidad", nvControl);
+nvControl();
+
 function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, 3600); }
 
 renderAll();
