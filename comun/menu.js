@@ -28,7 +28,10 @@
       icono: '<rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5v5M18 9.5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
     { id: "caja", ruta: "caja/", titulo: "Cierre de caja",
       desc: "Registra el efectivo y el Yape/transferencias del día. Pasa al instante a la hoja Caja Diaria y avisa si esa fecha ya tenía registro.",
-      icono: '<path d="M4 10h16v10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10V5h7v5M4 15h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 7.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.6" r="0.9" fill="currentColor"/>' }
+      icono: '<path d="M4 10h16v10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10V5h7v5M4 15h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 7.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.6" r="0.9" fill="currentColor"/>' },
+    { id: "merch", ruta: "merch/", titulo: "Merch Navidad",
+      desc: "Registra el regalo navideño que se lleva cada cliente (nombre, DNI y boleta) y mira cuánto queda de cada artículo.",
+      icono: '<rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 9h19M12 9v11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 9c-1.5-3.5-5.5-4.2-5.5-1.6C6.5 9 12 9 12 9zM12 9c1.5-3.5 5.5-4.2 5.5-1.6C17.5 9 12 9 12 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' }
   ];
   var src = document.currentScript && document.currentScript.src;
   var BASE = src ? new URL("..", src).href : "./";
