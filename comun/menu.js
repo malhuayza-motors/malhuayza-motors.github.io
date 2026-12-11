@@ -37,6 +37,9 @@
   var BASE = src ? new URL("..", src).href : "./";
   var actual = document.body ? document.body.getAttribute("data-tool") : "";
 
+  /* Decoración de temporada (Navidad: 1 dic – 6 ene). Se activa sola según la fecha; ver comun/navidad.js */
+  (function(){ var n = document.createElement("script"); n.src = BASE + "comun/navidad.js"; (document.head || document.documentElement).appendChild(n); })();
+
   /* ---------- Sesión ---------- */
   var CLAVE = "mm-sesion";
   function leerSesion(){ try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch(e){ return null; } }
