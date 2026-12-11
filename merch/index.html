@@ -52,6 +52,12 @@ input.err{border-color:var(--bad);background:var(--bad-bg)}
 .seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .seg.tres{grid-template-columns:1fr 1fr 1fr}
 .seg button.mio[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:var(--panel)}
+.it-m{cursor:default}
+.it-m.on{border:2px solid var(--fg);padding:9px 11px}
+.qty{grid-column:2;grid-row:1/span 2;display:flex;align-items:center;gap:6px}
+.qty button{font:inherit;font-weight:700;font-size:18px;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer;line-height:1}
+.qty button:disabled{opacity:.35;cursor:not-allowed}
+.qty b{min-width:22px;text-align:center;font-size:17px;font-variant-numeric:tabular-nums}
 .it .t.no{background:var(--warn-bg);color:var(--warn);border-color:transparent}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
@@ -156,7 +162,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
     <p class="label">2 · Regalo que se lleva</p>
     <div class="chips" id="cats"></div>
     <div class="items" id="items"></div>
-    <p class="hint">Toca el artículo que se lleva el cliente. Lo que está en 0 ya no se puede elegir.</p>
+    <p class="hint" id="items-hint">Toca el artículo que se lleva el cliente. Lo que está en 0 ya no se puede elegir.</p>
   </section>
 
   <section class="card" id="c-nota" hidden>
@@ -194,7 +200,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MM = window.MM || {};
-const S = {listo: false, enviando: false, items: [], cat: "Todos", id: "", tipo: "", admin: false};
+const S = {listo: false, enviando: false, items: [], cat: "Todos", id: "", tipo: "", admin: false, sel: {}};
 const MIO = "Para mí";
 const esMio = () => S.tipo === MIO;
 /* Para mí (solo David y Pelayo) también deja elegir lo que no se regala, como las casacas. */
@@ -286,6 +292,18 @@ function pintarItems(){
   const lista = S.items.filter(x => elegible(x) && (S.cat === "Todos" || cat(x) === S.cat));
   const sel = S.items.filter(x => x.id === S.id)[0];
   if (sel && (sel.disponible <= 0 || !elegible(sel))) S.id = "";
+  // "Para mí": varios artículos con cantidad (no pasa de lo que queda)
+  Object.keys(S.sel).forEach(id => { const it = S.items.filter(x => x.id === id)[0]; if (!it || it.disponible <= 0) delete S.sel[id]; else if (S.sel[id] > it.disponible) S.sel[id] = it.disponible; });
+  if (esMio()){
+    $("items").innerHTML = lista.length ? lista.map(x => {
+      const n = S.sel[x.id] || 0;
+      return `<div class="it it-m ${n ? "on" : ""}" data-id="${esc(x.id)}">
+        <span class="n">${esc(x.articulo)}${x.talla ? `<span class="t">${esc(x.talla)}</span>` : ""}${x.regala ? "" : `<span class="t no">No se regala</span>`}</span>
+        <span class="qty"><button type="button" data-menos aria-label="Quitar uno" ${n ? "" : "disabled"}>−</button><b>${n}</b><button type="button" data-mas aria-label="Agregar uno" ${n >= x.disponible ? "disabled" : ""}>+</button></span>
+        <span class="hint">${esc([etiqueta(x), x.disponible <= 0 ? "agotado" : "quedan " + x.disponible].filter(Boolean).join(" · "))}</span></div>`;
+    }).join("") : '<p class="hint">No hay artículos en esta categoría.</p>';
+    actualizar(); return;
+  }
   $("items").innerHTML = lista.length ? lista.map(x => {
     const q = x.disponible <= 0 ? "cero" : x.disponible <= 3 ? "poco" : "";
     const sub = etiqueta(x);
@@ -305,6 +323,7 @@ function leer(){
     boleta: $("boleta").value.trim().toUpperCase().replace(/\s+/g, ""),
     tipo: S.tipo, montoTxt: $("monto").value, monto: monto($("monto").value),
     item: S.items.filter(x => x.id === S.id)[0] || null,
+    lista: Object.keys(S.sel).map(id => ({item: S.items.filter(x => x.id === id)[0], cant: S.sel[id]})).filter(e => e.item && e.cant > 0),
     nota: $("nota").value.trim()
   };
 }
@@ -314,21 +333,37 @@ function actualizar(){
   $("doc").classList.toggle("err", docMal);
   $("monto").classList.toggle("err", isNaN(x.monto));
   const datosOk = esMio() || (x.cliente.length >= 3 && (x.doc.length === 8 || x.doc.length === 11) && x.boleta && !isNaN(x.monto));
-  const ok = S.listo && !S.enviando && x.tipo && datosOk && x.item && x.item.disponible > 0;
+  const eleccion = esMio() ? x.lista.length > 0 : (x.item && x.item.disponible > 0);
+  const ok = S.listo && !S.enviando && x.tipo && datosOk && eleccion;
   $("registrar").disabled = !ok;
-  if (x.item && !$("registrar").hidden){
+  if (esMio() && x.lista.length && !$("registrar").hidden){
+    const u = x.lista.reduce((a, e) => a + e.cant, 0);
+    $("resumen").innerHTML = `Para ti (uso propio): <b>${x.lista.map(e => esc(e.item.nombre) + (e.cant > 1 ? " ×" + e.cant : "")).join(", ")}</b> · ${u} ${u > 1 ? "unidades" : "unidad"}`;
+    $("resumen").hidden = false;
+  } else if (!esMio() && x.item && !$("registrar").hidden){
     $("resumen").innerHTML = `Regalo: <b>${esc(x.item.nombre)}</b>${esMio() ? " para ti (uso propio)" : x.cliente ? " para " + esc(x.cliente) : ""}`;
     $("resumen").hidden = false;
   } else $("resumen").hidden = true;
 }
 
 $("cats").addEventListener("click", ev => { const b = ev.target.closest("button[data-c]"); if (!b) return; S.cat = b.dataset.c; $("cats").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); pintarItems(); });
-$("items").addEventListener("click", ev => { const b = ev.target.closest("button[data-id]"); if (!b || b.disabled) return; S.id = S.id === b.dataset.id ? "" : b.dataset.id; pintarItems(); });
+$("items").addEventListener("click", ev => {
+  const q = ev.target.closest("button[data-mas],button[data-menos]");
+  if (q){
+    if (q.disabled) return;
+    const id = q.closest("[data-id]").dataset.id, it = S.items.filter(x => x.id === id)[0];
+    const n = (S.sel[id] || 0) + (q.hasAttribute("data-mas") ? 1 : -1);
+    if (n <= 0) delete S.sel[id]; else S.sel[id] = Math.min(n, it ? it.disponible : n);
+    pintarItems(); return;
+  }
+});
+$("items").addEventListener("click", ev => { if (esMio()) return; const b = ev.target.closest("button[data-id]"); if (!b || b.disabled) return; S.id = S.id === b.dataset.id ? "" : b.dataset.id; pintarItems(); });
 function ponerTipo(v){
   S.tipo = v;
   $("tipo").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v)));
   ["f-cliente", "f-docs", "f-monto"].forEach(id => $(id).hidden = esMio());
   $("mio-hint").hidden = !esMio();
+  $("items-hint").textContent = esMio() ? "Usa + y − para elegir uno o varios artículos y cuántos de cada uno." : "Toca el artículo que se lleva el cliente. Lo que está en 0 ya no se puede elegir.";
   pintarCats();
   pintarItems();
 }
@@ -356,7 +391,7 @@ async function iniciar(){
 }
 
 /* ---------- Registrar ---------- */
-const datosHtml = x => esMio() ? `<table><tr><td>Para</td><td><b>${esc(MM.sesion && MM.sesion.nombre || "ti")}</b> (uso propio)</td></tr><tr><td>Artículo</td><td><b>${esc(x.item.nombre)}</b></td></tr></table>` : `<table>
+const datosHtml = x => esMio() ? `<table><tr><td>Para</td><td><b>${esc(MM.sesion && MM.sesion.nombre || "ti")}</b> (uso propio)</td></tr>${x.lista.map(e => `<tr><td>${e.cant} ×</td><td><b>${esc(e.item.nombre)}</b></td></tr>`).join("")}</table>` : `<table>
   <tr><td>Cliente</td><td><b>${esc(x.cliente)}</b></td></tr>
   <tr><td>${x.doc.length === 11 ? "RUC" : "DNI"}</td><td>${esc(x.doc)}</td></tr>
   <tr><td>Boleta / factura</td><td>${esc(x.boleta)}</td></tr>
@@ -366,7 +401,8 @@ const datosHtml = x => esMio() ? `<table><tr><td>Para</td><td><b>${esc(MM.sesion
 async function enviar(x, confirmarRepetido){
   const m = esMio();
   return MM.llamar({accion: "merch_entregar", cliente: m ? "" : x.cliente, doc: m ? "" : x.doc, boleta: m ? "" : x.boleta, tipo: x.tipo,
-    monto: m ? "" : x.montoTxt, id: x.item.id, nota: x.nota, confirmarRepetido: !!confirmarRepetido});
+    monto: m ? "" : x.montoTxt, id: m ? "" : x.item.id, lista: m ? x.lista.map(e => ({id: e.item.id, cant: e.cant})) : undefined,
+    nota: x.nota, confirmarRepetido: !!confirmarRepetido});
 }
 $("registrar").addEventListener("click", async () => {
   const x = leer();
@@ -388,7 +424,7 @@ $("registrar").addEventListener("click", async () => {
     if (!j.ok) throw new Error(j.error || "No se pudo registrar.");
     pintar(j.datos);
     $("resultado").className = "msg good";
-    $("resultado").innerHTML = `<b>Entrega registrada</b>${esc(j.articulo)} ${j.paraMi ? "para ti (uso propio)" : "para " + esc(j.cliente)}. Quedan <b style="display:inline;font-size:inherit">${j.quedan}</b>.`;
+    $("resultado").innerHTML = `<b>Entrega registrada</b>${esc(j.articulo)} ${j.paraMi ? "para ti (uso propio)." : "para " + esc(j.cliente) + ". Quedan <b style=\"display:inline;font-size:inherit\">" + j.quedan + "</b>."}`;
     $("resultado").hidden = false;
     $("registrar").hidden = true; $("otro").hidden = false;
     ["c-cliente", "c-regalo", "c-nota", "resumen"].forEach(id => $(id).hidden = true);
@@ -401,7 +437,7 @@ $("registrar").addEventListener("click", async () => {
 
 function nuevo(){
   ["cliente", "doc", "boleta", "monto", "nota"].forEach(id => $(id).value = "");
-  S.id = "";
+  S.id = ""; S.sel = {};
   ponerTipo("");
   $("resultado").hidden = true; $("otro").hidden = true; $("registrar").hidden = false;
   ["c-cliente", "c-regalo", "c-nota"].forEach(id => $(id).hidden = false);
