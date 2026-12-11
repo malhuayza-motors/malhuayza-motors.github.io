@@ -111,6 +111,15 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
 .lbl-t td{font-size:6.6mm}
 .lbl-t .v{display:block;white-space:nowrap;overflow:hidden;line-height:1.08}
 .lbl-t .v.wrap{white-space:normal;line-height:1}
+/* Diseño navideño del rótulo (solo en temporada, ver comun/navidad.js) */
+.nvd-luces{position:absolute;left:0;top:0;width:148.5mm;height:4.2mm;overflow:hidden}
+.nvd-luces img{display:block;width:148.5mm;height:4.2mm}
+.nvd-est{position:absolute;top:6mm;width:11mm;height:11mm;display:block}
+.nvd-belen{position:absolute;right:4mm;top:4.5mm;width:24mm;height:18mm;display:block}
+.nvd-tag{position:absolute;left:63mm;right:3mm;top:23mm;height:8mm;display:flex;align-items:center;justify-content:center;gap:2mm;color:#E3141D;font-size:4.6mm;letter-spacing:.2mm;white-space:nowrap}
+.nvd-tag img{width:4mm;height:4mm;display:block}
+.nvd-sw{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer;padding:6px 10px;border:1px solid #E0A21B;border-radius:8px;background:rgba(224,162,27,.1);white-space:nowrap}
+.nvd-sw input{accent-color:#E0A21B;width:16px;height:16px;margin:0}
 .lbl-foot{position:absolute;left:3mm;top:86mm;width:142.5mm;height:15.5mm;color:#fff}
 .lbl-foot .r1{position:absolute;left:8mm;top:0;height:15.5mm;display:flex;align-items:center;font-size:4mm}
 .lbl-foot .r2{position:absolute;left:30mm;right:8mm;top:0;height:15.5mm;display:flex;align-items:center;justify-content:center;font-size:4.4mm;white-space:nowrap}
@@ -400,7 +409,9 @@ function labelHtml(r){
   const doc = docClean(r.doc);
   const fila = (th, v) => `<tr><th>${esc(th)}</th><td><span class="v">${esc(v)}</span></td></tr>`;
   return `<div class="lbl">
+    ${nvDoc() ? nvLuces() : ""}
     <div class="lbl-top">${logo}</div>
+    ${nvDoc() ? nvAdornos() : ""}
     <div class="lbl-tag">${TAG_SVG}<span>DESTINATARIO</span></div>
     <table class="lbl-t">
       ${fila("Nombre", r.nombre)}
@@ -628,12 +639,32 @@ $("pdf").onclick = async () => {
 };
 
 let tt;
+/* ---------- Diseño navideño (lo activa comun/navidad.js del 1 dic al 6 ene) ---------- */
+function nvDoc(){ return !!(window.MM_NAVIDAD && window.MM_NAVIDAD.doc("rotulo")); }
+function nvLuces(){ return `<div class="nvd-luces"><img src="${window.MM_NAVIDAD.img.luces(561)}" alt=""></div>`; }
+function nvAdornos(){
+  const N = window.MM_NAVIDAD, st = `<img src="${N.img.estrella}" alt="">`;
+  return `<img class="nvd-est" style="left:6mm" src="${N.img.estrella}" alt=""><img class="nvd-belen" src="${N.img.belen}" alt="">` +
+    `<div class="nvd-tag">${st}<span>¡FELIZ NAVIDAD! CRISTO NACIÓ</span>${st}</div>`;
+}
+function nvControl(){
+  const N = window.MM_NAVIDAD; if (!N || $("nvdoc")) return;
+  const l = document.createElement("label"); l.className = "nvd-sw";
+  l.innerHTML = '<input type="checkbox" id="nvdoc"> Diseño navideño';
+  $("pdf").parentNode.insertBefore(l, $("pdf"));
+  $("nvdoc").checked = N.doc("rotulo");
+  $("nvdoc").onchange = e => { N.setDoc("rotulo", e.target.checked); render(); };
+  render();
+}
+document.addEventListener("mm-navidad", nvControl);
+
 function toast(m){ const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 4200); }
 
 /* ---------- Inicio ---------- */
 setForm(store.get("borrador", {}));
 listas();
 render();
+nvControl();
 cargar();
 window.__rotulo = {parseMsg, destinoFmt, nombreFmt};
 })();
