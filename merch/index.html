@@ -99,6 +99,19 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;list-style:none}
 details summary::before{content:"▸ ";color:var(--muted)}
 details[open] summary::before{content:"▾ "}
 dialog{border:0;border-radius:14px;padding:0;max-width:440px;width:calc(100% - 32px);background:var(--panel);color:var(--fg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#guia{max-width:560px;width:calc(100% - 24px);max-height:calc(100% - 32px)}
+.g{display:flex;flex-direction:column;max-height:calc(100vh - 40px)}
+.g-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.g-head h3{margin:0;font-family:var(--f-display);font-size:23px;line-height:1.1}
+.g-body{overflow:auto;padding:4px 18px 18px;font-size:14px;line-height:1.5}
+.g-body h4{margin:16px 0 6px;font-size:15px;color:var(--accent)}
+.g-body ul,.g-body ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.g-body p{margin:0}
+.g-intro{margin-top:12px!important;padding:10px 12px;border-radius:9px;background:var(--soft);border:1px solid var(--line)}
+.g-t{margin:2px 0 8px;font-size:13.5px}
+.g-t td,.g-t th{text-align:left!important;vertical-align:top}
+.g-btn{align-self:flex-start;font:inherit;font-weight:600;font-size:14px;margin-top:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.g-btn:hover{background:var(--accent);color:#fff}
 dialog::backdrop{background:rgba(10,11,14,.6)}
 .dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
 .dlg h3{margin:0;font-family:var(--f-display);font-size:24px;line-height:1.1}
@@ -131,6 +144,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
   <div>
     <h1>Merch <span>Navidad</span></h1>
     <p class="intro">Registra el regalo que se lleva cada cliente. El stock se descuenta al instante para todos.</p>
+    <button type="button" class="g-btn" id="g-abrir">📋 Cómo regalar · guía</button>
   </div>
 
   <div class="msg bad" id="noconf" hidden><b>Herramienta aún sin conectar</b>Falta la dirección del sistema en <code>comun/menu.js</code>. Avísale a David.</div>
@@ -155,7 +169,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
       <label class="f">DNI <small>(o RUC si es factura)</small><input id="doc" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="8 dígitos"></label>
       <label class="f">N° de boleta / factura<input id="boleta" autocomplete="off" maxlength="30" placeholder="Ej.: EB01-6730" style="text-transform:uppercase"></label>
     </div>
-    <label class="f" id="f-monto">Monto de la compra (S/) <small>opcional</small><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+    <label class="f" id="f-monto">Monto de la compra (S/) <small id="monto-ayuda">opcional</small><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
   </section>
 
   <section class="card" id="c-regalo" hidden>
@@ -188,6 +202,46 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
   </section>
 </div>
 
+<dialog id="guia" aria-labelledby="g-tit"><div class="g">
+  <div class="g-head"><h3 id="g-tit">🎁 Regalos de Navidad · Guía rápida</h3><button type="button" class="btn sm" id="g-cerrar">Cerrar</button></div>
+  <div class="g-body">
+    <p class="g-intro">Celebramos el nacimiento de Jesús compartiendo con nuestros clientes. La idea es que cada regalo <b>se use y le sirva</b> a quien lo recibe.</p>
+
+    <h4>1. Qué hay para regalar</h4>
+    <ul><li><b>Mochilas y pecheras JCH</b>: solo para compras de moto o vehículo.</li>
+    <li><b>Polos</b> (varias marcas y tallas) y <b>pelotas JCH</b>: para compras de repuestos y accesorios.</li>
+    <li>Las <b>casacas no se regalan</b>. Lo que queda de cada cosa lo ves en esta herramienta.</li></ul>
+
+    <h4>2. A quién y qué se le regala</h4>
+    <table class="g-t">
+      <tr><th>Compra</th><th>Regalo</th></tr>
+      <tr><td>Moto, scooter, trimoto o cuatrimoto</td><td>Mochila o pechera (o polo/pelota si le sirve más)</td></tr>
+      <tr><td>Repuestos/accesorios <b>desde S/ 200</b></td><td>Polo o pelota</td></tr>
+      <tr><td>Repuestos/accesorios <b>menos de S/ 200</b></td><td>No hay regalo</td></tr>
+    </table>
+    <ul><li><b>Excepción:</b> en repuestos, solo si ves que el cliente es del campo o de verdad la va a usar, puedes darle mochila o pechera. La herramienta te pedirá confirmarlo.</li>
+    <li><b>Un solo regalo por cliente</b> en toda la campaña (se controla por DNI).</li>
+    <li>La campaña dura <b>hasta agotar el stock</b>.</li></ul>
+
+    <h4>3. Cómo elegir bien (no elegir por elegir)</h4>
+    <ul><li><b>Pregunta antes de elegir:</b> “¿Usa la moto a diario? ¿Para el trabajo o el campo? ¿Tiene hijos?”</li>
+    <li>Viaja o trabaja con la moto → <b>mochila o pechera</b>. Tiene niños o le gusta el deporte → <b>pelota</b>. Para él o ella → <b>polo</b>.</li>
+    <li><b>Polo:</b> pregunta su talla. Si no hay su talla, no le des uno que no le quede: ofrécele otro artículo.</li>
+    <li>Si dudas, ofrécele <b>2 opciones</b> y que elija lo que va a usar.</li>
+    <li>Antes de entregar pregúntate: <b>¿de verdad lo va a usar?</b></li></ul>
+
+    <h4>4. Cómo registrarlo (siempre antes de entregar)</h4>
+    <ol><li>Entra a <b>Herramientas → Merch Navidad</b>.</li>
+    <li>Elige <b>Compró vehículo</b> o <b>Repuestos / accesorios</b>.</li>
+    <li>Escribe <b>nombre, DNI, N° de boleta</b> y el <b>monto</b>.</li>
+    <li>Toca el artículo y presiona <b>Registrar entrega</b>. Recién ahí lo entregas.</li></ol>
+    <ul><li><b>¿Te equivocaste o el cliente cambia de talla?</b> En “Últimas entregas”, toca <b>Anular</b> y registra el correcto (solo el mismo día).</li>
+    <li>Si sale el aviso “Este cliente ya recibió regalo”, <b>no se entrega otro</b>.</li></ul>
+
+    <h4>5. Cuéntaselo al cliente</h4>
+    <p>Antes de cerrar la venta dile: <i>“Por Navidad, con tu compra te llevas un regalo de Malhuayza Motors.”</i> Ayuda a que el cliente se decida.</p>
+  </div>
+</div></dialog>
 <dialog id="dlg"><form method="dialog" class="dlg">
   <h3 id="dlg-t"></h3>
   <div class="cuerpo" id="dlg-c"></div>
@@ -202,6 +256,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const MM = window.MM || {};
 const S = {listo: false, enviando: false, items: [], cat: "Todos", id: "", tipo: "", admin: false, sel: {}};
 const MIO = "Para mí";
+const MINIMO_REP = 200;   // compra mínima de repuestos/accesorios para recibir regalo
+const esMayor = x => /^(mochila|pechera)/i.test(String(x.articulo || "").trim());   // mochila y pechera: solo con vehículo
 const esMio = () => S.tipo === MIO;
 /* Para mí (solo David y Pelayo) también deja elegir lo que no se regala, como las casacas. */
 const elegible = x => x.regala || esMio();
@@ -332,7 +388,12 @@ function actualizar(){
   const docMal = x.doc.length > 0 && x.doc.length !== 8 && x.doc.length !== 11 && document.activeElement !== $("doc");
   $("doc").classList.toggle("err", docMal);
   $("monto").classList.toggle("err", isNaN(x.monto));
-  const datosOk = esMio() || (x.cliente.length >= 3 && (x.doc.length === 8 || x.doc.length === 11) && x.boleta && !isNaN(x.monto));
+  // Regla: en repuestos/accesorios el regalo es desde S/ 200 (el monto es obligatorio)
+  const rep = x.tipo === "Repuestos y accesorios";
+  const bajoMinimo = rep && !(x.monto >= MINIMO_REP);
+  $("monto-ayuda").textContent = rep ? (x.montoTxt && bajoMinimo ? "menos de S/ " + MINIMO_REP + ": no hay regalo" : "obligatorio · desde S/ " + MINIMO_REP) : "opcional";
+  $("monto-ayuda").style.color = rep && x.montoTxt && bajoMinimo ? "var(--bad)" : "";
+  const datosOk = esMio() || (x.cliente.length >= 3 && (x.doc.length === 8 || x.doc.length === 11) && x.boleta && !isNaN(x.monto) && !bajoMinimo);
   const eleccion = esMio() ? x.lista.length > 0 : (x.item && x.item.disponible > 0);
   const ok = S.listo && !S.enviando && x.tipo && datosOk && eleccion;
   $("registrar").disabled = !ok;
@@ -406,6 +467,13 @@ async function enviar(x, confirmarRepetido){
 }
 $("registrar").addEventListener("click", async () => {
   const x = leer();
+  if (x.tipo === "Repuestos y accesorios" && x.item && esMayor(x.item)){
+    const ex = await preguntar("Excepción: " + x.item.articulo.toLowerCase() + " en repuestos",
+      `<p>Las mochilas y pecheras son para compras de moto o vehículo.</p><p>Solo se hace excepción si el cliente <b>es del campo</b> o <b>de verdad la va a usar</b>. ¿Es este caso?</p>`,
+      [{texto: "No, elegir otro", valor: false}, {texto: "Sí, es una excepción", clase: "primary", valor: true}]);
+    if (!ex) return;
+    if (!/excepci/i.test(x.nota)){ $("nota").value = ("Excepción: cliente del campo o lo usará. " + $("nota").value).trim(); x.nota = $("nota").value.trim(); }
+  }
   const sigue = await preguntar("¿Registrar la entrega?", datosHtml(x), [{texto: "Revisar", valor: false}, {texto: "Registrar", clase: "primary", valor: true}]);
   if (!sigue) return;
   S.enviando = true; actualizar();
@@ -461,7 +529,16 @@ $("ultimas").addEventListener("click", async ev => {
   } catch(e){ alert(e.message); b.disabled = false; b.textContent = "Anular"; }
 });
 
-iniciar();
+/* ---------- Guía ---------- */
+$("g-abrir").onclick = () => $("guia").showModal();
+$("g-cerrar").onclick = () => $("guia").close();
+$("guia").addEventListener("click", ev => { if (ev.target === $("guia")) $("guia").close(); });
+function guiaPrimeraVez(){
+  try { if (localStorage.getItem("mm-merch-guia-v1")) return; localStorage.setItem("mm-merch-guia-v1", "1"); } catch(e){ return; }
+  $("guia").showModal();
+}
+
+iniciar().then(() => { if (S.listo) guiaPrimeraVez(); });
 })();
 </script>
 </body>
