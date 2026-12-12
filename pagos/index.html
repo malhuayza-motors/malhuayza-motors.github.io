@@ -56,6 +56,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-c
 .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .th{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--muted);text-align:center;padding:4px}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th{cursor:pointer}
+.th .tag{position:absolute;right:4px;bottom:4px;background:rgba(20,108,58,.9);color:#fff;border-radius:5px;padding:1px 6px;font-size:10.5px;font-weight:600}
 .th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1;cursor:pointer}
 .th .n{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:5px;padding:1px 6px;font-size:11px}
 .nombres{font-family:Consolas,"Courier New",monospace;font-size:13px;background:var(--soft);border:1px dashed var(--accent);border-radius:8px;padding:10px;word-break:break-word;display:flex;flex-direction:column;gap:4px}
@@ -94,6 +96,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
 <script src="../logo.js"></script>
 <script src="../marca.js"></script>
 <script src="../comun/menu.js"></script>
+<script src="../comun/escaner.js" charset="utf-8"></script>
 <div class="wrap">
   <div>
     <h1>Registro de <span>pagos</span></h1>
@@ -213,13 +216,16 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
   <!-- 3. Archivos -->
   <section class="card">
     <p class="label">3 · Baucher, captura o PDF</p>
+    <button class="btn primary big" id="b-esc" type="button">Escanear documento</button>
     <div class="grid2">
-      <button class="btn primary" id="b-cam" type="button">Tomar foto</button>
+      <button class="btn" id="b-cam" type="button">Tomar foto</button>
       <button class="btn" id="b-gal" type="button">Elegir de galería / archivos</button>
     </div>
+    <input type="file" id="esc" accept="image/*" capture="environment" data-keep-accept hidden>
     <input type="file" id="cam" accept="image/*" capture="environment" data-keep-accept hidden>
     <input type="file" id="gal" accept="image/*,application/pdf" data-keep-accept multiple hidden>
     <div class="thumbs" id="thumbs"></div>
+    <p class="hint"><b>Escanear</b> recorta y endereza solo el baucher o la letra. Toca cualquier imagen para verla en grande, recortarla o escanearla.</p>
     <p class="hint">Si un pago tiene varias imágenes (por ejemplo, el baucher y la captura del Yape), agrégalas todas: se guardan con el mismo nombre y "- 2", "- 3".</p>
   </section>
 
@@ -449,7 +455,11 @@ $("canc-lista").onclick = async e => {
   } catch(e){ aviso(e.message); b.disabled = false; }
 };
 
-/* ---------- Archivos (las fotos se reducen a 2000 px para que suban rápido) ---------- */
+/* ---------- Archivos ----------
+   Calidad: las fotos y capturas se suben tal cual (sin volver a comprimir) mientras pesen hasta 6 MB.
+   Las escaneadas salen del escáner en JPEG de alta calidad (92 %) a resolución completa. */
+const MAX_ORIGINAL = 6 * 1024 * 1024;
+$("b-esc").onclick = () => { $("esc").click(); if (window.MMEscaner) MMEscaner.precargar(); }; // empieza a bajar el escáner mientras se toma la foto
 $("b-cam").onclick = () => $("cam").click();
 $("b-gal").onclick = () => $("gal").click();
 $("cam").onchange = $("gal").onchange = async e => {
@@ -457,30 +467,71 @@ $("cam").onchange = $("gal").onchange = async e => {
   for (const f of files){ try { S.archivos.push(await leerArchivo(f)); } catch(err){ aviso(err.message); } }
   pintarArchivos(); actualizar();
 };
-function leerBase64(f){
-  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("No se pudo leer " + f.name)); r.readAsDataURL(f); });
+$("esc").onchange = async e => {
+  const f = (e.target.files || [])[0]; e.target.value = ""; if (!f) return;
+  await escanear(f, -1);
+};
+async function escanear(f, indice){
+  if (!window.MMEscaner){ aviso("No se pudo cargar el escáner. Revisa tu conexión."); return; }
+  const r = await MMEscaner.editar(f, {auto: true});
+  if (!r) return;
+  const a = {nombre: f.name || "escaneo.jpg", blob: r.blob, mimeType: "image/jpeg", ext: "jpg", vista: URL.createObjectURL(r.blob), orig: f, escaneado: true, ancho: r.ancho, alto: r.alto};
+  if (indice >= 0 && S.archivos[indice]){ liberar(S.archivos[indice], true); S.archivos[indice] = a; }
+  else S.archivos.push(a);
+  pintarArchivos(); actualizar();
 }
-function extDe(f){ const m = /\.([a-z0-9]+)$/i.exec(f.name || ""); return (m ? m[1] : (f.type.split("/")[1] || "jpg")).toLowerCase(); }
+function liberar(a, conservarOrig){ if (a && a.vista && a.vista.startsWith("blob:")) URL.revokeObjectURL(a.vista); if (!conservarOrig && a) a.orig = null; }
+function leerBase64(f){
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = () => rej(new Error("No se pudo leer " + (f.name || "el archivo"))); r.readAsDataURL(f); });
+}
+function extDe(f){ const m = /\.([a-z0-9]+)$/i.exec(f.name || ""); return (m ? m[1] : (f.type.split("/")[1] || "jpg")).toLowerCase().replace("jpeg", "jpg"); }
 async function leerArchivo(f){
-  if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) return {nombre: f.name, base64: await leerBase64(f), mimeType: "application/pdf", ext: "pdf", vista: ""};
+  if (f.type === "application/pdf" || /\.pdf$/i.test(f.name)) return {nombre: f.name, blob: f, mimeType: "application/pdf", ext: "pdf", vista: URL.createObjectURL(f), pdf: true};
   if (!/^image\//.test(f.type) && !/\.(jpe?g|png|jfif|webp|heic|heif|gif)$/i.test(f.name)) throw new Error(f.name + ": solo fotos, capturas o PDF.");
   const url = URL.createObjectURL(f);
+  const img = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
+  if (!img){ // Formato que el navegador no puede mostrar (p. ej. HEIC): se guarda tal cual
+    URL.revokeObjectURL(url);
+    return {nombre: f.name, blob: f, mimeType: f.type || "application/octet-stream", ext: extDe(f), vista: "", orig: f};
+  }
+  const esJpgPng = /^image\/(jpeg|png)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name);
+  if (esJpgPng && f.size <= MAX_ORIGINAL){
+    // Archivo original, sin pérdida de calidad
+    return {nombre: f.name, blob: f, mimeType: f.type || (/\.png$/i.test(f.name) ? "image/png" : "image/jpeg"), ext: extDe(f) === "png" ? "png" : "jpg", vista: url, orig: f};
+  }
+  // Muy pesado u otro formato (webp, gif…): JPEG 92 % a máx. 4000 px
   try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const k = Math.min(1, 4000 / Math.max(img.naturalWidth, img.naturalHeight));
     const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
-    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-    const d = cv.toDataURL("image/jpeg", 0.85);
-    return {nombre: f.name, base64: d.split(",")[1], mimeType: "image/jpeg", ext: "jpg", vista: d};
+    const ctx = cv.getContext("2d"); ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(res => cv.toBlob(res, "image/jpeg", 0.92));
+    if (!blob) throw new Error("sin blob");
+    URL.revokeObjectURL(url);
+    return {nombre: f.name, blob, mimeType: "image/jpeg", ext: "jpg", vista: URL.createObjectURL(blob), orig: f};
   } catch(e){
-    // Formato que el navegador no puede mostrar (p. ej. HEIC): se guarda tal cual
-    return {nombre: f.name, base64: await leerBase64(f), mimeType: f.type || "application/octet-stream", ext: extDe(f), vista: ""};
-  } finally { URL.revokeObjectURL(url); }
+    return {nombre: f.name, blob: f, mimeType: f.type || "application/octet-stream", ext: extDe(f), vista: url, orig: f};
+  }
 }
 function pintarArchivos(){
-  $("thumbs").innerHTML = S.archivos.map((a, i) => `<div class="th">${a.vista ? `<img src="${a.vista}" alt="">` : esc(a.ext.toUpperCase() + " · " + a.nombre)}<span class="n">${i + 1}</span><button type="button" data-q="${i}" aria-label="Quitar">×</button></div>`).join("");
+  $("thumbs").innerHTML = S.archivos.map((a, i) => `<div class="th" data-v="${i}" role="button" tabindex="0" aria-label="Ver imagen ${i + 1}">${a.vista && !a.pdf ? `<img src="${a.vista}" alt="">` : esc(a.ext.toUpperCase() + " · " + a.nombre)}${a.escaneado ? '<span class="tag">Escaneado</span>' : ""}<span class="n">${i + 1}</span><button type="button" data-q="${i}" aria-label="Quitar">×</button></div>`).join("");
 }
-$("thumbs").onclick = e => { const b = e.target.closest("button[data-q]"); if (!b) return; S.archivos.splice(Number(b.dataset.q), 1); pintarArchivos(); actualizar(); };
+function quitar(i){ liberar(S.archivos[i]); S.archivos.splice(i, 1); pintarArchivos(); actualizar(); }
+function abrirVisor(i){
+  const a = S.archivos[i]; if (!a) return;
+  if (a.pdf){ window.open(a.vista, "_blank"); return; }
+  if (!a.vista){ aviso("Este formato no se puede previsualizar aquí, pero se guardará igual."); return; }
+  const imgs = S.archivos.map((x, n) => ({x, n})).filter(o => o.x.vista && !o.x.pdf);
+  const pos = imgs.findIndex(o => o.n === i);
+  MMEscaner.ver(imgs.map(o => ({src: o.x.vista, titulo: o.x.escaneado ? "Escaneada" : "Imagen"})), pos, {acciones: [
+    {texto: "Recortar / escanear", clase: "p", fn: k => { const o = imgs[k]; const a2 = S.archivos[o.n]; escanear(a2.orig || a2.blob, o.n); }},
+    {texto: "Quitar", fn: k => quitar(imgs[k].n)}
+  ]});
+}
+$("thumbs").onclick = e => {
+  const b = e.target.closest("button[data-q]"); if (b){ quitar(Number(b.dataset.q)); return; }
+  const t = e.target.closest("[data-v]"); if (t) abrirVisor(Number(t.dataset.v));
+};
+$("thumbs").onkeydown = e => { const t = e.target.closest("[data-v]"); if (t && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); abrirVisor(Number(t.dataset.v)); } };
 
 /* ---------- Datos, vista previa y validación ---------- */
 function datos(){
@@ -541,7 +592,7 @@ $("guardar").onclick = async () => {
   S.guardando = true; $("resultado").hidden = true; actualizar();
   try {
     const j = await MM.llamar(Object.assign({accion: "guardar_pago", cancelar: cancelar,
-      archivos: S.archivos.map(a => ({base64: a.base64, mimeType: a.mimeType, ext: a.ext}))}, d));
+      archivos: await Promise.all(S.archivos.map(async a => ({base64: await leerBase64(a.blob), mimeType: a.mimeType, ext: a.ext})))}, d));
     if (!j.ok) throw new Error(j.error || "No se pudo guardar.");
     resultado("good", "Pago guardado" + (j.cancelado ? " y préstamo cancelado" : ""),
       j.archivos.map(a => `<div><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.nombre)}</a></div>`).join("") +
@@ -554,7 +605,7 @@ $("guardar").onclick = async () => {
   finally { S.guardando = false; actualizar(); }
 };
 $("otro").onclick = () => {
-  S.archivos = []; pintarArchivos();
+  S.archivos.forEach(a => liberar(a)); S.archivos = []; pintarArchivos();
   ["letras", "monto", "cant"].forEach(id => $(id).value = "");
   $("lineas").innerHTML = ""; agregarLinea(); $("parte").value = ""; $("desc").value = "REPUESTOS VARIOS";
   if (S.tipo === "prestamo") elegirPrestamo();
