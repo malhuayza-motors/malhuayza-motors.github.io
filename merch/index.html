@@ -163,11 +163,10 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
       <button type="button" data-v="Repuestos y accesorios" aria-pressed="false">Repuestos / accesorios</button>
       <button type="button" data-v="Para mí" aria-pressed="false" class="mio" id="t-mio" hidden>Para mí</button>
     </div>
-    <p class="hint" id="mio-hint" hidden>Se registra a tu nombre como uso propio: no pide cliente, DNI ni boleta.</p>
-    <label class="f" id="f-cliente">Nombre del cliente<input id="cliente" autocomplete="off" maxlength="120" placeholder="Nombre y apellido"></label>
+    <p class="hint" id="mio-hint" hidden>Se registra a tu nombre como uso propio: no pide DNI, celular ni monto.</p>
     <div class="grid2" id="f-docs">
-      <label class="f">DNI <small>(o RUC si es factura)</small><input id="doc" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="8 dígitos"></label>
-      <label class="f">N° de boleta / factura<input id="boleta" autocomplete="off" maxlength="30" placeholder="Ej.: EB01-6730" style="text-transform:uppercase"></label>
+      <label class="f">DNI del cliente <small>(o RUC)</small><input id="doc" inputmode="numeric" autocomplete="off" maxlength="11" placeholder="8 dígitos"></label>
+      <label class="f">Celular del cliente<input id="cel" inputmode="tel" autocomplete="off" maxlength="11" placeholder="9 dígitos"></label>
     </div>
     <label class="f" id="f-monto">Monto de la compra (S/) <small id="monto-ayuda">opcional</small><input id="monto" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
   </section>
@@ -233,7 +232,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
     <h4>4. Cómo registrarlo (siempre antes de entregar)</h4>
     <ol><li>Entra a <b>Herramientas → Merch Navidad</b>.</li>
     <li>Elige <b>Compró vehículo</b> o <b>Repuestos / accesorios</b>.</li>
-    <li>Escribe <b>nombre, DNI, N° de boleta</b> y el <b>monto</b>.</li>
+    <li>Escribe el <b>DNI</b>, el <b>celular</b> del cliente y el <b>monto</b> de la compra.</li>
     <li>Toca el artículo y presiona <b>Registrar entrega</b>. Recién ahí lo entregas.</li></ol>
     <ul><li><b>¿Te equivocaste o el cliente cambia de talla?</b> En “Últimas entregas”, toca <b>Anular</b> y registra el correcto (solo el mismo día).</li>
     <li>Si sale el aviso “Este cliente ya recibió regalo”, <b>no se entrega otro</b>.</li></ul>
@@ -318,8 +317,8 @@ function pintar(j){
   const r = j.recientes || [];
   $("ultimas").innerHTML = r.length ? r.map(e => `<div class="e ${e.estado === "Anulado" ? "anulado" : ""}">
       <span class="a">${esc(e.articulo)}</span>
-      ${e.anular ? `<button type="button" class="btn sm x" data-fila="${e.fila}" data-art="${esc(e.articulo)}" data-cli="${esc(e.cliente)}">Anular</button>` : (e.estado === "Anulado" ? '<span class="x hint">Anulado</span>' : "")}
-      <span class="b">${esc([e.fecha, e.tipo === MIO ? "" : e.cliente, e.boleta, e.tipo === "Vehículo" ? "Vehículo" : e.tipo === MIO ? "Para mí" : "Repuestos", String(e.por).split(" ")[0]].filter(Boolean).join(" · "))}</span>
+      ${e.anular ? `<button type="button" class="btn sm x" data-fila="${e.fila}" data-art="${esc(e.articulo)}" data-cli="${esc(e.tipo === MIO ? "ti" : e.doc ? "DNI " + e.doc : e.cliente)}">Anular</button>` : (e.estado === "Anulado" ? '<span class="x hint">Anulado</span>' : "")}
+      <span class="b">${esc([e.fecha, e.tipo === MIO ? "" : (e.doc ? "DNI " + e.doc : e.cliente), e.tipo === MIO ? "" : e.cel, e.tipo === "Vehículo" ? "Vehículo" : e.tipo === MIO ? "Para mí" : "Repuestos", String(e.por).split(" ")[0]].filter(Boolean).join(" · "))}</span>
     </div>`).join("") : '<p class="hint">Todavía no hay entregas.</p>';
   $("c-ultimas").hidden = false;
 
@@ -374,9 +373,8 @@ function pintarItems(){
 /* ---------- Estado del formulario ---------- */
 function leer(){
   return {
-    cliente: $("cliente").value.trim(),
+    cel: $("cel").value.replace(/[^0-9]/g, ""),
     doc: $("doc").value.replace(/\D/g, ""),
-    boleta: $("boleta").value.trim().toUpperCase().replace(/\s+/g, ""),
     tipo: S.tipo, montoTxt: $("monto").value, monto: monto($("monto").value),
     item: S.items.filter(x => x.id === S.id)[0] || null,
     lista: Object.keys(S.sel).map(id => ({item: S.items.filter(x => x.id === id)[0], cant: S.sel[id]})).filter(e => e.item && e.cant > 0),
@@ -391,9 +389,11 @@ function actualizar(){
   // Regla: en repuestos/accesorios el regalo es desde S/ 200 (el monto es obligatorio)
   const rep = x.tipo === "Repuestos y accesorios";
   const bajoMinimo = rep && !(x.monto >= MINIMO_REP);
-  $("monto-ayuda").textContent = rep ? (x.montoTxt && bajoMinimo ? "menos de S/ " + MINIMO_REP + ": no hay regalo" : "obligatorio · desde S/ " + MINIMO_REP) : "opcional";
+  $("monto-ayuda").textContent = rep ? (x.montoTxt && bajoMinimo ? "menos de S/ " + MINIMO_REP + ": no hay regalo" : "obligatorio · desde S/ " + MINIMO_REP) : "obligatorio";
   $("monto-ayuda").style.color = rep && x.montoTxt && bajoMinimo ? "var(--bad)" : "";
-  const datosOk = esMio() || (x.cliente.length >= 3 && (x.doc.length === 8 || x.doc.length === 11) && x.boleta && !isNaN(x.monto) && !bajoMinimo);
+  const celOk = x.cel.length === 9 && x.cel.charAt(0) === "9";
+  $("cel").classList.toggle("err", x.cel.length > 0 && !celOk && document.activeElement !== $("cel"));
+  const datosOk = esMio() || ((x.doc.length === 8 || x.doc.length === 11) && celOk && x.montoTxt.trim() !== "" && x.monto > 0 && !bajoMinimo);
   const eleccion = esMio() ? x.lista.length > 0 : (x.item && x.item.disponible > 0);
   const ok = S.listo && !S.enviando && x.tipo && datosOk && eleccion;
   $("registrar").disabled = !ok;
@@ -402,7 +402,7 @@ function actualizar(){
     $("resumen").innerHTML = `Para ti (uso propio): <b>${x.lista.map(e => esc(e.item.nombre) + (e.cant > 1 ? " ×" + e.cant : "")).join(", ")}</b> · ${u} ${u > 1 ? "unidades" : "unidad"}`;
     $("resumen").hidden = false;
   } else if (!esMio() && x.item && !$("registrar").hidden){
-    $("resumen").innerHTML = `Regalo: <b>${esc(x.item.nombre)}</b>${esMio() ? " para ti (uso propio)" : x.cliente ? " para " + esc(x.cliente) : ""}`;
+    $("resumen").innerHTML = `Regalo: <b>${esc(x.item.nombre)}</b>${esMio() ? " para ti (uso propio)" : x.doc ? " para DNI " + esc(x.doc) : ""}`;
     $("resumen").hidden = false;
   } else $("resumen").hidden = true;
 }
@@ -422,14 +422,16 @@ $("items").addEventListener("click", ev => { if (esMio()) return; const b = ev.t
 function ponerTipo(v){
   S.tipo = v;
   $("tipo").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v)));
-  ["f-cliente", "f-docs", "f-monto"].forEach(id => $(id).hidden = esMio());
+  ["f-docs", "f-monto"].forEach(id => $(id).hidden = esMio());
   $("mio-hint").hidden = !esMio();
   $("items-hint").textContent = esMio() ? "Usa + y − para elegir uno o varios artículos y cuántos de cada uno." : "Toca el artículo que se lleva el cliente. Lo que está en 0 ya no se puede elegir.";
   pintarCats();
   pintarItems();
 }
 $("tipo").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) ponerTipo(b.dataset.v); });
-["cliente", "doc", "boleta", "monto", "nota"].forEach(id => $(id).addEventListener("input", actualizar));
+["doc", "cel", "monto", "nota"].forEach(id => $(id).addEventListener("input", actualizar));
+$("cel").addEventListener("blur", actualizar);
+$("cel").addEventListener("input", () => { const v = $("cel").value.replace(/[^0-9]/g, ""); if (v !== $("cel").value) $("cel").value = v; });
 $("doc").addEventListener("blur", actualizar);
 $("doc").addEventListener("input", () => { const v = $("doc").value.replace(/\D/g, ""); if (v !== $("doc").value) $("doc").value = v; });
 
@@ -453,15 +455,14 @@ async function iniciar(){
 
 /* ---------- Registrar ---------- */
 const datosHtml = x => esMio() ? `<table><tr><td>Para</td><td><b>${esc(MM.sesion && MM.sesion.nombre || "ti")}</b> (uso propio)</td></tr>${x.lista.map(e => `<tr><td>${e.cant} ×</td><td><b>${esc(e.item.nombre)}</b></td></tr>`).join("")}</table>` : `<table>
-  <tr><td>Cliente</td><td><b>${esc(x.cliente)}</b></td></tr>
   <tr><td>${x.doc.length === 11 ? "RUC" : "DNI"}</td><td>${esc(x.doc)}</td></tr>
-  <tr><td>Boleta / factura</td><td>${esc(x.boleta)}</td></tr>
+  <tr><td>Celular</td><td>${esc(x.cel)}</td></tr>
   <tr><td>Compra</td><td>${esc(x.tipo)}${x.monto ? " · " + esc(soles(x.monto)) : ""}</td></tr>
   <tr><td>Regalo</td><td><b>${esc(x.item.nombre)}</b></td></tr></table>`;
 
 async function enviar(x, confirmarRepetido){
   const m = esMio();
-  return MM.llamar({accion: "merch_entregar", cliente: m ? "" : x.cliente, doc: m ? "" : x.doc, boleta: m ? "" : x.boleta, tipo: x.tipo,
+  return MM.llamar({accion: "merch_entregar", doc: m ? "" : x.doc, cel: m ? "" : x.cel, tipo: x.tipo,
     monto: m ? "" : x.montoTxt, id: m ? "" : x.item.id, lista: m ? x.lista.map(e => ({id: e.item.id, cant: e.cant})) : undefined,
     nota: x.nota, confirmarRepetido: !!confirmarRepetido});
 }
@@ -481,9 +482,9 @@ $("registrar").addEventListener("click", async () => {
   try {
     let j = await enviar(x, false);
     if (!j.ok && j.repetido){
-      const p = j.previos.map(e => `<li>${esc(e.fecha)} · ${esc(e.cliente)} (${esc(e.doc)}) · ${esc(e.boleta)}: <b>${esc(e.articulo)}</b> · ${esc(String(e.por).split(" ")[0])}</li>`).join("");
+      const p = j.previos.map(e => `<li>${esc(e.fecha)} · DNI ${esc(e.doc)}: <b>${esc(e.articulo)}</b> · ${esc(String(e.por).split(" ")[0])}</li>`).join("");
       const r = await preguntar("Este cliente ya recibió regalo",
-        `<p>Ya hay una entrega con este DNI o esta boleta:</p><ul style="margin:0;padding-left:18px">${p}</ul><p>¿Igual quieres registrar otro regalo?</p>`,
+        `<p>Ya hay una entrega con este DNI:</p><ul style="margin:0;padding-left:18px">${p}</ul><p>¿Igual quieres registrar otro regalo?</p>`,
         [{texto: "No, cancelar", valor: false}, {texto: "Sí, registrar igual", clase: "danger", valor: true}]);
       if (!r) return;
       j = await enviar(x, true);
@@ -504,14 +505,14 @@ $("registrar").addEventListener("click", async () => {
 });
 
 function nuevo(){
-  ["cliente", "doc", "boleta", "monto", "nota"].forEach(id => $(id).value = "");
+  ["doc", "cel", "monto", "nota"].forEach(id => $(id).value = "");
   S.id = ""; S.sel = {};
   ponerTipo("");
   $("resultado").hidden = true; $("otro").hidden = true; $("registrar").hidden = false;
   ["c-cliente", "c-regalo", "c-nota"].forEach(id => $(id).hidden = false);
   pintarItems();
   window.scrollTo({top: 0, behavior: "smooth"});
-  $("cliente").focus({preventScroll: true});
+  $("doc").focus({preventScroll: true});
 }
 $("otro").addEventListener("click", () => { nuevo(); cargar().catch(() => {}); });
 
