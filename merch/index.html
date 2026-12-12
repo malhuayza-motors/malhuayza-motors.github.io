@@ -112,6 +112,43 @@ dialog{border:0;border-radius:14px;padding:0;max-width:440px;width:calc(100% - 3
 .g-t td,.g-t th{text-align:left!important;vertical-align:top}
 .g-btn{align-self:flex-start;font:inherit;font-weight:600;font-size:14px;margin-top:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
 .g-btn:hover{background:var(--accent);color:#fff}
+/* Fotos: miniatura en cada artículo, visor a pantalla completa y galería en la guía */
+.it{grid-template-columns:auto 1fr auto!important}
+.it .n,.it .hint{grid-column:2!important}
+.it .q,.qty{grid-column:3!important;grid-row:1/span 2}
+.th{grid-row:1/span 2;grid-column:1;width:54px;height:54px;border-radius:9px;overflow:hidden;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;position:relative;color:var(--muted);flex:none}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th.ver{cursor:zoom-in}
+.th.add{cursor:pointer;border-style:dashed;color:var(--accent)}
+.th svg{width:22px;height:22px}
+.th .nf{position:absolute;right:2px;bottom:2px;background:rgba(0,0,0,.62);color:#fff;font-size:10.5px;font-weight:700;border-radius:5px;padding:0 4px;line-height:15px}
+.it.agot{opacity:.45;cursor:not-allowed}
+#visor{width:100%;height:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;border-radius:0;background:#07090C;color:#fff}
+#visor::backdrop{background:#07090C}
+.vz{position:fixed;inset:0;display:flex;flex-direction:column}
+.vz-top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0))}
+.vz-top b{flex:1;font-size:15px;line-height:1.25}
+.vz-top b small{display:block;font-weight:500;color:#B8C0CA;font-size:12.5px}
+.vz-btn{font:inherit;font-weight:600;font-size:14px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;cursor:pointer}
+.vz-btn.rojo{background:#D0141C;border-color:#D0141C}
+.vz-img{flex:1;min-height:0;position:relative;display:grid;place-items:center;touch-action:pan-y}
+.vz-img img{max-width:100%;max-height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none}
+.vz-img img.carga{filter:blur(6px);opacity:.7}
+.vz-vacio{text-align:center;color:#B8C0CA;padding:20px;font-size:15px}
+.vz-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:26px;cursor:pointer;display:grid;place-items:center}
+.vz-nav.izq{left:10px}.vz-nav.der{right:10px}
+.vz-bot{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,0))}
+.vz-cont{font-size:13px;color:#B8C0CA;min-width:44px;text-align:center}
+.vz-msg{width:100%;text-align:center;font-size:13px;color:#FFD36B;min-height:18px}
+.g-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:6px 0 10px}
+.g-card{font:inherit;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;cursor:zoom-in;display:flex;flex-direction:column;gap:5px}
+.g-card .gi{aspect-ratio:1;border-radius:7px;overflow:hidden;background:var(--soft);display:grid;place-items:center;color:var(--muted)}
+.g-card .gi img{width:100%;height:100%;object-fit:cover;display:block}
+.g-card .gi svg{width:26px;height:26px}
+.g-card b{font-size:12.5px;line-height:1.2}
+.g-card span{font-size:11.5px;color:var(--muted);line-height:1.25}
+.g-card.agot{opacity:.5}
+.mini{width:30px;height:30px;border-radius:6px;object-fit:cover;vertical-align:middle;margin-right:8px;cursor:zoom-in;border:1px solid var(--line)}
 dialog::backdrop{background:rgba(10,11,14,.6)}
 .dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
 .dlg h3{margin:0;font-family:var(--f-display);font-size:24px;line-height:1.1}
@@ -207,6 +244,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
     <p class="g-intro">Celebramos el nacimiento de Jesús compartiendo con nuestros clientes. La idea es que cada regalo <b>se use y le sirva</b> a quien lo recibe.</p>
 
     <h4>1. Qué hay para regalar</h4>
+    <div class="g-gal" id="g-gal"></div>
     <ul><li><b>Mochilas y pecheras JCH</b>: solo para compras de moto o vehículo.</li>
     <li><b>Polos</b> (varias marcas y tallas) y <b>pelotas JCH</b>: para compras de repuestos y accesorios.</li>
     <li>Las <b>casacas no se regalan</b>. Lo que queda de cada cosa lo ves en esta herramienta.</li></ul>
@@ -241,6 +279,16 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
     <p>Antes de cerrar la venta dile: <i>“Por Navidad, con tu compra te llevas un regalo de Malhuayza Motors.”</i> Ayuda a que el cliente se decida.</p>
   </div>
 </div></dialog>
+<dialog id="visor" aria-label="Fotos del artículo"><div class="vz">
+  <div class="vz-top"><b id="vz-tit"></b><button type="button" class="vz-btn" id="vz-cerrar">Cerrar ✕</button></div>
+  <div class="vz-img" id="vz-img"></div>
+  <div class="vz-bot">
+    <div class="vz-msg" id="vz-msg"></div>
+    <span class="vz-cont" id="vz-cont"></span>
+    <label class="vz-btn rojo" id="vz-add" hidden>📷 Agregar fotos<input type="file" id="vz-file" accept="image/*" multiple data-keep-accept hidden></label>
+    <button type="button" class="vz-btn" id="vz-del" hidden>🗑 Borrar esta foto</button>
+  </div>
+</div></dialog>
 <dialog id="dlg"><form method="dialog" class="dlg">
   <h3 id="dlg-t"></h3>
   <div class="cuerpo" id="dlg-c"></div>
@@ -253,7 +301,9 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MM = window.MM || {};
-const S = {listo: false, enviando: false, items: [], cat: "Todos", id: "", tipo: "", admin: false, sel: {}};
+const S = {listo: false, enviando: false, items: [], cat: "Todos", id: "", tipo: "", admin: false, sel: {}, fotos: {}, full: {}};
+const ICO_FOTO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+const ICO_REG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 9h19M12 9v11.5" stroke="currentColor" stroke-width="1.6"/><path d="M12 9c-1.5-3.5-5.5-4.2-5.5-1.6C6.5 9 12 9 12 9zM12 9c1.5-3.5 5.5-4.2 5.5-1.6C17.5 9 12 9 12 9z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 const MIO = "Para mí";
 const MINIMO_REP = 200;   // compra mínima de repuestos/accesorios para recibir regalo
 const esMayor = x => /^(mochila|pechera)/i.test(String(x.articulo || "").trim());   // mochila y pechera: solo con vehículo
@@ -304,6 +354,7 @@ function preguntar(titulo, html, botones){
 /* ---------- Pintar ---------- */
 function pintar(j){
   S.items = j.items || [];
+  if (j.fotos) S.fotos = j.fotos;
   S.admin = !!j.admin;
   $("t-mio").hidden = !S.admin; $("tipo").classList.toggle("tres", S.admin);
   const reg = S.items.filter(x => x.regala);
@@ -322,13 +373,18 @@ function pintar(j){
     </div>`).join("") : '<p class="hint">Todavía no hay entregas.</p>';
   $("c-ultimas").hidden = false;
 
+  ultimoDato = true;
+  pintarStock();
+  pintarGaleria();
+}
+function pintarStock(){
   // Stock completo (incluye lo que no se regala, si el usuario lo puede ver)
   const filas = [];
   const grupos = {};
   S.items.forEach(x => { const g = x.regala ? cat(x) : cat(x) + " (no se regala)"; (grupos[g] = grupos[g] || []).push(x); });
   Object.keys(grupos).forEach(g => {
     filas.push(`<tr class="grupo"><td colspan="4">${esc(g)}</td></tr>`);
-    grupos[g].forEach(x => filas.push(`<tr class="${x.disponible <= 0 ? "cero" : ""}"><td>${esc([x.marca, x.modelo].filter(Boolean).join(" ") || x.articulo)}${x.talla ? " · " + esc(x.talla) : ""}</td><td>${x.inicial}</td><td>${x.entregados}</td><td><b>${x.disponible}</b></td></tr>`));
+    grupos[g].forEach(x => filas.push(`<tr class="${x.disponible <= 0 ? "cero" : ""}"><td>${miniHtml(x)}${esc([x.marca, x.modelo].filter(Boolean).join(" ") || x.articulo)}${x.talla ? " · " + esc(x.talla) : ""}</td><td>${x.inicial}</td><td>${x.entregados}</td><td><b>${x.disponible}</b></td></tr>`));
   });
   $("tabla").innerHTML = `<tr><th>Artículo</th><th>Inicial</th><th>Entregados</th><th>Quedan</th></tr>` + filas.join("");
   $("c-stock").hidden = !S.items.length;
@@ -352,7 +408,7 @@ function pintarItems(){
   if (esMio()){
     $("items").innerHTML = lista.length ? lista.map(x => {
       const n = S.sel[x.id] || 0;
-      return `<div class="it it-m ${n ? "on" : ""}" data-id="${esc(x.id)}">
+      return `<div class="it it-m ${n ? "on" : ""}" data-id="${esc(x.id)}">${thHtml(x)}
         <span class="n">${esc(x.articulo)}${x.talla ? `<span class="t">${esc(x.talla)}</span>` : ""}${x.regala ? "" : `<span class="t no">No se regala</span>`}</span>
         <span class="qty"><button type="button" data-menos aria-label="Quitar uno" ${n ? "" : "disabled"}>−</button><b>${n}</b><button type="button" data-mas aria-label="Agregar uno" ${n >= x.disponible ? "disabled" : ""}>+</button></span>
         <span class="hint">${esc([etiqueta(x), x.disponible <= 0 ? "agotado" : "quedan " + x.disponible].filter(Boolean).join(" · "))}</span></div>`;
@@ -362,7 +418,7 @@ function pintarItems(){
   $("items").innerHTML = lista.length ? lista.map(x => {
     const q = x.disponible <= 0 ? "cero" : x.disponible <= 3 ? "poco" : "";
     const sub = etiqueta(x);
-    return `<button type="button" class="it" data-id="${esc(x.id)}" aria-pressed="${x.id === S.id}" ${x.disponible <= 0 ? "disabled" : ""}>
+    return `<button type="button" class="it ${x.disponible <= 0 ? "agot" : ""}" data-id="${esc(x.id)}" aria-pressed="${x.id === S.id}" ${x.disponible <= 0 ? 'aria-disabled="true"' : ""}>${thHtml(x)}
       <span class="n">${esc(x.articulo)}${x.talla ? `<span class="t">${esc(x.talla)}</span>` : ""}${x.regala ? "" : `<span class="t no">No se regala</span>`}</span>
       <span class="q ${q}">${x.disponible <= 0 ? "Agotado" : x.disponible}<small>${x.disponible > 0 ? "quedan" : ""}</small></span>
       <span class="hint">${esc(sub)}</span></button>`;
@@ -418,7 +474,7 @@ $("items").addEventListener("click", ev => {
     pintarItems(); return;
   }
 });
-$("items").addEventListener("click", ev => { if (esMio()) return; const b = ev.target.closest("button[data-id]"); if (!b || b.disabled) return; S.id = S.id === b.dataset.id ? "" : b.dataset.id; pintarItems(); });
+$("items").addEventListener("click", ev => { if (esMio()) return; const b = ev.target.closest("button[data-id]"); if (!b || b.classList.contains("agot")) return; S.id = S.id === b.dataset.id ? "" : b.dataset.id; pintarItems(); });
 function ponerTipo(v){
   S.tipo = v;
   $("tipo").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v)));
@@ -529,6 +585,132 @@ $("ultimas").addEventListener("click", async ev => {
     pintar(j.datos);
   } catch(e){ alert(e.message); b.disabled = false; b.textContent = "Anular"; }
 });
+
+/* ---------- Fotos ---------- */
+const fotosDe = clave => S.fotos[clave] || {ids: [], t: ""};
+function thHtml(x){
+  if (!x.clave) return "";   // servidor sin fotos todavía
+  const F = fotosDe(x.clave), n = F.ids.length;
+  if (n) return `<span class="th ver" data-clave="${esc(x.clave)}" role="button" aria-label="Ver fotos de ${esc(x.nombre)}"><img src="${F.t}" alt="" loading="lazy">${n > 1 ? `<span class="nf">${n}</span>` : ""}</span>`;
+  if (S.admin) return `<span class="th add" data-clave="${esc(x.clave)}" role="button" aria-label="Agregar fotos de ${esc(x.nombre)}">${ICO_FOTO}</span>`;
+  return `<span class="th">${ICO_REG}</span>`;
+}
+function miniHtml(x){ const F = fotosDe(x.clave); return F.ids.length ? `<img class="mini" src="${F.t}" alt="" data-clave="${esc(x.clave)}">` : ""; }
+/* Galería de la guía: un recuadro por modelo que se regala, con sus tallas disponibles */
+function pintarGaleria(){
+  const mod = {};
+  S.items.filter(x => x.regala).forEach(x => {
+    const m = mod[x.clave] || (mod[x.clave] = {clave: x.clave, nombre: [x.articulo, x.marca, x.modelo].filter(Boolean).join(" "), tallas: [], disp: 0});
+    if (x.disponible > 0 && x.talla) m.tallas.push(x.talla);
+    m.disp += Math.max(0, x.disponible);
+  });
+  $("g-gal").innerHTML = Object.values(mod).map(m => {
+    const F = fotosDe(m.clave);
+    return `<button type="button" class="g-card ${m.disp ? "" : "agot"}" data-clave="${esc(m.clave)}"><span class="gi">${F.ids.length ? `<img src="${F.t}" alt="" loading="lazy">` : ICO_REG}</span><b>${esc(m.nombre)}</b><span>${m.disp ? (m.tallas.length ? "Tallas: " + esc(m.tallas.join(", ")) + " · " : "") + "quedan " + m.disp : "Agotado"}</span></button>`;
+  }).join("");
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest(".th.ver,.th.add,.g-card,.mini");
+  if (!t || !t.dataset.clave) return;
+  ev.preventDefault(); ev.stopPropagation();
+  abrirVisor(t.dataset.clave);
+}, true);
+
+/* Visor a pantalla completa: varias fotos, flechas y deslizar */
+const V = {clave: "", i: 0, subiendo: false};
+function abrirVisor(clave){
+  V.clave = clave; V.i = 0;
+  const x = S.items.filter(y => y.clave === clave)[0];
+  const tallas = S.items.filter(y => y.clave === clave && y.disponible > 0 && y.talla).map(y => y.talla);
+  $("vz-tit").innerHTML = x ? esc([x.articulo, x.marca, x.modelo].filter(Boolean).join(" ")) + (tallas.length ? `<small>Tallas disponibles: ${esc(tallas.join(", "))}</small>` : "") : "";
+  $("vz-add").hidden = !S.admin; $("vz-msg").textContent = "";
+  if ($("guia").open) $("guia").close();
+  $("visor").showModal();
+  mostrarFoto();
+}
+async function mostrarFoto(){
+  const F = fotosDe(V.clave), n = F.ids.length, box = $("vz-img");
+  $("vz-del").hidden = !S.admin || !n;
+  $("vz-cont").textContent = n ? (V.i + 1) + " / " + n : "";
+  if (!n){ box.innerHTML = `<div class="vz-vacio">${S.admin ? "Aún no hay fotos de este artículo.<br>Toca <b>📷 Agregar fotos</b> para tomarlas o elegirlas." : "Aún no hay fotos de este artículo."}</div>`; return; }
+  if (V.i >= n) V.i = n - 1;
+  const f = F.ids[V.i];
+  box.innerHTML = `${n > 1 ? '<button type="button" class="vz-nav izq" aria-label="Foto anterior">‹</button>' : ""}<img alt="" class="${S.full[f] ? "" : "carga"}" src="${S.full[f] || (V.i === 0 ? F.t : F.t)}">${n > 1 ? '<button type="button" class="vz-nav der" aria-label="Foto siguiente">›</button>' : ""}`;
+  if (!S.full[f]){
+    try {
+      const j = await MM.llamar({accion: "merch_foto_ver", f: f});
+      if (!j.ok) throw new Error(j.error);
+      S.full[f] = j.src;
+      if (fotosDe(V.clave).ids[V.i] === f){ const im = box.querySelector("img"); if (im){ im.src = j.src; im.classList.remove("carga"); } }
+    } catch(e){ $("vz-msg").textContent = e.message; }
+  }
+}
+function moverFoto(d){ const n = fotosDe(V.clave).ids.length; if (n < 2) return; V.i = (V.i + d + n) % n; mostrarFoto(); }
+$("vz-img").addEventListener("click", ev => { const b = ev.target.closest(".vz-nav"); if (b) moverFoto(b.classList.contains("der") ? 1 : -1); });
+(function(){ let x0 = null; const el = $("vz-img");
+  el.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, {passive: true});
+  el.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 45) moverFoto(dx < 0 ? 1 : -1); });
+})();
+$("visor").addEventListener("keydown", e => { if (e.key === "ArrowRight") moverFoto(1); if (e.key === "ArrowLeft") moverFoto(-1); });
+$("vz-cerrar").onclick = () => $("visor").close();
+
+/* Subir fotos (solo David y Pelayo): se achican en el celular antes de enviarlas */
+function cargarImagen(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error("No se pudo leer la foto " + file.name + ".")); };
+    im.src = url;
+  });
+}
+function aJpeg(im, max, cuadrado, calidad){
+  const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"), x = c.getContext("2d");
+  if (cuadrado){
+    const lado = Math.min(w, h); c.width = c.height = max;
+    x.drawImage(im, (w - lado) / 2, (h - lado) / 2, lado, lado, 0, 0, max, max);
+  } else {
+    const k = Math.min(1, max / Math.max(w, h)); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    x.drawImage(im, 0, 0, c.width, c.height);
+  }
+  return c.toDataURL("image/jpeg", calidad);
+}
+$("vz-file").addEventListener("change", async ev => {
+  const files = [...ev.target.files]; ev.target.value = "";
+  if (!files.length || V.subiendo) return;
+  V.subiendo = true; $("vz-add").style.opacity = .5;
+  let ok = 0;
+  try {
+    for (let k = 0; k < files.length; k++){
+      $("vz-msg").textContent = `Subiendo ${k + 1} de ${files.length}…`;
+      const im = await cargarImagen(files[k]);
+      const j = await MM.llamar({accion: "merch_foto_subir", clave: V.clave, foto: aJpeg(im, 1600, false, .82), thumb: aJpeg(im, 220, true, .72)});
+      if (!j.ok) throw new Error(j.error || "No se pudo subir la foto.");
+      S.fotos = j.fotos; ok++;
+      V.i = fotosDe(V.clave).ids.length - 1;
+    }
+    $("vz-msg").textContent = ok === 1 ? "Foto guardada ✓" : ok + " fotos guardadas ✓";
+  } catch(e){ $("vz-msg").textContent = e.message; }
+  finally {
+    V.subiendo = false; $("vz-add").style.opacity = "";
+    mostrarFoto(); pintarItems(); pintarGaleria(); repintarTabla();
+  }
+});
+$("vz-del").onclick = async () => {
+  const F = fotosDe(V.clave), f = F.ids[V.i]; if (!f) return;
+  $("visor").close();
+  const r = await preguntar("¿Borrar esta foto?", "<p>Se quita de la herramienta y se manda a la papelera de Drive.</p>", [{texto: "No", valor: false}, {texto: "Sí, borrar", clase: "danger", valor: true}]);
+  $("visor").showModal();
+  if (!r) return;
+  $("vz-msg").textContent = "Borrando…";
+  try {
+    const j = await MM.llamar({accion: "merch_foto_borrar", f: f});
+    if (!j.ok) throw new Error(j.error);
+    S.fotos = j.fotos; delete S.full[f]; $("vz-msg").textContent = "Foto borrada.";
+  } catch(e){ $("vz-msg").textContent = e.message; }
+  mostrarFoto(); pintarItems(); pintarGaleria(); repintarTabla();
+};
+let ultimoDato = null;
+function repintarTabla(){ if (ultimoDato) pintarStock(); }
 
 /* ---------- Guía ---------- */
 $("g-abrir").onclick = () => $("guia").showModal();
