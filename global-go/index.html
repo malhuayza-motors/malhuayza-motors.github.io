@@ -117,6 +117,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
 <script src="../logo.js"></script>
 <script src="../marca.js"></script>
 <script src="../comun/menu.js"></script>
+<script src="../comun/montos.js"></script>
 <div class="app">
   <aside class="side">
     <div class="brandbar"><h1>Financiamiento <span>Global Go</span></h1></div>
@@ -164,7 +165,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
         <label class="f">Tipo<select id="ctipo"><option>BOLETA</option><option>FACTURA</option></select></label>
         <label class="f">Serie-número<input class="up" id="cnum" placeholder="EB01-1950"></label>
         <label class="f">Fecha<input type="date" id="cfecha"></label>
-        <label class="f">Importe total (S/)<input id="cimporte" inputmode="decimal" placeholder="6600"></label>
+        <label class="f">Importe total (S/)<input id="cimporte" data-monto inputmode="decimal" placeholder="6600"></label>
       </div>
     </section>
 
@@ -175,7 +176,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
         <label class="f">Banco<input class="up" id="tbanco" value="INTERBANK"></label>
         <label class="check f full" style="flex-direction:row;color:var(--fg)"><input type="checkbox" id="tmano">El código aún no llega: dejarlo para llenar a mano</label>
         <label class="f">Fecha<input type="date" id="tfecha"></label>
-        <label class="f">Importe (S/)<input id="timporte" inputmode="decimal" placeholder="1320"></label>
+        <label class="f">Importe (S/)<input id="timporte" data-monto inputmode="decimal" placeholder="1320"></label>
       </div>
       <p class="hint">Este importe también va como cuota inicial (PASO 1) e importe total (PASO 2).</p>
     </section>
@@ -453,7 +454,7 @@ async function loadFile(f){
     $("ctipo").value = tipo === "01" ? "FACTURA" : "BOLETA";
     $("cnum").value = tx(ch(root,"ID"));
     const fe = tx(ch(root,"IssueDate")); if (/^\d{4}-\d{2}-\d{2}$/.test(fe)) $("cfecha").value = fe;
-    const tot = parseFloat(tx(path(root,"LegalMonetaryTotal/PayableAmount"))); if (!isNaN(tot)) $("cimporte").value = tot.toFixed(2);
+    const tot = parseFloat(tx(path(root,"LegalMonetaryTotal/PayableAmount"))); if (!isNaN(tot)) MMMonto.poner($("cimporte"), tot.toFixed(2));
     const cp = path(root,"AccountingCustomerParty/Party"), idEl = path(cp,"PartyIdentification/ID");
     const docNum = tx(idEl), scheme = idEl ? idEl.getAttribute("schemeID") : "";
     $("nombre").value = tx(path(cp,"PartyLegalEntity/RegistrationName"));
@@ -485,7 +486,7 @@ async function loadPdf(f){
     $("ctipo").value = r.tipo;
     if (r.serie) $("cnum").value = r.serie;
     if (r.fecha) $("cfecha").value = r.fecha;
-    if (r.total) $("cimporte").value = (+r.total).toFixed(2);
+    if (r.total) MMMonto.poner($("cimporte"), (+r.total).toFixed(2));
     if (r.nombre) $("nombre").value = r.nombre;
     if (r.docTipo === "CE"){ $("tdoc").value = "CE"; $("doc").value = r.doc; }
     else { $("tdoc").value = "DNI"; $("doc").value = r.docTipo === "DNI" ? r.doc : (/^10\d{9}$/.test(r.doc) ? r.doc.slice(2,10) : ""); }

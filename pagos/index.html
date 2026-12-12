@@ -96,6 +96,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
 <script src="../logo.js"></script>
 <script src="../marca.js"></script>
 <script src="../comun/menu.js"></script>
+<script src="../comun/montos.js"></script>
 <script src="../comun/escaner.js" charset="utf-8"></script>
 <div class="wrap">
   <div>
@@ -188,7 +189,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
           <label class="f">Fecha de desembolso<input id="np-fec" type="date"></label>
           <label class="f">Total de cuotas<input id="np-tot" type="number" inputmode="numeric" min="1"></label>
           <label class="f">Monto del préstamo <small>(opcional)</small>
-            <div class="row" style="flex-wrap:nowrap"><select id="np-mon" style="width:90px"><option value="PEN">S/</option><option value="USD">US$</option></select><input id="np-mto" type="number" inputmode="decimal" step="0.01"></div>
+            <div class="row" style="flex-wrap:nowrap"><select id="np-mon" style="width:90px"><option value="PEN">S/</option><option value="USD">US$</option></select><input id="np-mto" data-monto inputmode="decimal"></div>
           </label>
         </div>
         <div class="row"><button class="btn primary" id="npres-ok" type="button">Crear préstamo</button><button class="link" id="npres-x" type="button">Cancelar</button></div>
@@ -208,7 +209,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
       <label class="f">Fecha de pago<input id="fecha" type="date"></label>
       <label class="f">TC SUNAT (venta)<input id="tc" type="number" inputmode="decimal" step="0.01"><small id="tc-info"></small></label>
       <label class="f">Monto pagado <small>(opcional)</small>
-        <div class="row" style="flex-wrap:nowrap"><select id="moneda" style="width:90px"><option value="PEN">S/</option><option value="USD">US$</option></select><input id="monto" type="number" inputmode="decimal" step="0.01"></div>
+        <div class="row" style="flex-wrap:nowrap"><select id="moneda" style="width:90px"><option value="PEN">S/</option><option value="USD">US$</option></select><input id="monto" data-monto inputmode="decimal"></div>
       </label>
     </div>
   </section>
@@ -414,7 +415,7 @@ $("npres-ok").onclick = async () => {
   if (!ent || !fec || !(tot > 0)){ aviso("Completa entidad, fecha de desembolso y total de cuotas."); return; }
   $("npres-ok").disabled = true;
   try {
-    const j = await MM.llamar({accion: "nuevo_prestamo", entidad: ent, desembolso: fec, total: tot, moneda: $("np-mon").value, monto: $("np-mto").value});
+    const j = await MM.llamar({accion: "nuevo_prestamo", entidad: ent, desembolso: fec, total: tot, moneda: $("np-mon").value, monto: MMMonto.limpio($("np-mto").value)});
     if (!j.ok) throw new Error(j.error);
     aplicar(j); pintarPrestamos(j.nuevo); $("npres").hidden = true;
     ["np-ent", "np-fec", "np-tot", "np-mto"].forEach(id => $(id).value = "");
@@ -537,7 +538,7 @@ $("thumbs").onkeydown = e => { const t = e.target.closest("[data-v]"); if (t && 
 function datos(){
   const p = prestamoActual();
   return {
-    tipo: S.tipo, fecha: $("fecha").value, tc: $("tc").value, moneda: $("moneda").value, monto: $("monto").value,
+    tipo: S.tipo, fecha: $("fecha").value, tc: $("tc").value, moneda: $("moneda").value, monto: MMMonto.limpio($("monto").value),
     proveedor: $("proveedor").value,
     letras: $("letras").value.split(/[\n,;]+/).map(s => s.replace(/^\s*N[°º]?\s*/i, "").trim()).filter(Boolean),
     parte: $("parte").value, categoria: $("categoria").value,

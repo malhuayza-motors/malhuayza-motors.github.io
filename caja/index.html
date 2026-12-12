@@ -99,6 +99,7 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
 <script src="../logo.js"></script>
 <script src="../marca.js"></script>
 <script src="../comun/menu.js"></script>
+<script src="../comun/montos.js"></script>
 <div class="wrap">
   <div>
     <h1>Cierre de <span>caja</span></h1>
@@ -122,11 +123,11 @@ dialog::backdrop{background:rgba(10,11,14,.6)}
     <p class="label">2 · Montos del día (S/)</p>
     <div class="grid2">
       <label class="f">Efectivo
-        <input class="monto" id="efectivo" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        <input class="monto" id="efectivo" data-monto="suma" inputmode="decimal" autocomplete="off" placeholder="0.00">
         <span class="suma" id="s-efectivo"></span>
       </label>
       <label class="f">Yape / Transferencia
-        <input class="monto" id="yape" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        <input class="monto" id="yape" data-monto="suma" inputmode="decimal" autocomplete="off" placeholder="0.00">
         <span class="suma" id="s-yape"></span>
       </label>
     </div>
@@ -286,7 +287,7 @@ async function iniciar(){
 async function enviar(corregir){
   const x = leer();
   return MM.llamar({accion: "guardar_caja", fecha: x.fecha, cerrada: S.cerrada,
-    efectivo: S.cerrada ? "" : $("efectivo").value, yape: S.cerrada ? "" : $("yape").value,
+    efectivo: S.cerrada ? "" : MMMonto.limpio($("efectivo").value), yape: S.cerrada ? "" : MMMonto.limpio($("yape").value),
     nota: $("nota").value, corregir: !!corregir});
 }
 $("guardar").addEventListener("click", async () => {
