@@ -31,7 +31,10 @@
       icono: '<path d="M4 10h16v10H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 10V5h7v5M4 15h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 7.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17.6" r="0.9" fill="currentColor"/>' },
     { id: "merch", ruta: "merch/", titulo: "Merch Navidad",
       desc: "Registra el regalo navideño que se lleva cada cliente (nombre, DNI y boleta) y mira cuánto queda de cada artículo.",
-      icono: '<rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 9h19M12 9v11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 9c-1.5-3.5-5.5-4.2-5.5-1.6C6.5 9 12 9 12 9zM12 9c1.5-3.5 5.5-4.2 5.5-1.6C17.5 9 12 9 12 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' }
+      icono: '<rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 9h19M12 9v11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 9c-1.5-3.5-5.5-4.2-5.5-1.6C6.5 9 12 9 12 9zM12 9c1.5-3.5 5.5-4.2 5.5-1.6C17.5 9 12 9 12 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' },
+    { id: "en-camino", ruta: "en-camino/", titulo: "En camino",
+      desc: "Registra los pedidos de unidades cuya factura aún no llega: modelo, colores, cantidad y costo. Se marcan solos al llegar la factura.",
+      icono: '<path d="M2.5 7h11v9h-11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/>' }
   ];
   var src = document.currentScript && document.currentScript.src;
   var BASE = src ? new URL("..", src).href : "./";

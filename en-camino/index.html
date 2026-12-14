@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>En camino Malhuayza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Pedido de unidades cuya factura aún no llega: datos del pedido, modelos (con colores), guardar y lista de pedidos. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --soft:#F5F6F8;
+  --warn:#9A5B00; --warn-bg:#FFF4DC; --good:#146C3A; --good-bg:#E5F5EB; --bad:#B3261E; --bad-bg:#FDE8E6; --info:#1F5FA8; --info-bg:#E6F0FB;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137; --accent:#E2444E; --soft:#20252A;
+  --warn:#F2B451; --warn-bg:#33270F; --good:#6FD39A; --good-bg:#11291B; --bad:#FF8A80; --bad-bg:#3A1714; --info:#8DBBF0; --info-bg:#13263B; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 56px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:700;font-size:30px;margin:4px 0 0;line-height:1}
+h1 span{color:var(--accent)}
+.intro{margin:0;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:10px}
+@media (max-width:620px){.grid2,.grid3{grid-template-columns:1fr}.grid4{grid-template-columns:1fr 1fr}}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+.f small{font-weight:500;font-size:12px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:56px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);border-color:transparent}
+input.err,select.err{border-color:var(--bad);background:var(--bad-bg)}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.big{width:100%;font-size:16px;padding:14px}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn.link{border:0;background:none;color:var(--accent);padding:4px 0;text-decoration:underline}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font:inherit;font-weight:600;font-size:14px;padding:11px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.msg{border-radius:9px;padding:10px 12px;font-size:13.5px}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.good{background:var(--good-bg);color:var(--good)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg.info{background:var(--info-bg);color:var(--info)}
+.msg b.t{display:block;font-size:15px;margin-bottom:2px}
+.msg ul{margin:6px 0 0;padding-left:18px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.linea{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--soft)}
+.linea input,.linea select{background:var(--panel)}
+.linea-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.linea-top b{font-family:var(--f-display);font-size:19px}
+.ficha{font-size:12.5px;color:var(--muted);background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:8px 10px}
+.ficha b{color:var(--fg)}
+.dif{font-weight:700}
+.dif.up{color:var(--bad)} .dif.down{color:var(--good)}
+.nuevo{border:1px solid var(--info);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;background:var(--info-bg)}
+.nuevo .f{color:var(--info)}
+.pos{font-size:13px;background:var(--panel);border-radius:8px;padding:8px 10px;border:1px solid var(--line)}
+.pos ol{margin:4px 0 0;padding-left:0;list-style:none;font-variant-numeric:tabular-nums}
+.pos li{padding:1px 0;color:var(--muted)}
+.pos li.yo{color:var(--info);font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--fg);cursor:pointer}
+.chk input{width:18px;height:18px}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:10px}
+.total span{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.total b{font-family:var(--f-display);font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px}
+.tabs button{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.ped{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ped-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;background:var(--soft);font-size:13px}
+.ped-h b{font-size:14px}
+.pl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:9px 12px;border-top:1px solid var(--line);font-size:13.5px;align-items:center}
+.pl .m{font-weight:600}
+.pl .s{color:var(--muted);font-size:12.5px}
+.pl .acc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:4px;letter-spacing:.03em;white-space:nowrap}
+.tag.camino{background:var(--info-bg);color:var(--info)}
+.tag.parcial{background:var(--warn-bg);color:var(--warn)}
+.tag.recibido{background:var(--good-bg);color:var(--good)}
+.tag.anulado{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.tag.atraso{background:var(--bad-bg);color:var(--bad)}
+dialog{border:0;border-radius:14px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--panel);color:var(--fg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,11,14,.6)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px;max-height:88vh;overflow:auto}
+.dlg h3{margin:0;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.dlg .cuerpo{font-size:14px;display:flex;flex-direction:column;gap:8px}
+.dlg .acciones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+table.t td,table.t th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+table.t td:first-child,table.t th:first-child{text-align:left}
+table.t th{font-size:12px;color:var(--muted);font-weight:600}
+</style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Malhuayza Motors">
+<meta property="og:title" content="En camino · Malhuayza Motors">
+<meta property="og:description" content="Registra los pedidos de unidades cuya factura aún no llega.">
+<meta property="og:url" content="https://malhuayza-motors.github.io/en-camino/">
+<meta property="og:image" content="https://malhuayza-motors.github.io/comun/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_PE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Registra los pedidos de unidades cuya factura aún no llega.">
+<meta name="theme-color" content="#E3141D">
+</head>
+<body data-tool="en-camino">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="../comun/montos.js"></script>
+<div class="wrap">
+  <div>
+    <h1>Unidades <span>en camino</span></h1>
+    <p class="intro">Registra el pedido apenas lo hagas. El modelo aparece en el Catálogo como “en camino” con su costo, y cuando llega la factura se descuenta solo.</p>
+  </div>
+
+  <div class="msg bad" id="noconf" hidden><b class="t">Herramienta aún sin conectar</b>Falta la dirección del sistema en <code>comun/menu.js</code>.</div>
+  <div class="msg warn" id="cargando">Cargando el Catálogo y los pedidos…</div>
+  <div class="msg bad" id="atrasos" hidden></div>
+
+  <div id="form" hidden style="display:flex;flex-direction:column;gap:14px">
+  <section class="card">
+    <p class="label">1 · Datos del pedido</p>
+    <div class="grid2">
+      <label class="f">Fecha del pedido<input type="date" id="fecha"></label>
+      <label class="f">Proveedor
+        <select id="prov"></select>
+      </label>
+    </div>
+    <div class="grid2" id="prov-nuevo" hidden>
+      <label class="f">Nombre corto del proveedor<input id="pn-nombre" maxlength="40" placeholder="Ej.: BJR"><small>Como quieres verlo en el sistema.</small></label>
+      <label class="f">RUC del proveedor<input id="pn-ruc" inputmode="numeric" maxlength="11" placeholder="20xxxxxxxxx"><small>Con el RUC la factura se reconoce sola.</small></label>
+    </div>
+    <div class="seg" id="moneda">
+      <button type="button" data-v="PEN" aria-pressed="true">Soles (S/)</button>
+      <button type="button" data-v="USD" aria-pressed="false">Dólares (US$)</button>
+    </div>
+    <label class="f" id="c-tc" hidden>Tipo de cambio de la cotización
+      <input id="tc" inputmode="decimal" placeholder="3.75" autocomplete="off">
+      <small id="tc-ref"></small>
+    </label>
+    <div class="grid2">
+      <label class="f">Llegada estimada (opcional)<input type="date" id="llegada"></label>
+      <label class="f">Proforma o captura del pedido (opcional)<input type="file" id="adj" accept="image/*,application/pdf" data-keep-accept></label>
+    </div>
+    <label class="f">Notas (opcional)<textarea id="notas" maxlength="400" placeholder="Ej.: pedido por WhatsApp a Juan, llega con el camión del jueves…"></textarea></label>
+  </section>
+
+  <section class="card">
+    <p class="label">2 · Modelos y colores</p>
+    <div id="lineas" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="btn" type="button" id="add">+ Agregar otro modelo</button>
+    <div class="total"><span id="t-unid">0 unidades</span><b id="t-total">S/ 0.00</b></div>
+  </section>
+
+  <button class="btn primary big" id="guardar" type="button" disabled>Guardar pedido</button>
+  <div class="msg" id="resultado" hidden></div>
+  <button class="btn" id="otro" type="button" hidden>Registrar otro pedido</button>
+  </div>
+
+  <section class="card" id="c-lista" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <p class="label">Pedidos</p>
+      <div class="tabs" id="filtro">
+        <button type="button" data-v="pend" aria-pressed="true">Pendientes</button>
+        <button type="button" data-v="todos" aria-pressed="false">Últimos 90 días</button>
+      </div>
+    </div>
+    <div id="lista" style="display:flex;flex-direction:column;gap:10px"></div>
+  </section>
+</div>
+
+<datalist id="dl-modelos"></datalist>
+<datalist id="dl-colores"></datalist>
+<datalist id="dl-marcas"></datalist>
+<datalist id="dl-tipos"></datalist>
+
+<dialog id="dlg"><form method="dialog" class="dlg">
+  <h3 id="dlg-t"></h3>
+  <div class="cuerpo" id="dlg-c"></div>
+  <div class="acciones" id="dlg-a"></div>
+</form></dialog>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MM = window.MM || {};
+const S = {listo: false, guardando: false, moneda: "PEN", filtro: "pend", d: null, n: 0};
+const pad2 = n => (n < 10 ? "0" : "") + n;
+const hoyLima = () => { const d = new Date(new Date().toLocaleString("en-US", {timeZone: "America/Lima"})); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); };
+const fTxt = iso => { if (!iso) return ""; const p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; };
+const soles = n => n == null || isNaN(n) ? "—" : "S/ " + Number(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const solesR = n => n == null || isNaN(n) ? "—" : "S/ " + Math.round(n).toLocaleString("en-US");
+const norm = s => String(s || "").toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+const comp = s => norm(s).replace(/[^A-Z0-9]/g, "");
+const numero = v => { const n = parseFloat(String(v || "").replace(/,/g, "")); return isNaN(n) ? NaN : n; };
+const NUEVO_PROV = "__nuevo__";
+
+function preguntar(titulo, html, botones){
+  return new Promise(res => {
+    const d = $("dlg");
+    $("dlg-t").textContent = titulo; $("dlg-c").innerHTML = html;
+    $("dlg-a").innerHTML = botones.map((b, i) => `<button class="btn ${b.clase || ""}" value="${i}">${esc(b.texto)}</button>`).join("");
+    d.returnValue = "";
+    d.onclose = () => { const v = d.returnValue; res(v === "" ? null : botones[Number(v)].valor); };
+    d.showModal();
+  });
+}
+
+/* ---------- Catálogo ---------- */
+const cat = () => (S.d && S.d.catalogo) || [];
+const buscarModelo = txt => {
+  const t = String(txt || "").split(" — ")[0].trim();
+  return cat().find(c => c.modelo === t) || cat().find(c => comp(c.modelo) === comp(t)) || null;
+};
+function datalists(){
+  $("dl-modelos").innerHTML = cat().map(c => `<option value="${esc(c.modelo)}">${esc(c.marca + " · " + c.tipo + (c.disp && c.disp !== "Sin stock" ? " · " + c.disp : ""))}</option>`).join("");
+  $("dl-colores").innerHTML = (S.d.colores || []).map(c => `<option value="${esc(c)}">`).join("");
+  $("dl-marcas").innerHTML = [...new Set(cat().map(c => c.marca))].map(m => `<option value="${esc(m)}">`).join("");
+  $("dl-tipos").innerHTML = (S.d.tipos || []).map(m => `<option value="${esc(m)}">`).join("");
+  $("prov").innerHTML = '<option value="">Elige…</option>' + (S.d.proveedores || []).map(p => `<option value="${esc(p.nombre)}">${esc(p.nombre)}</option>`).join("") + `<option value="${NUEVO_PROV}">+ Proveedor nuevo…</option>`;
+}
+/* Fila sugerida para un modelo nuevo: debajo del último modelo de la misma marca y del mismo tipo; si no, de la misma marca; si no, al final. */
+function filaSugerida(marca, tipo){
+  const c = cat(), M = norm(marca), T = norm(tipo);
+  let x = c.filter(r => norm(r.marca) === M && T && norm(r.tipo) === T);
+  if (!x.length) x = c.filter(r => norm(r.marca) === M);
+  if (!x.length) x = c;
+  return x.length ? x[x.length - 1].fila : 1;
+}
+function opcionesFila(sel){
+  return cat().map(c => `<option value="${c.fila}"${c.fila === sel ? " selected" : ""}>Fila ${c.fila} · ${esc(c.marca)} · ${esc(c.modelo)}</option>`).join("");
+}
+
+/* ---------- Líneas ---------- */
+function nuevaLinea(base){
+  S.n++;
+  const id = "l" + S.n, b = base || {};
+  const el = document.createElement("div");
+  el.className = "linea"; el.dataset.id = id;
+  el.innerHTML = `
+    <div class="linea-top"><b>Modelo</b><button type="button" class="btn sm" data-x>Quitar</button></div>
+    <label class="chk"><input type="checkbox" data-k="esnuevo"> Es un modelo nuevo (no está en el Catálogo)</label>
+    <label class="f" data-c="modelo">Modelo del Catálogo<input data-k="modelo" list="dl-modelos" autocomplete="off" placeholder="Escribe para buscar…"></label>
+    <div class="nuevo" data-c="nuevo" hidden>
+      <div class="grid2">
+        <label class="f">Marca<input data-k="n-marca" list="dl-marcas" autocomplete="off" placeholder="Ej.: JCH o una marca nueva"><small data-c="marca-info"></small></label>
+        <label class="f">Nombre del modelo<input data-k="n-modelo" autocomplete="off" placeholder="Como lo pondrás en el Catálogo"></label>
+      </div>
+      <div class="grid3">
+        <label class="f">Tipo<input data-k="n-tipo" list="dl-tipos" autocomplete="off" placeholder="Ej.: Pistera"></label>
+        <label class="f">Categoría<select data-k="n-cat"><option value="">Elige…</option>${(S.d.categorias || []).map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
+        <label class="f">Cilindrada / Potencia<input data-k="n-cc" autocomplete="off" placeholder="Ej.: 150cc"></label>
+      </div>
+      <label class="f">¿Debajo de qué modelo va en el Catálogo?<select data-k="n-fila"></select><small>Se sugiere debajo del último modelo de la misma marca y tipo. Cámbialo si quieres otro orden.</small></label>
+      <div class="pos" data-c="pos"></div>
+    </div>
+    <div class="ficha" data-c="ficha" hidden></div>
+    <div class="grid4">
+      <label class="f">Color<input data-k="color" list="dl-colores" autocomplete="off" placeholder="Ej.: NEGRO MATE"></label>
+      <label class="f">Cantidad<input data-k="cant" inputmode="numeric" autocomplete="off" placeholder="1"></label>
+      <label class="f"><span data-c="lbl-costo">Costo unit. con IGV (S/)</span><input data-k="costo" data-monto autocomplete="off" placeholder="0.00"></label>
+      <label class="f">Flete unit. S/<input data-k="flete" data-monto autocomplete="off" placeholder="opcional"></label>
+    </div>
+    <div data-c="cmp" class="hint"></div>
+    <button type="button" class="btn link" data-color>+ Otro color de este modelo</button>`;
+  $("lineas").appendChild(el);
+  const q = k => el.querySelector(`[data-k="${k}"]`);
+  if (b.modelo) q("modelo").value = b.modelo;
+  if (b.costo) q("costo").value = b.costo;
+  if (b.flete) q("flete").value = b.flete;
+  if (b.nuevo){ q("esnuevo").checked = true; q("n-marca").value = b.nuevo.marca; q("n-modelo").value = b.nuevo.modelo; q("n-tipo").value = b.nuevo.tipo; q("n-cat").value = b.nuevo.categoria; q("n-cc").value = b.nuevo.cc; el.dataset.fila = b.nuevo.despues; }
+  el.querySelectorAll("input[data-monto]").forEach(i => window.MMMonto && MMMonto.activar(i));
+  q("n-fila").innerHTML = opcionesFila(Number(el.dataset.fila) || filaSugerida("", ""));
+  pintarLinea(el);
+  return el;
+}
+function leerLinea(el){
+  const q = k => el.querySelector(`[data-k="${k}"]`);
+  const esNuevo = q("esnuevo").checked;
+  const o = {el, esNuevo, color: norm(q("color").value), cant: parseInt(q("cant").value, 10), costo: numero(q("costo").value),
+    fleteTxt: q("flete").value.trim(), flete: numero(q("flete").value)};
+  if (esNuevo){
+    o.nuevo = {marca: norm(q("n-marca").value), modelo: norm(q("n-modelo").value), tipo: q("n-tipo").value.trim(),
+      categoria: q("n-cat").value, cc: q("n-cc").value.trim(), despues: Number(q("n-fila").value) || ""};
+    o.modelo = o.nuevo.modelo; o.cat = null;
+  } else {
+    o.cat = buscarModelo(q("modelo").value); o.modelo = o.cat ? o.cat.modelo : "";
+  }
+  o.costoSol = S.moneda === "USD" ? o.costo * numero($("tc").value) : o.costo;
+  o.ok = !!o.modelo && o.color && o.cant >= 1 && o.costo > 0 && (!o.fleteTxt || o.flete >= 0) && (!esNuevo || (o.nuevo.marca && o.nuevo.modelo && !cat().some(c => comp(c.modelo) === comp(o.nuevo.modelo))));
+  return o;
+}
+function pintarLinea(el){
+  const q = k => el.querySelector(`[data-k="${k}"]`), c = k => el.querySelector(`[data-c="${k}"]`);
+  const o = leerLinea(el);
+  c("modelo").hidden = o.esNuevo; c("nuevo").hidden = !o.esNuevo;
+  c("lbl-costo").textContent = "Costo unit. con IGV (" + (S.moneda === "USD" ? "US$" : "S/") + ")";
+  // Modelo existente: ficha con stock, costo y precio actuales
+  const f = c("ficha");
+  if (!o.esNuevo && o.cat){
+    f.hidden = false;
+    f.innerHTML = `<b>${esc(o.cat.marca)} · ${esc(o.cat.modelo)}</b> (fila ${o.cat.fila}) · ${esc(o.cat.disp || "Sin stock")}<br>Costo de compra actual: <b>${esc(soles(o.cat.costo))}</b> · Precio lista actual: <b>${esc(solesR(o.cat.precio))}</b>`;
+  } else if (!o.esNuevo && q("modelo").value.trim()){
+    f.hidden = false; f.innerHTML = `No está en el Catálogo. Si es un modelo nuevo, marca la casilla de arriba.`;
+  } else f.hidden = true;
+  q("modelo").classList.toggle("err", !o.esNuevo && !!q("modelo").value.trim() && !o.cat);
+  // Comparación de costo con el stock actual
+  const cmp = c("cmp");
+  if (!o.esNuevo && o.cat && o.cat.costo && o.costoSol > 0){
+    const d = o.costoSol - o.cat.costo, hay = /en stock|en tr[aá]nsito/i.test(o.cat.disp || "");
+    cmp.innerHTML = Math.abs(d) < 1 ? "Mismo costo que el actual del Catálogo."
+      : `Costo del pedido ${esc(soles(o.costoSol))} vs actual ${esc(soles(o.cat.costo))}: <span class="dif ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${esc(soles(d).replace("S/ -", "−S/ "))}</span>` +
+        (hay ? ". Hay unidades en stock: el precio sigue saliendo de ellas; al guardar te muestro el precio que daría este costo." : ". Sin stock: el Catálogo usará este costo.");
+  } else cmp.innerHTML = S.moneda === "USD" && o.costo > 0 && numero($("tc").value) > 0 ? "Equivale a " + esc(soles(o.costoSol)) + " por unidad." : "";
+  // Modelo nuevo: marca y posición en el Catálogo
+  if (o.esNuevo){
+    const marcaExiste = cat().some(r => norm(r.marca) === o.nuevo.marca);
+    c("marca-info").textContent = o.nuevo.marca ? (marcaExiste ? "Marca que ya existe en el Catálogo." : "Marca nueva: elige abajo dónde empieza su bloque.") : "";
+    const sel = q("n-fila");
+    const sugerida = filaSugerida(o.nuevo.marca, o.nuevo.tipo);
+    if (!el.dataset.tocado && String(sel.value) !== String(sugerida)) { sel.innerHTML = opcionesFila(sugerida); }
+    const fila = Number(sel.value), i = cat().findIndex(r => r.fila === fila);
+    const antes = cat().slice(Math.max(0, i - 1), i + 1), despues = cat().slice(i + 1, i + 3);
+    const yaExiste = o.nuevo.modelo && cat().find(r => comp(r.modelo) === comp(o.nuevo.modelo));
+    c("pos").innerHTML = (yaExiste ? `<div class="msg warn" style="margin-bottom:6px">“${esc(yaExiste.modelo)}” ya está en el Catálogo (fila ${yaExiste.fila}). Desmarca la casilla y elígelo de la lista.</div>` : "") +
+      `Quedará en la <b>fila ${fila + 1}</b>:<ol>` +
+      antes.map(r => `<li>${r.fila} · ${esc(r.marca)} · ${esc(r.modelo)}</li>`).join("") +
+      `<li class="yo">${fila + 1} · ${esc(o.nuevo.marca || "MARCA")} · ${esc(o.nuevo.modelo || "MODELO NUEVO")}  ← nuevo</li>` +
+      despues.map(r => `<li>${r.fila + 1} · ${esc(r.marca)} · ${esc(r.modelo)}</li>`).join("") + "</ol>";
+  }
+}
+$("lineas").addEventListener("input", ev => { const el = ev.target.closest(".linea"); if (el){ if (ev.target.dataset.k === "n-fila") el.dataset.tocado = "1"; pintarLinea(el); } actualizar(); });
+$("lineas").addEventListener("change", ev => { const el = ev.target.closest(".linea"); if (el){ if (ev.target.dataset.k === "n-fila") el.dataset.tocado = "1"; pintarLinea(el); } actualizar(); });
+$("lineas").addEventListener("click", ev => {
+  const el = ev.target.closest(".linea"); if (!el) return;
+  if (ev.target.closest("[data-x]")){ if ($("lineas").children.length > 1) el.remove(); else { el.remove(); nuevaLinea(); } actualizar(); }
+  if (ev.target.closest("[data-color]")){
+    const o = leerLinea(el), q = k => el.querySelector(`[data-k="${k}"]`);
+    const n = nuevaLinea({modelo: q("modelo").value, costo: q("costo").value, flete: q("flete").value, nuevo: o.esNuevo ? Object.assign({}, o.nuevo) : null});
+    el.after(n); n.querySelector('[data-k="color"]').focus(); actualizar();
+  }
+});
+$("add").addEventListener("click", () => { const n = nuevaLinea(); n.querySelector('[data-k="modelo"]').focus(); actualizar(); });
+
+/* ---------- Formulario ---------- */
+function ponerMoneda(m){
+  S.moneda = m;
+  $("moneda").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === m)));
+  $("c-tc").hidden = m !== "USD";
+  document.querySelectorAll(".linea").forEach(pintarLinea);
+  actualizar();
+}
+$("moneda").addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) ponerMoneda(b.dataset.v); });
+$("prov").addEventListener("change", () => { $("prov-nuevo").hidden = $("prov").value !== NUEVO_PROV; actualizar(); });
+["fecha", "pn-nombre", "pn-ruc", "llegada", "notas"].forEach(id => $(id).addEventListener("input", actualizar));
+$("tc").addEventListener("input", () => { document.querySelectorAll(".linea").forEach(pintarLinea); actualizar(); });
+
+function leerTodo(){
+  const lineas = [...document.querySelectorAll(".linea")].map(leerLinea);
+  const prov = $("prov").value, nuevoProv = prov === NUEVO_PROV;
+  const ruc = $("pn-ruc").value.replace(/\D/g, "");
+  return {lineas, prov, nuevoProv, pnNombre: $("pn-nombre").value.trim(), ruc,
+    tc: numero($("tc").value), fecha: $("fecha").value};
+}
+function actualizar(){
+  const x = leerTodo();
+  const unid = x.lineas.reduce((s, l) => s + (l.cant > 0 ? l.cant : 0), 0);
+  const tot = x.lineas.reduce((s, l) => s + (l.cant > 0 && l.costoSol > 0 ? l.cant * l.costoSol : 0), 0);
+  $("t-unid").textContent = unid + (unid === 1 ? " unidad" : " unidades");
+  $("t-total").textContent = soles(tot);
+  const provOk = x.prov && (!x.nuevoProv || (x.pnNombre && (!x.ruc || x.ruc.length === 11)));
+  const tcOk = S.moneda !== "USD" || (x.tc > 2 && x.tc < 6);
+  $("tc").classList.toggle("err", S.moneda === "USD" && $("tc").value !== "" && !tcOk);
+  $("pn-ruc").classList.toggle("err", x.nuevoProv && !!x.ruc && x.ruc.length !== 11);
+  $("guardar").disabled = !(S.listo && !S.guardando && x.fecha && x.fecha <= (S.d ? S.d.hoy : hoyLima()) && provOk && tcOk && x.lineas.length && x.lineas.every(l => l.ok));
+}
+
+/* ---------- Lista de pedidos ---------- */
+function tagEstado(p){
+  const e = String(p.estado || "").toLowerCase();
+  const cls = e === "parcial" ? "parcial" : e === "recibido" ? "recibido" : e === "anulado" ? "anulado" : "camino";
+  return `<span class="tag ${cls}">${esc(p.estado)}</span>`;
+}
+function pintarLista(){
+  const ps = (S.d.pedidos || []).filter(p => S.filtro === "todos" || p.pendientes > 0);
+  const grupos = {};
+  ps.forEach(p => { (grupos[p.pedido] = grupos[p.pedido] || []).push(p); });
+  const html = Object.keys(grupos).map(k => {
+    const g = grupos[k], p0 = g[0];
+    const atraso = g.some(p => p.atrasado);
+    return `<div class="ped"><div class="ped-h"><span><b>${esc(k)}</b> · ${esc(p0.proveedor)} · pedido el ${esc(fTxt(p0.fecha))}${p0.llegada ? " · llega aprox. " + esc(fTxt(p0.llegada)) : ""}</span>
+      <span>${atraso ? `<span class="tag atraso">Sin factura hace ${p0.dias} días</span>` : ""}${p0.adjunto ? `<a href="${esc(p0.adjunto)}" target="_blank" rel="noopener">Ver adjunto</a>` : ""}</span></div>` +
+      g.map(p => `<div class="pl"><div><div class="m">${esc(p.modelo)} · ${esc(p.color)}</div>
+        <div class="s">${tagEstado(p)}${p.recibidas}/${p.cantidad} con factura · ${p.moneda === "USD" ? "US$ " + esc(p.costo.toFixed(2)) + " × " + esc(p.tc) + " = " : ""}${esc(soles(p.costoSol))} c/u${p.facturas ? " · " + esc(p.facturas) : ""}${p.notas ? "<br>" + esc(p.notas) : ""}</div></div>
+        <div class="acc">${p.pendientes > 0 ? `<button class="btn sm" type="button" data-ed="${esc(p.id)}">Corregir</button><button class="btn sm" type="button" data-rec="${esc(p.id)}">Recibido</button><button class="btn sm" type="button" data-anu="${esc(p.id)}">Anular</button>`
+          : `<button class="btn sm" type="button" data-reab="${esc(p.id)}">Reabrir</button>`}</div></div>`).join("") + "</div>";
+  }).join("");
+  $("lista").innerHTML = html || `<p class="hint">${S.filtro === "pend" ? "No hay pedidos pendientes de factura." : "Sin pedidos en los últimos 90 días."}</p>`;
+  $("c-lista").hidden = false;
+  const atr = (S.d.pedidos || []).filter(p => p.atrasado);
+  if (atr.length){
+    $("atrasos").hidden = false;
+    $("atrasos").innerHTML = `<b class="t">${atr.length} línea(s) sin factura desde hace ${S.d.diasAviso} días o más</b>` +
+      "<ul>" + atr.slice(0, 6).map(p => `<li>${esc(p.pedido)} · ${esc(p.proveedor)} · ${esc(p.modelo)} ${esc(p.color)} (${p.pendientes}) — ${p.dias} días</li>`).join("") + "</ul>";
+  } else $("atrasos").hidden = true;
+}
+$("filtro").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; S.filtro = b.dataset.v; $("filtro").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); pintarLista(); });
+async function editar(datos){
+  try {
+    const j = await MM.llamar(Object.assign({accion: "encamino_editar"}, datos));
+    if (!j.ok) throw new Error(j.error || "No se pudo guardar.");
+    S.d = j; pintarLista();
+  } catch(e){ await preguntar("No se guardó", `<p>${esc(e.message)}</p>`, [{texto: "Entendido", valor: true}]); }
+}
+$("lista").addEventListener("click", async ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  const id = b.dataset.ed || b.dataset.rec || b.dataset.anu || b.dataset.reab;
+  const p = (S.d.pedidos || []).find(x => x.id === id); if (!p) return;
+  const nom = `<p style="margin:0"><b>${esc(p.modelo)} · ${esc(p.color)}</b> (${esc(p.pedido)}, ${esc(p.proveedor)})</p>`;
+  if (b.dataset.anu){
+    const r = await preguntar("¿Anular esta línea?", nom + `<p style="margin:0">Deja de contarse como en camino (${p.pendientes} unidad/es).</p><label class="f">Motivo (opcional)<input id="mot"></label>`, [{texto: "Volver", valor: false}, {texto: "Anular", clase: "danger", valor: true}]);
+    if (r) editar({id, accion: "anular", motivo: ($("mot") || {}).value || ""});
+  } else if (b.dataset.rec){
+    const r = await preguntar("¿Marcar como recibido?", nom + `<p style="margin:0">Úsalo solo si la factura se registró a mano (por ejemplo, factura en dólares). Lo normal es que se marque solo.</p><label class="f">Nota (opcional)<input id="mot" placeholder="Ej.: factura F001-123 registrada con la skill"></label>`, [{texto: "Volver", valor: false}, {texto: "Marcar recibido", clase: "primary", valor: true}]);
+    if (r) editar({id, accion: "recibido", motivo: ($("mot") || {}).value || ""});
+  } else if (b.dataset.reab){
+    const r = await preguntar("¿Reabrir esta línea?", nom + `<p style="margin:0">Vuelve a contarse como en camino.</p>`, [{texto: "Volver", valor: false}, {texto: "Reabrir", clase: "primary", valor: true}]);
+    if (r) editar({id, accion: "reabrir"});
+  } else if (b.dataset.ed){
+    const usd = p.moneda === "USD";
+    const html = nom + `<div class="grid2"><label class="f">Color<input id="e-color" list="dl-colores" value="${esc(p.color)}"></label>
+      <label class="f">Cantidad<input id="e-cant" inputmode="numeric" value="${p.cantidad}"><small>Ya llegaron ${p.recibidas} con factura.</small></label>
+      <label class="f">Costo unit. con IGV (${usd ? "US$" : "S/"})<input id="e-costo" data-monto value="${p.costo}"></label>
+      ${usd ? `<label class="f">TC<input id="e-tc" inputmode="decimal" value="${p.tc}"></label>` : ""}
+      <label class="f">Flete unit. S/<input id="e-flete" data-monto value="${p.flete === "" ? "" : p.flete}"></label>
+      <label class="f">Llegada estimada<input id="e-lleg" type="date" value="${esc(p.llegada)}"></label></div>`;
+    const pr = preguntar("Corregir línea", html, [{texto: "Volver", valor: false}, {texto: "Guardar cambios", clase: "primary", valor: true}]);
+    document.querySelectorAll("#dlg input[data-monto]").forEach(i => window.MMMonto && MMMonto.activar(i));
+    const g = k => ($(k) || {}).value || "";
+    const vals = {};
+    $("dlg").addEventListener("close", () => { ["e-color", "e-cant", "e-costo", "e-tc", "e-flete", "e-lleg"].forEach(k => vals[k] = g(k)); }, {once: true});
+    const r = await pr;
+    if (r) editar({id, accion: "corregir", color: vals["e-color"], cantidad: vals["e-cant"], costo: String(vals["e-costo"]).replace(/,/g, ""),
+      tc: vals["e-tc"], flete: String(vals["e-flete"]).replace(/,/g, ""), llegada: vals["e-lleg"]});
+  }
+});
+
+/* ---------- Carga ---------- */
+async function cargar(){
+  const j = await MM.llamar({accion: "encamino_inicio"});
+  if (!j.ok) throw new Error(j.error);
+  S.d = j;
+  return j;
+}
+async function iniciar(){
+  $("fecha").max = hoyLima(); $("fecha").value = hoyLima();
+  if (!MM.api || !MM.llamar){ $("noconf").hidden = false; $("cargando").hidden = true; return; }
+  if (!MM.sesion || MM.sesion.herramientas.indexOf("en-camino") === -1) return;
+  try {
+    const j = await cargar();
+    $("fecha").max = j.hoy; $("fecha").value = j.hoy;
+    if (j.tc && j.tc.tc){ $("tc-ref").textContent = "Referencia del día (BCRP): " + j.tc.tc + ". Usa el TC de la cotización del proveedor."; }
+    datalists(); nuevaLinea();
+    S.listo = true; $("cargando").hidden = true; $("form").hidden = false; $("form").style.display = "flex";
+    pintarLista();
+  } catch(e){ $("cargando").className = "msg bad"; $("cargando").textContent = e.message; }
+  actualizar();
+}
+
+/* ---------- Adjunto ---------- */
+function leerArchivo(file){
+  return new Promise((res, rej) => {
+    if (!file) return res(null);
+    if (file.size > 8 * 1024 * 1024) return rej(new Error("El archivo pesa más de 8 MB. Toma una captura más liviana."));
+    const r = new FileReader();
+    r.onload = () => res({nombre: file.name, mimeType: file.type || "application/octet-stream", base64: String(r.result).split(",")[1]});
+    r.onerror = () => rej(new Error("No se pudo leer el archivo."));
+    r.readAsDataURL(file);
+  });
+}
+
+/* ---------- Guardar ---------- */
+$("guardar").addEventListener("click", async () => {
+  const x = leerTodo();
+  const prov = x.nuevoProv ? x.pnNombre + " (nuevo)" : x.prov;
+  const filas = x.lineas.map(l => `<tr><td>${esc(l.modelo)}${l.esNuevo ? ' <span class="tag camino">nuevo · debajo de fila ' + l.nuevo.despues + "</span>" : ""}<br><small>${esc(l.color)}</small></td><td>${l.cant}</td><td>${esc(soles(l.costoSol))}</td><td>${esc(soles(l.cant * l.costoSol))}</td></tr>`).join("");
+  const tot = x.lineas.reduce((s, l) => s + l.cant * l.costoSol, 0);
+  const html = `<p style="margin:0">Proveedor: <b>${esc(prov)}</b> · Pedido el <b>${esc(fTxt(x.fecha))}</b>${S.moneda === "USD" ? " · TC " + esc(x.tc) : ""}</p>
+    <table class="t"><tr><th>Modelo / color</th><th>Cant.</th><th>Costo c/u</th><th>Subtotal</th></tr>${filas}
+    <tr><th>Total</th><th>${x.lineas.reduce((s, l) => s + l.cant, 0)}</th><th></th><th>${esc(soles(tot))}</th></tr></table>`;
+  const sigue = await preguntar("¿Guardar el pedido?", html, [{texto: "Revisar", valor: false}, {texto: "Guardar", clase: "primary", valor: true}]);
+  if (!sigue) return;
+  S.guardando = true; actualizar();
+  $("guardar").textContent = "Guardando…"; $("resultado").hidden = true;
+  try {
+    const adj = await leerArchivo($("adj").files[0]);
+    const j = await MM.llamar({accion: "encamino_guardar", fecha: x.fecha, proveedor: x.nuevoProv ? "" : x.prov,
+      proveedorNuevo: x.nuevoProv ? {nombre: x.pnNombre, ruc: x.ruc} : null, moneda: S.moneda, tc: S.moneda === "USD" ? x.tc : "",
+      llegada: $("llegada").value, notas: $("notas").value, adjunto: adj,
+      lineas: x.lineas.map(l => ({modelo: l.modelo, nuevo: l.esNuevo ? l.nuevo : null, color: l.color, cantidad: l.cant,
+        costo: l.costo, flete: l.fleteTxt === "" ? "" : l.flete}))});
+    if (!j.ok) throw new Error(j.error || "No se pudo guardar.");
+    let txt = `${j.lineas} línea(s) registradas. Ya se ven como “en camino” en el Catálogo y en el catálogo de vendedores.`;
+    const cmp = (j.comparacion || []).map(c => {
+      const d = c.costoPedido - c.costoCatalogo;
+      return `<tr><td>${esc(c.modelo)}<br><small>${esc(c.disp)}</small></td><td>${esc(soles(c.costoPedido))}</td><td>${c.conStock ? esc(soles(c.costoCatalogo)) + (Math.abs(d) >= 1 ? `<br><span class="dif ${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${esc(d.toFixed(2))}</span>` : "") : "—"}</td><td>${esc(solesR(c.precio))}</td></tr>` +
+        (c.aviso ? `<tr><td colspan="4" style="text-align:left;color:var(--warn)">${esc(c.aviso)}</td></tr>` : "");
+    }).join("");
+    if (cmp) txt += `<table class="t" style="margin-top:8px"><tr><th>Modelo</th><th>Costo pedido</th><th>Costo stock</th><th>Precio lista</th></tr>${cmp}</table>
+      <p style="margin:6px 0 0">El margen de estos modelos quedó en amarillo en el Catálogo para que confirmes el precio. <a href="${esc(j.catalogoUrl)}" target="_blank" rel="noopener">Abrir Catálogo</a></p>`;
+    if ((j.avisos || []).length) txt += "<ul>" + j.avisos.map(a => `<li>${esc(a)}</li>`).join("") + "</ul>";
+    $("resultado").className = "msg good"; $("resultado").innerHTML = `<b class="t">Pedido ${esc(j.pedido)} guardado</b>${txt}`; $("resultado").hidden = false;
+    $("otro").hidden = false; $("guardar").hidden = true;
+    try { await cargar(); datalists(); pintarLista(); } catch(e){}
+  } catch(e){
+    $("resultado").className = "msg bad"; $("resultado").innerHTML = '<b class="t">No se guardó</b>' + esc(e.message); $("resultado").hidden = false;
+  } finally {
+    S.guardando = false; $("guardar").textContent = "Guardar pedido"; actualizar();
+  }
+});
+$("otro").addEventListener("click", () => {
+  $("lineas").innerHTML = ""; nuevaLinea();
+  ["notas", "llegada", "pn-nombre", "pn-ruc"].forEach(id => $(id).value = ""); $("adj").value = "";
+  $("prov").value = ""; $("prov-nuevo").hidden = true; ponerMoneda("PEN");
+  $("resultado").hidden = true; $("otro").hidden = true; $("guardar").hidden = false;
+  actualizar(); window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+iniciar();
+})();
+</script>
+</body>
+</html>
