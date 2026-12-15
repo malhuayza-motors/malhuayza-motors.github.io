@@ -168,7 +168,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
         <div class="grid2">
           <label class="f full">Razón social<input class="up" id="erazon" placeholder="TRANSPORTES XYZ S.A.C."></label>
           <label class="f">RUC<input id="eruc" inputmode="numeric" maxlength="11" placeholder="20xxxxxxxxx"></label>
-          <label class="f">Celular<input id="ecel" inputmode="tel" placeholder="9xx xxx xxx"></label>
+          <label class="f">N° de Partida Registral<input class="up" id="epartida" placeholder="11xxxxxx"></label>
+          <label class="f full">Celular<input id="ecel" inputmode="tel" placeholder="9xx xxx xxx"></label>
           <label class="f full">Domicilio fiscal<input class="up" id="edom" placeholder="JR. ... – HUAMANGA"></label>
         </div>
       </section>
@@ -286,7 +287,7 @@ function letterEmpresa(e, v, fecha){
   <p><b>${esc(C.destinatario || "")}</b></p>
   <p>${esc(C.oficina || "")}</p>
   <p><u>Presente.</u> -</p>
-  <p class="j">${intro} <b>${ph(e.razon,26)}</b>, con RUC Nº <b>${ph(e.ruc,12)}</b>, con domicilio fiscal en <b>${ph(e.dom,30)}</b> y Nº de celular ${ph(e.cel,12)}, empresa propietaria del vehículo <b>${ph(v.tipo,12)} MARCA: ${ph(v.marca,10)}, MODELO: ${ph(v.modelo,10)}, CHASIS: ${ph(v.chasis,18)} MOTOR: ${ph(v.motor,14)}, ${color},</b> ${dos ? "tenemos a bien dirigirnos" : "tengo a bien dirigirme"} a ustedes con el objeto de conferir poder específico para que, en nombre y representación de la empresa, las personas que a continuación se mencionan, puedan, indistintamente cualquiera de ellas, apersonarse a sus oficinas con el objeto de recoger la <b>PLACA</b> única nacional de rodaje <b>Nº ............................,</b> asignada al vehículo de propiedad de la empresa antes señalado, así como suscribir la constancia de entrega correspondiente.</p>
+  <p class="j">${intro} <b>${ph(e.razon,26)}</b>, con RUC Nº <b>${ph(e.ruc,12)}</b>, inscrita en la Partida Registral Nº <b>${ph(e.partida,10)}</b>, con domicilio fiscal en <b>${ph(e.dom,30)}</b> y Nº de celular ${ph(e.cel,12)}, empresa propietaria del vehículo <b>${ph(v.tipo,12)} MARCA: ${ph(v.marca,10)}, MODELO: ${ph(v.modelo,10)}, CHASIS: ${ph(v.chasis,18)} MOTOR: ${ph(v.motor,14)}, ${color},</b> ${dos ? "tenemos a bien dirigirnos" : "tengo a bien dirigirme"} a ustedes con el objeto de conferir poder específico para que, en nombre y representación de la empresa, las personas que a continuación se mencionan, puedan, indistintamente cualquiera de ellas, apersonarse a sus oficinas con el objeto de recoger la <b>PLACA</b> única nacional de rodaje <b>Nº ............................,</b> asignada al vehículo de propiedad de la empresa antes señalado, así como suscribir la constancia de entrega correspondiente.</p>
   <p>Los apoderados designados mediante la presente carta son:</p>
   <table class="ap"><tr><td><b>Nº</b></td><td><b>NOMBRES Y APELLIDOS</b></td><td><b>DNI</b></td></tr>${aps}</table>
   <p>En consecuencia, agradeciéndoles por la atención prestada, ${dos ? "quedamos" : "quedo"} de ustedes.</p>
@@ -307,7 +308,7 @@ function state(){
     n, nombre: up(val(`p${n}nombre`)), dni: val(`p${n}dni`).replace(/\D/g,""), cel: celFmt(val(`p${n}cel`)), dom: up(val(`p${n}dom`)), gen: $(`p${n}gen`).value
   }));
   const e = {
-    razon: up(val("erazon")), ruc: val("eruc").replace(/\D/g,""), dom: up(val("edom")), cel: celFmt(val("ecel")),
+    razon: up(val("erazon")), ruc: val("eruc").replace(/\D/g,""), partida: up(val("epartida")).replace(/\s+/g,""), dom: up(val("edom")), cel: celFmt(val("ecel")),
     reps: [1].concat($("dosrep").checked ? [2] : []).map(n => ({ n, nombre: up(val(`r${n}nombre`)), dni: val(`r${n}dni`).replace(/\D/g,""), cargo: up(val(`r${n}cargo`)) }))
   };
   return {modo: modo(), v, owners, e, fecha: fechaLarga($("fecha").value)};
@@ -320,7 +321,7 @@ function render(){
   const chk = (id, bad, lab) => { $(id).classList.toggle("miss", bad); if (bad) miss.push(lab); };
   VEH.forEach(k => chk(k, !s.v[k], LABEL[k]));
   if (s.modo === "empresa"){
-    chk("erazon", !s.e.razon, "razón social"); chk("eruc", !/^\d{11}$/.test(s.e.ruc), "RUC"); chk("edom", !s.e.dom, "domicilio fiscal"); chk("ecel", !s.e.cel, "celular");
+    chk("erazon", !s.e.razon, "razón social"); chk("eruc", !/^\d{11}$/.test(s.e.ruc), "RUC"); chk("epartida", !s.e.partida, "N° de Partida Registral"); chk("edom", !s.e.dom, "domicilio fiscal"); chk("ecel", !s.e.cel, "celular");
     s.e.reps.forEach(r => { const suf = s.e.reps.length > 1 ? ` (${r.n}º representante)` : " del representante";
       chk(`r${r.n}nombre`, !r.nombre, "nombre" + suf); chk(`r${r.n}dni`, r.dni.length !== 8, "DNI" + suf); chk(`r${r.n}cargo`, !r.cargo, "cargo" + suf); });
     $("tt").textContent = "Carta de poder · empresa";
@@ -400,7 +401,7 @@ async function loadPdf(f){
       $("erazon").value = r.nombre; $("eruc").value = r.doc;
       if (r.direccion) $("edom").value = r.direccion;
       if (r.celular) $("ecel").value = celFmt(r.celular);
-      aviso = "Es una empresa: completa los datos del representante legal y revisa el domicilio fiscal.";
+      aviso = "Es una empresa: completa el N° de Partida Registral, los datos del representante legal y revisa el domicilio fiscal.";
     } else {
       setModo("natural");
       $("p1nombre").value = r.nombre;
@@ -443,7 +444,7 @@ async function loadXml(f){
       $("erazon").value = nombreCli; $("eruc").value = docNum;
       if (dir) $("edom").value = dir;
       if (cel) $("ecel").value = celFmt(cel[0]);
-      aviso = "Es una empresa: completa los datos del representante legal y revisa el domicilio fiscal.";
+      aviso = "Es una empresa: completa el N° de Partida Registral, los datos del representante legal y revisa el domicilio fiscal.";
     } else {
       setModo("natural");
       $("p1nombre").value = nombreCli;
