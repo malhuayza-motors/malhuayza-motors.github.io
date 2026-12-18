@@ -490,6 +490,12 @@ $("pdf").onclick = async () => {
 let tt;
 function toast(m){ const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3800); }
 render();
+/* Los apoderados (nombre y DNI) ya no están en GitHub: se piden al sistema con la sesión. */
+if (window.MM && window.MM.sesion && window.MM.llamar){
+  window.MM.llamar({accion: "carta_config"}).then(j => {
+    if (j && j.ok && Array.isArray(j.apoderados)){ C.apoderados = j.apoderados; render(); }
+  }).catch(() => {});
+}
 })();
 </script>
 </body>

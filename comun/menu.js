@@ -6,6 +6,8 @@
    Quién ve qué herramienta se maneja en el Sheet "Usuarios Herramientas" (Drive > 08 Sistema de Herramientas). */
 (function(){
   var SISTEMA_API = "https://script.google.com/macros/s/AKfycbyFAsdHBhNW1M7_ZONhdAPDYBh5dw5d5uY49GzoPD01pldj87pqZhOgQLvqc-sZ0Us0/exec";
+  /* ID de cliente de Google (público) para el botón "Ingresar con Google". */
+  var GOOGLE_CLIENT_ID = "597618726415-o8jmhobr63idb3kgagq8il9hcdqfs83g.apps.googleusercontent.com";
 
   var HERRAMIENTAS = [
     { id: "comprobantes", ruta: "comprobantes/", titulo: "Comprobantes",
@@ -48,9 +50,11 @@
   function leerSesion(){ try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch(e){ return null; } }
   function guardarSesion(s){ try { s ? localStorage.setItem(CLAVE, JSON.stringify(s)) : localStorage.removeItem(CLAVE); } catch(e){} }
   var sesion = SISTEMA_API ? leerSesion() : null;
-  if (sesion && (!sesion.token || !sesion.herramientas)) { sesion = null; guardarSesion(null); }
+  /* Sesiones antiguas (con PIN) o vencidas (la sesión se cierra a las 7:00 p.m.) piden entrar otra vez. */
+  if (sesion && (!sesion.token || !sesion.herramientas || !sesion.exp || Date.now() > sesion.exp)) { sesion = null; guardarSesion(null); }
+  if (sesion) setTimeout(function(){ guardarSesion(null); alert("Tu sesión se cerró (hora de cierre). Ingresa otra vez con Google."); location.reload(); }, Math.min(sesion.exp - Date.now(), 2147000000));
 
-  function salir(){ guardarSesion(null); location.href = BASE; }
+  function salir(){ guardarSesion(null); try { google.accounts.id.disableAutoSelect(); } catch(e){} location.href = BASE; }
   /* Llamada al servidor del sistema. Agrega la sesión y, si venció, vuelve al inicio de sesión. */
   function llamar(datos){
     return fetch(SISTEMA_API, {method: "POST", redirect: "follow", headers: {"Content-Type": "text/plain;charset=utf-8"},
@@ -98,6 +102,7 @@
       ".mm-user{display:flex;align-items:center;gap:8px;font-size:13px;color:#E8EAED;white-space:nowrap}" +
       ".mm-user b{color:#fff}" +
       ".mm-user button{font:inherit;font-size:12.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 11px;cursor:pointer}" +
+      ".mm-g{display:flex;justify-content:center;min-height:44px}" +
       ".mm-user.flot{align-self:flex-end;background:rgba(10,11,14,.55);padding:6px 6px 6px 12px;border-radius:999px;margin-bottom:-4px}";
     document.head.appendChild(stl);
 
@@ -112,26 +117,32 @@
 
     if (!sesion){
       var box = pantalla(
-        '<h2>Herramientas de la tienda</h2><p>Ingresa con tu usuario y tu PIN.</p>' +
-        '<form id="mm-f" autocomplete="off" style="display:flex;flex-direction:column;gap:12px">' +
-        '<label>Usuario<input id="mm-u" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>' +
-        '<label>PIN<input id="mm-p" class="pin" type="password" inputmode="numeric" maxlength="6" required></label>' +
+        '<h2>Herramientas de la tienda</h2><p>Ingresa con tu cuenta de Google de la empresa.</p>' +
+        '<div class="mm-g" id="mm-g"><span style="color:#5B6570;font-size:14px">Cargando el botón de Google…</span></div>' +
         '<div class="err" id="mm-e" hidden></div>' +
-        '<button id="mm-b" type="submit">Entrar</button></form>' +
-        '<p style="font-size:12.5px">La sesión queda abierta en este equipo hasta por 30 días.</p>');
-      var f = box.querySelector("#mm-f"), e = box.querySelector("#mm-e"), b = box.querySelector("#mm-b");
-      f.onsubmit = function(ev){
-        ev.preventDefault();
-        b.disabled = true; b.textContent = "Revisando…"; e.hidden = true;
-        llamar({accion: "login", usuario: box.querySelector("#mm-u").value, pin: box.querySelector("#mm-p").value})
+        '<p style="font-size:12.5px">Solo entran las cuentas autorizadas. La sesión se cierra sola a las 7:00 p.m.</p>');
+      var e = box.querySelector("#mm-e"), g = box.querySelector("#mm-g");
+      var error = function(msg){ e.textContent = msg; e.hidden = false; };
+      var alEntrar = function(resp){
+        e.hidden = true; g.style.opacity = ".5";
+        llamar({accion: "login_google", credencial: resp.credential})
           .then(function(j){
-            if (!j.ok) throw new Error(j.error || "Usuario o PIN incorrecto.");
-            guardarSesion({token: j.token, usuario: j.usuario, nombre: j.nombre, herramientas: j.herramientas});
+            if (!j.ok) throw new Error(j.error || "No se pudo ingresar.");
+            guardarSesion({token: j.token, exp: j.exp, usuario: j.usuario, nombre: j.nombre, correo: j.correo, admin: j.admin, herramientas: j.herramientas});
             location.reload();
           })
-          .catch(function(err){ e.textContent = err.message; e.hidden = false; b.disabled = false; b.textContent = "Entrar"; });
+          .catch(function(err){ g.style.opacity = ""; error(err.message); });
       };
-      setTimeout(function(){ var u = box.querySelector("#mm-u"); if (u) u.focus(); }, 50);
+      if (!GOOGLE_CLIENT_ID){ error("Falta configurar el ingreso con Google. Avísale a David."); g.innerHTML = ""; return; }
+      var gs = document.createElement("script");
+      gs.src = "https://accounts.google.com/gsi/client"; gs.async = true;
+      gs.onerror = function(){ error("No se pudo cargar el botón de Google. Revisa tu internet y recarga."); };
+      gs.onload = function(){
+        google.accounts.id.initialize({client_id: GOOGLE_CLIENT_ID, callback: alEntrar, ux_mode: "popup", auto_select: false, cancel_on_tap_outside: true});
+        g.innerHTML = "";
+        google.accounts.id.renderButton(g, {theme: "filled_blue", size: "large", text: "signin_with", shape: "pill", locale: "es", width: 280});
+      };
+      document.head.appendChild(gs);
       return;
     }
 
