@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tablero del Administrador · Malhuayza Motors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Una columna: fecha, ¿abrió?, montos con total en vivo, nota, guardar y últimos días. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --soft:#F5F6F8;
+  --warn:#9A5B00; --warn-bg:#FFF4DC; --good:#146C3A; --good-bg:#E5F5EB; --bad:#B3261E; --bad-bg:#FDE8E6;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137; --accent:#E2444E; --soft:#20252A;
+  --warn:#F2B451; --warn-bg:#33270F; --good:#6FD39A; --good-bg:#11291B; --bad:#FF8A80; --bad-bg:#3A1714; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:700;font-size:30px;margin:4px 0 0;line-height:1}
+h1 span{color:var(--accent)}
+.intro{margin:0;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+input,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%;min-width:0}
+input.monto{font-size:20px;font-variant-numeric:tabular-nums}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+input.err{border-color:var(--bad);background:var(--bad-bg)}
+.suma{font-size:12.5px;font-weight:500;color:var(--muted);min-height:18px}
+.suma.err{color:var(--bad)}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.big{width:100%;font-size:16px;padding:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font:inherit;font-weight:600;font-size:14px;padding:12px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dia{font-size:13px;color:var(--muted);margin:0}
+.dia b{color:var(--fg)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:10px}
+.total span{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.total b{font-family:var(--f-display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.msg{border-radius:9px;padding:10px 12px;font-size:13.5px}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.good{background:var(--good-bg);color:var(--good)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg b{display:block;font-size:15px;margin-bottom:2px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.dias{display:flex;flex-direction:column;gap:6px}
+.d{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;background:var(--panel);color:inherit;font:inherit;text-align:left;width:100%}
+.d .f1{font-weight:600}
+.d .f2{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d .f3{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:4px;letter-spacing:.03em}
+.tag.falta{background:var(--bad-bg);color:var(--bad)}
+.tag.pend{background:var(--warn-bg);color:var(--warn)}
+.tag.cerr{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+button.d{cursor:pointer}
+button.d:hover{border-color:var(--accent)}
+dialog{border:0;border-radius:14px;padding:0;max-width:420px;width:calc(100% - 32px);background:var(--panel);color:var(--fg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,11,14,.6)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.dlg .cuerpo{font-size:14px;display:flex;flex-direction:column;gap:8px}
+.dlg table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.dlg td,.dlg th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+.dlg td:first-child,.dlg th:first-child{text-align:left}
+.dlg th{font-size:12px;color:var(--muted);font-weight:600}
+.dlg .acciones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .acciones .btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+
+h2{font-family:var(--f-display);font-size:22px;margin:6px 0 0;letter-spacing:.02em}
+.stack{display:grid;gap:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:7px 13px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+.tabs .n{display:inline-block;min-width:18px;margin-left:4px;font-size:11.5px;font-weight:700;border-radius:9px;background:var(--accent);color:#fff;padding:1px 5px}
+.res{display:flex;gap:8px;flex-wrap:wrap}
+.res div{flex:1;min-width:120px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.res b{display:block;font-family:var(--f-display);font-size:28px;line-height:1}
+.res span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.res .rojo b{color:var(--bad)}
+.ev,.it{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:8px}
+.ev .t{font-weight:600}
+.s{font-size:12.5px;color:var(--muted)}
+.fotos{display:flex;gap:6px;flex-wrap:wrap}
+.fotos img{width:100%;max-width:320px;border-radius:8px;border:1px solid var(--line)}
+.fotos .ph{width:96px;height:96px;border-radius:8px;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);cursor:pointer;background:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row .btn{flex:1}
+.btn.ok{background:var(--good);border-color:var(--good);color:#fff}
+.btn.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.pers{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.pers h3{margin:0;font-family:var(--f-display);font-size:21px}
+.pers .av{border:none;padding:4px 0;background:none}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--soft);border:1px solid var(--line)}
+.tag.mal{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.tag.bien{background:var(--good-bg);color:var(--good);border-color:transparent}
+.tag.esp{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+table.tb{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--panel);border-radius:10px;overflow:hidden}
+table.tb td,table.tb th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.tb th{font-size:12px;color:var(--muted)}
+.vacio{color:var(--muted);font-size:14px;padding:8px 0}
+</style>
+<!-- Vista previa al compartir el link (WhatsApp, Facebook). La imagen se cambia en comun/vista-previa.jpg -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Malhuayza Motors">
+<meta property="og:title" content="Tablero del Administrador · Malhuayza Motors">
+<meta property="og:description" content="Fotos por revisar, avance del equipo, pendientes vencidos y taller.">
+<meta property="og:url" content="https://herramientas.malhuayzamotors.com/tablero/">
+<meta property="og:image" content="https://herramientas.malhuayzamotors.com/comun/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_PE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Fotos por revisar, avance del equipo, pendientes vencidos y taller.">
+<meta name="theme-color" content="#E3141D">
+</head>
+<body data-tool="tablero">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="../comun/avance.js"></script>
+<div class="wrap">
+  <div>
+    <h1>Tablero del <span>Administrador</span></h1>
+    <p class="intro">Fotos por revisar, avance de cada colaborador, pendientes vencidos y taller.</p>
+  </div>
+  <div class="msg warn" id="cargando">Cargando el tablero…</div>
+  <div class="msg bad" id="error" hidden></div>
+  <div class="res" id="res" hidden></div>
+  <div class="tabs" id="tabs" hidden>
+    <button data-t="rev" aria-pressed="true">Fotos por revisar<span class="n" id="n-rev"></span></button>
+    <button data-t="eq" aria-pressed="false">Equipo</button>
+    <button data-t="hoy" aria-pressed="false">Tareas de hoy</button>
+    <button data-t="pend" aria-pressed="false">Pendientes vencidos</button>
+    <button data-t="tal" aria-pressed="false">Taller</button>
+  </div>
+  <section class="stack" id="v-rev"></section>
+  <section class="stack" id="v-eq" hidden></section>
+  <section class="stack" id="v-hoy" hidden></section>
+  <section class="stack" id="v-pend" hidden></section>
+  <section class="stack" id="v-tal" hidden></section>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let D = null; const FOTOS = {};
+const nombre = u => { const p = (D.equipo || []).find(x => x.usuario === u); return p ? p.nombre.split(" ")[0] : (u || "—"); };
+const fmt = t => { if (!t) return ""; const [f, h] = String(t).split(" "); const [y, m, d] = f.split("-"); return d + "/" + m + (h ? " " + h : ""); };
+function pintar(){
+  const pr = D.porRevisar;
+  $("n-rev").textContent = pr.length || ""; $("n-rev").hidden = !pr.length;
+  $("res").hidden = false; $("tabs").hidden = false;
+  $("res").innerHTML = `<div class="${pr.length ? "rojo" : ""}"><b>${pr.length}</b><span>Fotos por revisar</span></div>
+    <div class="${D.vencidos.length ? "rojo" : ""}"><b>${D.vencidos.length}</b><span>Pendientes vencidos</span></div>
+    <div class="${D.taller.atrasadas.length ? "rojo" : ""}"><b>${D.taller.atrasadas.length}</b><span>Motos atrasadas</span></div>
+    <div><b>${D.ventas.johan + D.ventas.godo}</b><span>Vehículos del mes</span></div>
+    <div><b>S/ ${Math.round(D.ventas.repuestos / 1000)}k</b><span>Repuestos del mes</span></div>`;
+  $("v-rev").innerHTML = (pr.length ? pr.map(e => `<div class="ev" data-id="${esc(e.id)}">
+      <div><div class="t">${esc(e.tarea)}</div><div class="s">${esc(nombre(e.usuario))} · tarea del ${fmt(e.fecha)} · enviada ${fmt(e.enviado)} ${e.atraso ? '<span class="tag esp">con atraso</span>' : ""}</div></div>
+      <div class="fotos">${e.fotos.map(f => FOTOS[f] ? `<img src="${FOTOS[f]}" alt="">` : `<span class="ph" data-f="${f}">Ver foto</span>`).join("")}</div>
+      <div class="row"><button class="btn ok" data-d="aprobar">Aprobar</button><button class="btn no" data-d="rechazar">Rechazar</button></div>
+      <div class="msg bad" hidden></div></div>`).join("") : '<div class="vacio">No hay fotos por revisar. 👍</div>')
+    + (D.recientes.length ? `<h2>Revisadas (últimos 7 días)</h2><table class="tb"><tr><th>Tarea</th><th>Quién</th><th>Estado</th></tr>${D.recientes.map(r => `<tr><td>${esc(r.tarea)}<div class="s">${fmt(r.fecha)}</div></td><td>${esc(nombre(r.usuario))}</td><td><span class="tag ${r.estado === "Rechazada" ? "mal" : "bien"}">${esc(r.estado)}</span>${r.motivo ? `<div class="s">${esc(r.motivo)}</div>` : ""}<div class="s">por ${esc(nombre(r.revisadoPor))}</div></td></tr>`).join("")}</table>` : "")
+    + '<p class="s">Las fotos que no se revisan en 48 horas se aprueban solas y quedan como "sin revisar". Si rechazas antes de las 5:00 p.m., se rehace hasta las 7:00 p.m. del mismo día; después de las 5:00 p.m., hasta las 10:00 a.m. del día siguiente.</p>';
+  $("v-rev").querySelectorAll(".ph").forEach(el => el.onclick = () => verFoto(el));
+  $("v-rev").querySelectorAll("[data-d]").forEach(b => b.onclick = () => revisar(b.closest(".ev"), b.dataset.d));
+  $("v-eq").innerHTML = D.personas.map(p => `<div class="pers"><h3>${esc(p.nombre)}</h3>${MMAvance.bono(p.bono)}${p.indicadores.map(MMAvance.barra).join("")}
+      <div class="s">Pendientes abiertos: ${p.pendientes.abiertos}${p.pendientes.vencidos ? " · <b style='color:var(--bad)'>" + p.pendientes.vencidos + " vencidos</b>" : ""} · Tareas con foto incumplidas en el mes: ${p.incumplidas}</div></div>`).join("")
+    + `<p class="s">${D.personas[0] && D.personas[0].metasDesde ? esc(D.personas[0].metasDesde) : ""} La flecha azul es el ritmo que deberían llevar hoy para llegar a la meta.</p>`;
+  const EST = {Pendiente: "esp", Atrasada: "mal", Incumplida: "mal", Rehacer: "esp", "Por revisar": "esp", Aprobada: "bien", "Aprobada sin revisar": "bien"};
+  const th = D.tareasHoy.filter(t => t.fecha === D.hoy || t.estado !== "Aprobada");
+  $("v-hoy").innerHTML = th.length ? `<table class="tb"><tr><th>Tarea</th><th>Quién</th><th>Estado</th></tr>${th.map(t => `<tr><td>${esc(t.tarea)}<div class="s">${t.fecha === D.hoy ? "Hoy" : "Ayer"} · antes de ${esc(t.limite)}</div></td><td>${esc(nombre(t.usuario))}</td><td><span class="tag ${EST[t.estado] || ""}">${esc(t.estado)}</span>${t.atraso ? ' <span class="tag esp">con atraso</span>' : ""}</td></tr>`).join("")}</table>` : '<div class="vacio">Hoy no hay tareas con foto programadas.</div>';
+  $("v-pend").innerHTML = D.vencidos.length ? D.vencidos.map(p => `<div class="it"><div><b>${esc(p.titulo)}</b></div><div class="s">${esc(nombre(p.asignado))} · venció ${fmt(p.limite)} · prioridad ${esc(p.prioridad)}</div></div>`).join("") + '<a class="btn" href="../pendientes/">Abrir Pendientes</a>' : '<div class="vacio">No hay pendientes vencidos.</div>';
+  $("v-tal").innerHTML = `<div class="res" style="display:flex"><div><b>${D.taller.activos}</b><span>En taller</span></div><div><b>${D.taller.listos}</b><span>Listas p/ entregar</span></div><div class="${D.taller.atrasadas.length ? "rojo" : ""}"><b>${D.taller.atrasadas.length}</b><span>Atrasadas</span></div></div>`
+    + D.taller.atrasadas.map(t => `<div class="it"><b>${esc(t.os)} · ${esc(t.modelo)}</b><div class="s">${esc(t.cliente)} · ${esc(t.estado)} · prometida ${fmt(t.prometida)} · ${esc(nombre(t.tecnico))}</div></div>`).join("")
+    + (MM.sesion.herramientas.indexOf("taller") !== -1 ? '<a class="btn" href="../taller/">Abrir Taller</a>' : "");
+}
+async function verFoto(el){
+  el.textContent = "Cargando…";
+  try { const j = await MM.llamar({accion: "puesto_foto_ver", id: el.dataset.f}); if (!j.ok) throw new Error(j.error); FOTOS[el.dataset.f] = j.data; const img = document.createElement("img"); img.src = j.data; el.replaceWith(img); }
+  catch(e){ el.textContent = "Error"; }
+}
+async function revisar(card, decision){
+  const err = card.querySelector(".msg"); err.hidden = true;
+  let motivo = "";
+  if (decision === "rechazar"){ motivo = prompt("¿Por qué se rechaza? (lo verá el colaborador para corregir)"); if (!motivo) return; }
+  card.querySelectorAll("button").forEach(b => b.disabled = true);
+  try { const j = await MM.llamar({accion: "evid_revisar", id: card.dataset.id, decision, motivo}); if (!j.ok) throw new Error(j.error); D = j; pintar(); }
+  catch(e){ err.textContent = e.message; err.hidden = false; card.querySelectorAll("button").forEach(b => b.disabled = false); }
+}
+$("tabs").querySelectorAll("button").forEach(b => b.onclick = () => {
+  $("tabs").querySelectorAll("button").forEach(x => { x.setAttribute("aria-pressed", x === b); $("v-" + x.dataset.t).hidden = x !== b; });
+});
+(async () => {
+  if (!MM.api || !MM.sesion || MM.sesion.herramientas.indexOf("tablero") === -1){ $("cargando").hidden = true; return; }
+  try { const j = await MM.llamar({accion: "tablero_inicio"}); if (!j.ok) throw new Error(j.error); D = j; pintar(); }
+  catch(e){ $("error").textContent = e.message; $("error").hidden = false; }
+  $("cargando").hidden = true;
+})();
+</script>
+</body>
+</html>
