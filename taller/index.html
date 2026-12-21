@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Taller · Malhuayza Motors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Una columna: fecha, ¿abrió?, montos con total en vivo, nota, guardar y últimos días. */
+:root{
+  --bg:#ECEEF1; --panel:#FFFFFF; --fg:#1B1F24; --muted:#5B6570; --line:#D5DAE0;
+  --accent:#D0141C; --accent-fg:#FFFFFF; --soft:#F5F6F8;
+  --warn:#9A5B00; --warn-bg:#FFF4DC; --good:#146C3A; --good-bg:#E5F5EB; --bad:#B3261E; --bad-bg:#FDE8E6;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#111417; --panel:#191D21; --fg:#E6E9ED; --muted:#99A2AC; --line:#2B3137; --accent:#E2444E; --soft:#20252A;
+  --warn:#F2B451; --warn-bg:#33270F; --good:#6FD39A; --good-bg:#11291B; --bad:#FF8A80; --bad-bg:#3A1714; color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45}
+[hidden]{display:none!important}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 48px;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-display);font-weight:700;font-size:30px;margin:4px 0 0;line-height:1}
+h1 span{color:var(--accent)}
+.intro{margin:0;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.label{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
+input,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 11px;width:100%;min-width:0}
+input.monto{font-size:20px;font-variant-numeric:tabular-nums}
+textarea{resize:vertical;min-height:64px}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+input.err{border-color:var(--bad);background:var(--bad-bg)}
+.suma{font-size:12.5px;font-weight:500;color:var(--muted);min-height:18px}
+.suma.err{color:var(--bad)}
+.btn{font:inherit;font-weight:600;font-size:14px;border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--fg)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.big{width:100%;font-size:16px;padding:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{font:inherit;font-weight:600;font-size:14px;padding:12px 8px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.dia{font-size:13px;color:var(--muted);margin:0}
+.dia b{color:var(--fg)}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed var(--line);padding-top:10px}
+.total span{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.total b{font-family:var(--f-display);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.msg{border-radius:9px;padding:10px 12px;font-size:13.5px}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+.msg.good{background:var(--good-bg);color:var(--good)}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg b{display:block;font-size:15px;margin-bottom:2px}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.dias{display:flex;flex-direction:column;gap:6px}
+.d{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;background:var(--panel);color:inherit;font:inherit;text-align:left;width:100%}
+.d .f1{font-weight:600}
+.d .f2{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d .f3{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;margin-right:4px;letter-spacing:.03em}
+.tag.falta{background:var(--bad-bg);color:var(--bad)}
+.tag.pend{background:var(--warn-bg);color:var(--warn)}
+.tag.cerr{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+button.d{cursor:pointer}
+button.d:hover{border-color:var(--accent)}
+dialog{border:0;border-radius:14px;padding:0;max-width:420px;width:calc(100% - 32px);background:var(--panel);color:var(--fg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,11,14,.6)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.dlg .cuerpo{font-size:14px;display:flex;flex-direction:column;gap:8px}
+.dlg table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.dlg td,.dlg th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+.dlg td:first-child,.dlg th:first-child{text-align:left}
+.dlg th{font-size:12px;color:var(--muted);font-weight:600}
+.dlg .acciones{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.dlg .acciones .btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+
+.wrap{max-width:760px}
+.top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.top .btn.primary{margin-left:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--fg);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--fg);color:var(--panel);border-color:var(--fg)}
+select{font:inherit;font-size:15px;color:var(--fg);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%}
+.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg3 button,.seg2 button{font:inherit;font-weight:600;font-size:13.5px;padding:10px 6px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--fg);cursor:pointer}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg3 button[aria-pressed=true],.seg2 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.res{display:flex;gap:8px;flex-wrap:wrap}
+.res div{flex:1;min-width:120px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.res b{display:block;font-family:var(--f-display);font-size:28px;line-height:1}
+.res span{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.res .rojo b{color:var(--bad)}
+.lista{display:flex;flex-direction:column;gap:8px}
+.p{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.p.Alta{border-left-color:var(--bad)} .p.Media{border-left-color:#E0A100} .p.Baja{border-left-color:#7A8692}
+.p.hecho{opacity:.6}
+.p h4{margin:0;font-size:15.5px;line-height:1.3}
+.p.hecho h4{text-decoration:line-through}
+.p .meta{display:flex;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.p .det{font-size:13.5px;white-space:pre-wrap;margin:0}
+.p .acc{display:flex;gap:6px;flex-wrap:wrap}
+.p .acc .btn{padding:7px 12px;font-size:13px}
+.tag.alta{background:var(--bad-bg);color:var(--bad)} .tag.media{background:var(--warn-bg);color:var(--warn)} .tag.baja{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.tag.venc{background:var(--bad);color:#fff} .tag.curso{background:#E3EEFF;color:#1F4FA8} .tag.ok{background:var(--good-bg);color:var(--good)}
+.vacio{text-align:center;color:var(--muted);padding:24px 8px}
+
+.os{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.os:hover{border-color:var(--accent)}
+.os .n{font-family:var(--f-display);font-size:20px;line-height:1}
+.os .m{font-weight:600}
+.os .c{color:var(--muted);font-size:13px}
+.os .e{justify-self:end;align-self:start}
+.os .pr{justify-self:end;font-size:12.5px;color:var(--muted)}
+.os .pr.tarde{color:var(--bad);font-weight:700}
+.est{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;background:var(--soft);border:1px solid var(--line)}
+.est.Recibido,.est[data-e="Esperando turno"]{background:#EEF1F5}
+.est[data-e="En diagnóstico"],.est[data-e="En reparación"]{background:#E3EEFF;color:#1F4FA8;border-color:#C9DBFA}
+.est[data-e="Esperando repuesto"]{background:var(--warn-bg);color:var(--warn)}
+.est.Listo{background:var(--good-bg);color:var(--good)}
+.est.Entregado{background:var(--soft);color:var(--muted)}
+.est.Anulado{background:var(--bad-bg);color:var(--bad)}
+dialog.big{max-width:560px}
+.dlg{max-height:88vh;overflow:auto}
+.fotos{display:flex;gap:6px;flex-wrap:wrap}
+.fotos img,.fotos .ph{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--soft)}
+.fotos .ph{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);cursor:pointer;text-align:center}
+.hist{font-size:12.5px;color:var(--muted);white-space:pre-wrap;margin:0;background:var(--soft);border-radius:8px;padding:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
+.kv span{color:var(--muted)}
+.wa{background:#1FA855;color:#fff;border-color:#1FA855}
+</style>
+</head>
+<body data-tool="taller">
+<script src="../logo.js"></script>
+<script src="../marca.js"></script>
+<script src="../comun/menu.js"></script>
+<script src="../comun/montos.js"></script>
+<div class="wrap">
+  <div>
+    <h1>Taller · <span>servicios</span></h1>
+    <p class="intro">Registra cada moto que entra al taller, su avance y la entrega al cliente.</p>
+  </div>
+  <div class="msg warn" id="cargando">Cargando el taller…</div>
+  <div class="msg bad" id="error" hidden></div>
+  <div class="res" id="res" hidden></div>
+  <div class="top">
+    <div class="chips" id="f-vista">
+      <button class="chip" data-v="activos" aria-pressed="true">En taller</button>
+      <button class="chip" data-v="entregados" aria-pressed="false">Entregados</button>
+    </div>
+    <button class="btn primary" id="nuevo" type="button">+ Recibir moto</button>
+  </div>
+  <label class="f">Buscar<input id="f-q" placeholder="Cliente, placa, modelo u OS…" autocomplete="off"></label>
+  <div class="lista" id="lista"></div>
+</div>
+
+<dialog id="dn" class="big">
+  <form class="dlg" id="fn" method="dialog">
+    <h3>Recibir moto</h3>
+    <div class="grid2">
+      <label class="f">Cliente<input id="n-cliente" maxlength="120" required autocomplete="off"></label>
+      <label class="f">Celular<input id="n-cel" inputmode="tel" maxlength="15" placeholder="9XX XXX XXX" autocomplete="off"></label>
+      <label class="f">Modelo<input id="n-modelo" maxlength="80" required placeholder="Ej.: Volt V2 negro" autocomplete="off"></label>
+      <label class="f">Placa<input id="n-placa" maxlength="15" placeholder="Si tiene" autocomplete="off"></label>
+    </div>
+    <div class="f">Tipo de servicio<div class="seg3" id="n-tipo"><button type="button" data-v="Mantenimiento" aria-pressed="true">Mantenimiento</button><button type="button" data-v="Reparación">Reparación</button><button type="button" data-v="Garantía">Garantía</button></div></div>
+    <label class="f">¿Qué pide el cliente? / qué falla<textarea id="n-pedido" maxlength="800" required></textarea></label>
+    <div class="grid2">
+      <label class="f">Entrega prometida<input type="datetime-local" id="n-prom" required></label>
+      <label class="f">Técnico<select id="n-tec"></select></label>
+    </div>
+    <label class="f">Fotos de cómo llega la moto (rayones, golpes)<input type="file" id="n-fotos" accept="image/*" capture="environment" multiple></label>
+    <p class="hint">Toma 2 a 4 fotos: los costados, el tablero y cualquier golpe. Sirven ante cualquier reclamo.</p>
+    <div class="msg bad" id="n-err" hidden></div>
+    <div class="acciones"><button class="btn" type="button" data-cerrar="dn">Cancelar</button><button class="btn primary" type="submit" id="n-ok">Registrar ingreso</button></div>
+  </form>
+</dialog>
+
+<dialog id="dd" class="big">
+  <form class="dlg" id="fd" method="dialog">
+    <h3 id="d-t"></h3>
+    <div class="kv" id="d-kv"></div>
+    <div class="fotos" id="d-fotos"></div>
+    <label class="f">Agregar foto<input type="file" id="d-foto" accept="image/*" capture="environment" multiple></label>
+    <div class="grid2">
+      <label class="f">Estado<select id="d-estado"></select></label>
+      <label class="f">Técnico<select id="d-tec"></select></label>
+    </div>
+    <label class="f">Diagnóstico / trabajo hecho<textarea id="d-diag" maxlength="1500"></textarea></label>
+    <div id="d-gar-w">
+      <div class="grid2">
+        <label class="f">Garantía: ¿falla de fábrica?<select id="d-gar"><option value="">Sin revisar</option><option>En evaluación</option><option>Sí, falla de fábrica</option><option>No, falla de uso</option></select></label>
+        <label class="f">Boleta de la venta<input id="d-boleta" maxlength="40" placeholder="Ej.: EB01-123" autocomplete="off"></label>
+      </div>
+      <p class="hint">Solo es garantía si la falla es de fábrica. Si es por mal uso del cliente, se cobra como reparación.</p>
+    </div>
+    <div class="grid2">
+      <label class="f">Mano de obra cobrada (S/)<input id="d-mo" data-monto inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
+      <label class="f">Entrega prometida<input type="datetime-local" id="d-prom"></label>
+    </div>
+    <label class="f">Repuestos usados<textarea id="d-rep" maxlength="800" placeholder="Ej.: 1 filtro de aceite, 1 L aceite 20W50"></textarea></label>
+    <p class="hint">La mano de obra se cobra en caja junto con lo del día; aquí solo queda anotada para saber cuánto deja el taller.</p>
+    <details><summary class="hint">Historial</summary><p class="hist" id="d-hist"></p></details>
+    <div class="msg bad" id="d-err" hidden></div>
+    <div class="acciones">
+      <a class="btn wa" id="d-wa" target="_blank" rel="noopener">Avisar por WhatsApp</a>
+      <button class="btn" type="button" data-cerrar="dd">Cerrar</button>
+      <button class="btn primary" type="submit" id="d-ok">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S = { data: null, vista: "activos", sel: null, fotos: {} };
+const fmt = t => { if (!t) return ""; const s = String(t).replace("T", " "); const [f, h] = s.split(" "); const [y,m,d] = f.split("-"); return d + "/" + m + (h ? " " + h.slice(0,5) : ""); };
+const nombre = u => { const p = (S.data.equipo || []).find(x => x.usuario === u); return p ? p.nombre.split(" ")[0] : (u || "—"); };
+const ahoraLocal = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
+function segs(id){ $(id).querySelectorAll("button").forEach(b => b.onclick = () => $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b))); }
+const segVal = id => { const b = $(id).querySelector('[aria-pressed="true"]'); return b ? b.dataset.v : ""; };
+document.querySelectorAll("[data-cerrar]").forEach(b => b.onclick = () => $(b.dataset.cerrar).close());
+
+function pintar(){
+  const d = S.data, q = $("f-q").value.trim().toLowerCase();
+  const ahora = ahoraLocal().replace("T", " ");
+  const act = d.servicios.filter(s => s.estado !== "Entregado" && s.estado !== "Anulado");
+  const tarde = act.filter(s => s.prometida && String(s.prometida).replace("T"," ") < ahora && s.estado !== "Listo");
+  const ent = d.servicios.filter(s => s.estado === "Entregado");
+  const mes = d.hoy.slice(0, 7), entMes = ent.filter(s => String(s.entregado).slice(0, 7) === mes);
+  const pct = entMes.length ? Math.round(100 * entMes.filter(s => s.aTiempo === "Sí").length / entMes.length) : null;
+  $("res").hidden = false;
+  $("res").innerHTML = `<div><b>${act.length}</b><span>En taller</span></div><div class="${tarde.length ? "rojo" : ""}"><b>${tarde.length}</b><span>Atrasadas</span></div><div><b>${act.filter(s => s.estado === "Listo").length}</b><span>Listas p/ entregar</span></div><div><b>${pct == null ? "—" : pct + "%"}</b><span>A tiempo (mes)</span></div>`;
+  let l = S.vista === "activos" ? act : d.servicios.filter(s => s.estado === "Entregado" || s.estado === "Anulado");
+  if (q) l = l.filter(s => [s.os, s.cliente, s.placa, s.modelo, s.celular].join(" ").toLowerCase().includes(q));
+  if (!l.length){ $("lista").innerHTML = `<div class="vacio">${S.vista === "activos" ? "No hay motos en el taller." : "No hay entregas en los últimos 45 días."}</div>`; return; }
+  $("lista").innerHTML = l.map(s => {
+    const late = s.estado !== "Entregado" && s.estado !== "Listo" && s.prometida && String(s.prometida).replace("T"," ") < ahora;
+    return `<button class="os" data-os="${esc(s.os)}"><span class="n">${esc(s.os)} · <span class="m">${esc(s.modelo)}</span></span><span class="est ${esc(s.estado)}" data-e="${esc(s.estado)}">${esc(s.estado)}</span>
+      <span class="c">${esc(s.cliente)}${s.placa ? " · " + esc(s.placa) : ""} · ${esc(s.tipo)} · ${esc(nombre(s.tecnico))}</span>
+      <span class="pr ${late ? "tarde" : ""}">${s.estado === "Entregado" ? "Entregada " + fmt(s.entregado) + (s.aTiempo === "No" ? " (tarde)" : "") : (late ? "Atrasada · " : "Para ") + fmt(s.prometida)}</span></button>`;
+  }).join("");
+  $("lista").querySelectorAll(".os").forEach(b => b.onclick = () => detalle(b.dataset.os));
+}
+function cargar(j){
+  if (!j.ok) throw new Error(j.error || "No se pudo cargar.");
+  S.data = j;
+  const ops = j.equipo.map(x => `<option value="${esc(x.usuario)}">${esc(x.nombre)}</option>`).join("");
+  $("n-tec").innerHTML = ops; $("d-tec").innerHTML = ops;
+  $("d-estado").innerHTML = j.estados.filter(e => j.admin || e !== "Anulado").map(e => `<option>${e}</option>`).join("");
+  pintar();
+  if (S.sel) detalle(S.sel, true);
+}
+async function comprimir(file){
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.82);
+}
+async function subirFotos(os, files, msgEl){
+  let n = 0;
+  for (const f of files){
+    n++; if (msgEl){ msgEl.className = "msg warn"; msgEl.textContent = `Subiendo foto ${n} de ${files.length}…`; msgEl.hidden = false; }
+    const j = await MM.llamar({accion: "taller_foto", os, foto: await comprimir(f)});
+    if (!j.ok) throw new Error(j.error);
+  }
+}
+$("fn").onsubmit = async ev => {
+  ev.preventDefault();
+  const err = $("n-err"); err.hidden = true; $("n-ok").disabled = true;
+  try {
+    const j = await MM.llamar({accion: "taller_guardar", cliente: $("n-cliente").value, celular: $("n-cel").value, modelo: $("n-modelo").value,
+      placa: $("n-placa").value, tipo: segVal("n-tipo"), pedido: $("n-pedido").value, prometida: $("n-prom").value, tecnico: $("n-tec").value});
+    if (!j.ok) throw new Error(j.error);
+    const files = [...$("n-fotos").files];
+    if (files.length) await subirFotos(j.os, files, err);
+    cargar(files.length ? await MM.llamar({accion: "taller_inicio"}) : j);
+    $("dn").close(); $("fn").reset();
+    alert("Orden " + j.os + " registrada. Dile al cliente su número de orden.");
+  } catch(e){ err.className = "msg bad"; err.textContent = e.message; err.hidden = false; }
+  $("n-ok").disabled = false;
+};
+function detalle(os, refrescar){
+  const s = S.data.servicios.find(x => x.os === os); if (!s) return;
+  S.sel = os;
+  $("d-t").textContent = s.os + " · " + s.modelo;
+  $("d-kv").innerHTML = [["Cliente", s.cliente], ["Celular", s.celular], ["Placa", s.placa], ["Servicio", s.tipo], ["Pidió", s.pedido],
+    ["Recibió", nombre(s.recibidoPor) + " · " + fmt(s.recibido)], s.entregado ? ["Entregó", nombre(s.entregadoPor) + " · " + fmt(s.entregado) + (s.aTiempo ? " · a tiempo: " + s.aTiempo : "")] : null]
+    .filter(Boolean).map(([k, v]) => `<span>${k}</span><b>${esc(v || "—")}</b>`).join("");
+  $("d-estado").value = s.estado; $("d-tec").value = s.tecnico || ""; $("d-diag").value = s.diagnostico || "";
+  $("d-gar-w").hidden = s.tipo !== "Garantía"; $("d-gar").value = s.garantia || ""; $("d-boleta").value = s.boleta || "";
+  $("d-mo").value = s.manoObra === "" || s.manoObra == null ? "" : s.manoObra; $("d-rep").value = s.repuestos || "";
+  $("d-prom").value = s.prometida ? String(s.prometida).replace(" ", "T").slice(0, 16) : "";
+  $("d-hist").textContent = s.historial || "";
+  const cel = String(s.celular || "").replace(/\D/g, "");
+  $("d-wa").hidden = !cel;
+  $("d-wa").href = "https://wa.me/51" + cel.slice(-9) + "?text=" + encodeURIComponent(`Hola ${String(s.cliente).split(" ")[0]}, le saludamos de Malhuayza Motors. Su moto ${s.modelo}${s.placa ? " (" + s.placa + ")" : ""} ya está lista. Puede recogerla en el taller de Jr. Américo Oré 145, de lunes a sábado de 8:00 a.m. a 7:00 p.m. Orden: ${s.os}.`);
+  $("d-err").hidden = true;
+  $("d-fotos").innerHTML = s.fotos.map(id => S.fotos[id] ? `<img src="${S.fotos[id]}" alt="">` : `<span class="ph" data-f="${id}">Ver foto</span>`).join("") || '<span class="hint">Sin fotos</span>';
+  $("d-fotos").querySelectorAll("[data-f]").forEach(el => el.onclick = async () => {
+    el.textContent = "Cargando…";
+    try { const j = await MM.llamar({accion: "taller_foto_ver", id: el.dataset.f}); if (!j.ok) throw new Error(j.error); S.fotos[el.dataset.f] = j.data; detalle(os, true); }
+    catch(e){ el.textContent = "Error"; }
+  });
+  if (!refrescar) $("dd").showModal();
+}
+$("fd").onsubmit = async ev => {
+  ev.preventDefault();
+  const err = $("d-err"); err.hidden = true; $("d-ok").disabled = true;
+  try {
+    const s = S.data.servicios.find(x => x.os === S.sel);
+    const datos = {accion: "taller_guardar", os: S.sel, estado: $("d-estado").value, tecnico: $("d-tec").value, diagnostico: $("d-diag").value,
+      manoObra: ($("d-mo").value || "").replace(/,/g, ""), repuestos: $("d-rep").value, prometida: $("d-prom").value || undefined};
+    if (s.tipo === "Garantía"){ datos.garantia = $("d-gar").value; datos.boleta = $("d-boleta").value; }
+    const j = await MM.llamar(datos);
+    if (!j.ok) throw new Error(j.error);
+    const files = [...$("d-foto").files];
+    if (files.length){ await subirFotos(S.sel, files, err); $("d-foto").value = ""; }
+    cargar(files.length ? await MM.llamar({accion: "taller_inicio"}) : j);
+    err.className = "msg good"; err.textContent = "Guardado."; err.hidden = false;
+    if ($("d-estado").value === "Listo" && s.estado !== "Listo" && s.celular) err.textContent = "Guardado. Avísale al cliente con el botón verde de WhatsApp.";
+  } catch(e){ err.className = "msg bad"; err.textContent = e.message; err.hidden = false; }
+  $("d-ok").disabled = false;
+};
+$("nuevo").onclick = () => { $("fn").reset(); $("n-err").hidden = true; $("n-tec").value = "wilman"; const t = new Date(Date.now() + 3 * 3600000 - new Date().getTimezoneOffset() * 60000); $("n-prom").value = t.toISOString().slice(0, 14) + "00"; $("dn").showModal(); };
+segs("n-tipo");
+$("f-vista").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.vista = b.dataset.v; $("f-vista").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); pintar(); });
+$("f-q").oninput = () => S.data && pintar();
+(async () => {
+  if (!MM.api || !MM.sesion || MM.sesion.herramientas.indexOf("taller") === -1) return;
+  try { cargar(await MM.llamar({accion: "taller_inicio"})); }
+  catch(e){ $("error").textContent = e.message; $("error").hidden = false; }
+  $("cargando").hidden = true;
+})();
+</script>
+</body>
+</html>

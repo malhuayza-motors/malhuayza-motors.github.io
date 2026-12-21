@@ -36,7 +36,13 @@
       icono: '<rect x="3.5" y="9" width="17" height="11.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M2.5 9h19M12 9v11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 9c-1.5-3.5-5.5-4.2-5.5-1.6C6.5 9 12 9 12 9zM12 9c1.5-3.5 5.5-4.2 5.5-1.6C17.5 9 12 9 12 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' },
     { id: "en-camino", ruta: "en-camino/", titulo: "En camino",
       desc: "Registra los pedidos de unidades cuya factura aún no llega: modelo, colores, cantidad y costo. Se marcan solos al llegar la factura.",
-      icono: '<path d="M2.5 7h11v9h-11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/>' }
+      icono: '<path d="M2.5 7h11v9h-11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17.5" r="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/>' },
+    { id: "pendientes", ruta: "pendientes/", titulo: "Pendientes",
+      desc: "Anota lo que tienes por hacer, con prioridad, lugar y fecha límite. Marca su avance y ciérralo cuando esté listo.",
+      icono: '<rect x="4" y="3.5" width="16" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 9l1.6 1.6L12.5 7.7M8 15l1.6 1.6 2.9-2.9M14.5 9.5H17M14.5 15.5H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
+    { id: "taller", ruta: "taller/", titulo: "Taller",
+      desc: "Registra cada moto que entra al taller con fotos, su avance hasta la entrega y avisa al cliente por WhatsApp cuando está lista.",
+      icono: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2l3.3 3.3 5.8-5.8a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.6-.7-.7-2.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>' }
   ];
   var src = document.currentScript && document.currentScript.src;
   var BASE = src ? new URL("..", src).href : "./";
