@@ -220,7 +220,8 @@ dialog.big{max-width:560px}
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const S = { data: null, vista: "activos", sel: null, fotos: {} };
+const S = { data: null, vista: "activos", sel: null, fotos: {}, idem: "", creado: "" };
+const nuevoIdem = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 const fmt = t => { if (!t) return ""; const s = String(t).replace("T", " "); const [f, h] = s.split(" "); const [y,m,d] = f.split("-"); return d + "/" + m + (h ? " " + h.slice(0,5) : ""); };
 const nombre = u => { const p = (S.data.equipo || []).find(x => x.usuario === u); return p ? p.nombre.split(" ")[0] : (u || "—"); };
 const ahoraLocal = () => { const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000); return d.toISOString().slice(0, 16); };
@@ -277,14 +278,21 @@ $("fn").onsubmit = async ev => {
   ev.preventDefault();
   const err = $("n-err"); err.hidden = true; $("n-ok").disabled = true;
   try {
-    const j = await MM.llamar({accion: "taller_guardar", cliente: $("n-cliente").value, celular: $("n-cel").value, modelo: $("n-modelo").value,
+    let os = S.creado, j = null;
+    if (!os){
+      j = await MM.llamar({accion: "taller_guardar", idem: S.idem, cliente: $("n-cliente").value, celular: $("n-cel").value, modelo: $("n-modelo").value,
       placa: $("n-placa").value, tipo: segVal("n-tipo"), pedido: $("n-pedido").value, prometida: $("n-prom").value, tecnico: $("n-tec").value});
-    if (!j.ok) throw new Error(j.error);
+      if (!j.ok) throw new Error(j.error);
+      os = S.creado = j.os;
+    }
     const files = [...$("n-fotos").files];
-    if (files.length) await subirFotos(j.os, files, err);
-    cargar(files.length ? await MM.llamar({accion: "taller_inicio"}) : j);
-    $("dn").close(); $("fn").reset();
-    alert("Orden " + j.os + " registrada. Dile al cliente su número de orden.");
+    if (files.length){
+      try { await subirFotos(os, files, err); }
+      catch(e){ $("n-ok").textContent = "Reintentar fotos"; throw new Error("La orden " + os + " ya quedó registrada, pero las fotos no se subieron (" + e.message + "). Toca «Reintentar fotos»; no se creará otra orden."); }
+    }
+    cargar(files.length || !j ? await MM.llamar({accion: "taller_inicio"}) : j);
+    $("dn").close(); $("fn").reset(); S.creado = "";
+    alert("Orden " + os + " registrada. Dile al cliente su número de orden.");
   } catch(e){ err.className = "msg bad"; err.textContent = e.message; err.hidden = false; }
   $("n-ok").disabled = false;
 };
@@ -330,7 +338,7 @@ $("fd").onsubmit = async ev => {
   } catch(e){ err.className = "msg bad"; err.textContent = e.message; err.hidden = false; }
   $("d-ok").disabled = false;
 };
-$("nuevo").onclick = () => { $("fn").reset(); $("n-err").hidden = true; $("n-tec").value = "wilman"; const t = new Date(Date.now() + 3 * 3600000 - new Date().getTimezoneOffset() * 60000); $("n-prom").value = t.toISOString().slice(0, 14) + "00"; $("dn").showModal(); };
+$("nuevo").onclick = () => { $("fn").reset(); S.idem = nuevoIdem(); S.creado = ""; $("n-ok").textContent = "Registrar ingreso"; $("n-err").hidden = true; $("n-tec").value = "wilman"; const t = new Date(Date.now() + 3 * 3600000 - new Date().getTimezoneOffset() * 60000); $("n-prom").value = t.toISOString().slice(0, 14) + "00"; $("dn").showModal(); };
 segs("n-tipo");
 $("f-vista").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.vista = b.dataset.v; $("f-vista").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); pintar(); });
 $("f-q").oninput = () => S.data && pintar();

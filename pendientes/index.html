@@ -228,7 +228,7 @@ function abrir(p){
   segSet("prio", p ? p.prioridad : "Media"); segSet("lugar", p ? p.lugar : "Dentro de tienda");
   $("sede").value = p && p.sede ? p.sede : "Jr. Américo Oré"; $("limite").value = p ? p.limite : "";
   $("asignado").value = p ? p.asignado : S.data.yo;
-  $("dlg-err").hidden = true; $("dlg").showModal(); setTimeout(() => $("titulo").focus(), 50);
+  $("dlg-err").hidden = true; S.idem = Date.now().toString(36) + Math.random().toString(36).slice(2, 10); $("dlg").showModal(); setTimeout(() => $("titulo").focus(), 50);
 }
 async function estado(id, est){
   let nota;
@@ -240,7 +240,7 @@ $("form").onsubmit = async ev => {
   ev.preventDefault();
   $("guardar").disabled = true; $("dlg-err").hidden = true;
   try {
-    cargar(await MM.llamar({accion: "pend_guardar", id: S.editando || "", titulo: $("titulo").value, detalle: $("detalle").value,
+    cargar(await MM.llamar({accion: "pend_guardar", idem: S.idem, id: S.editando || "", titulo: $("titulo").value, detalle: $("detalle").value,
       prioridad: segVal("prio"), lugar: segVal("lugar"), sede: $("sede").value, limite: $("limite").value,
       asignado: S.data.admin ? $("asignado").value : S.data.yo}));
     $("dlg").close();

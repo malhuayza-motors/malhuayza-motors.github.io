@@ -149,11 +149,25 @@
     ".mm-box .nv-login-verso{margin:4px 0 0;padding-top:12px;border-top:1px dashed #E2C77E;font-size:13.5px!important;font-style:italic;color:#6B5313!important;text-align:center}",
     ".nv-login-verso b{display:block;font-style:normal;color:#9A7310;font-size:12px;letter-spacing:.06em;margin-top:3px}",
     ".mm-box .nv-login-tit{color:#B70F17;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px!important}",
+    "html.nv-quieto *,html.nv-quieto *::before,html.nv-quieto *::after{animation-play-state:paused!important}html.nv-quieto .nv-lienzo{visibility:hidden}",
     "@media print{.nv-luces,.nv-cielo,.nv-estrella,.nv-franja,.nv-banner,.nv-aviso,.nv-lienzo,.nv-boton{display:none!important}}"
   ].join("\n");
   var st = document.createElement("style"); st.id = "nv-css"; st.textContent = css;
   (document.head || document.documentElement).appendChild(st);
   if (animar) document.documentElement.classList.add("nv-anim");
+
+  /* Mientras alguien escribe o tiene un formulario abierto, las animaciones se pausan
+     para que el teclado no se ponga lento en celulares (iPhone). */
+  function revisarQuieto(){
+    var a = document.activeElement, html = document.documentElement;
+    var q = !!(document.querySelector("dialog[open]") || (a && a.matches && a.matches("input,textarea,select,[contenteditable]")));
+    if (q === html.classList.contains("nv-quieto")) return;
+    html.classList.toggle("nv-quieto", q);
+    if (!q && window.__nvArranca) window.__nvArranca();
+  }
+  document.addEventListener("focusin", revisarQuieto);
+  document.addEventListener("focusout", function(){ setTimeout(revisarQuieto, 60); });
+  document.addEventListener("close", function(){ setTimeout(revisarQuieto, 60); }, true);
 
   /* ---------- Piezas reutilizables ---------- */
   function cielo(n){
@@ -372,7 +386,7 @@
         estrella(c.x, c.y, c.r * (.6 + vida * .6), c.col, Math.max(0, vida));
       }
       ctx.globalAlpha = 1;
-      if ((animar || chispas.length) && !document.hidden){ requestAnimationFrame(cuadro); }
+      if ((animar || chispas.length) && !document.hidden && !document.documentElement.classList.contains("nv-quieto")){ requestAnimationFrame(cuadro); }
       else { corriendo = false; ctx.clearRect(0, 0, W, Hh); }
     }
     function arranca(){ if (!corriendo){ corriendo = true; ultimo = 0; requestAnimationFrame(cuadro); } }
