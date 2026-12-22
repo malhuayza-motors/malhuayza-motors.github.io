@@ -160,7 +160,7 @@ function pintar(){
   const [y, m] = D.hoy.split("-");
   $("t-mes").textContent = "Avance de " + MESES[Number(m) - 1] + " " + y;
   $("bono").innerHTML = MMAvance.bono(r.bono);
-  $("inds").innerHTML = r.indicadores.map(MMAvance.barra).join("");
+  $("inds").innerHTML = r.indicadores.map(x => MMAvance.barra(x, 0, 0, {pct: true})).join("");
   $("metas-nota").textContent = (r.metasDesde ? r.metasDesde + " " : "") + "La flecha azul marca cuánto deberías llevar hoy para llegar a la meta. Solo tú, David y Pelayo ven este avance.";
   $("sec-avance").hidden = false;
   const t = D.tareas;

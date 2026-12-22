@@ -34,15 +34,23 @@
     return String(Math.round(v * 10) / 10);
   }
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
-  function barra(i){
+  /* Para los colaboradores, las metas en soles se muestran como % de la meta (sin montos). */
+  function enPorcentaje(i){
+    if (i.unidad !== "S/" || !i.meta) return i;
+    var c = function(v){ return v == null ? null : Math.round(100 * v / i.meta); };
+    return Object.assign({}, i, { unidad: "% meta", valor: c(i.valor), min: c(i.min), meta: 100, sup: c(i.sup), ritmo: i.ritmo == null ? null : c(i.ritmo) });
+  }
+  function barra(i, k, a, opt){
+    if (opt && opt.pct) i = enPorcentaje(i);
+    var pm = i.unidad === "% meta";
     var pct = i.unidad === "%";
     var max = pct ? 100 : Math.max(i.sup * 1.12, i.valor || 0, 1);
     var pos = function(v){ return Math.max(0, Math.min(100, 100 * v / max)); };
     var cls = i.nivel === "sin datos" ? "sin" : i.nivel;
-    var unidad = pct ? "%" : i.unidad === "S/" ? "" : " " + i.unidad;
+    var unidad = pct || pm ? "%" : i.unidad === "S/" ? "" : " " + i.unidad;
     var marcas = [["Mín.", i.min], ["Meta", i.meta], ["Sup.", i.sup]].filter(function(m, k, a){ return !(pct && k === 2 && m[1] >= 100 && a[1][1] >= 100); })
       .map(function(m){ return '<i class="av-mk" style="left:' + pos(m[1]) + '%"></i>'; }).join("");
-    var f = function(v){ return i.unidad === "S/" ? "S/ " + Math.round(v / 1000) + "k" : v + (pct ? "%" : ""); };
+    var f = function(v){ return i.unidad === "S/" ? "S/ " + Math.round(v / 1000) + "k" : v + (pct || pm ? "%" : ""); };
     var leyenda = '<div class="av-ley"><span>Mínimo <b>' + f(i.min) + '</b></span><span>Meta <b>' + f(i.meta) + '</b></span><span>Superior <b>' + f(i.sup) + "</b></span></div>";
     var ritmo = i.ritmo != null ? '<i class="av-rt" style="left:' + pos(i.ritmo) + '%" title="Ritmo para la meta"></i>' : "";
     var nota = [];
