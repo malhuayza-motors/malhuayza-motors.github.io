@@ -305,7 +305,7 @@ $("fn").onsubmit = async ev => {
     }
     cargar(files.length || !j ? await MM.llamar({accion: "taller_inicio"}) : j);
     $("dn").close(); $("fn").reset(); S.creado = "";
-    alert("Orden " + os + " registrada. Dile al cliente su número de orden.");
+    alert("Orden " + os + " registrada. Dile al cliente su número de orden y que, cuando esté lista, tiene 24 horas para recogerla; después se cobra S/ 5 por día de cochera.");
   } catch(e){ err.className = "msg bad"; err.textContent = e.message; err.hidden = false; }
   $("n-ok").disabled = false;
 };
@@ -323,7 +323,7 @@ function detalle(os, refrescar){
   $("d-hist").textContent = s.historial || "";
   const cel = String(s.celular || "").replace(/\D/g, "");
   $("d-wa").hidden = !cel;
-  $("d-wa").href = "https://wa.me/51" + cel.slice(-9) + "?text=" + encodeURIComponent(`Hola ${String(s.cliente).split(" ")[0]}, le saludamos de Malhuayza Motors. Su moto ${s.modelo}${s.placa ? " (" + s.placa + ")" : ""} ya está lista. Puede recogerla en el taller de Jr. Américo Oré 145, de lunes a sábado de 8:00 a.m. a 7:00 p.m. Orden: ${s.os}.`);
+  $("d-wa").href = "https://wa.me/51" + cel.slice(-9) + "?text=" + encodeURIComponent(`Hola ${String(s.cliente).split(" ")[0]}, le saludamos de Malhuayza Motors. Su moto ${s.modelo}${s.placa ? " (" + s.placa + ")" : ""} ya está lista. Puede recogerla en el taller de Jr. Américo Oré 145, de lunes a sábado de 8:00 a.m. a 7:00 p.m. Tiene 24 horas para recogerla; luego se cobra S/ 5 por día de cochera. Orden: ${s.os}.`);
   $("d-err").hidden = true;
   $("d-fotos").innerHTML = s.fotos.map(id => S.fotos[id] ? `<img src="${S.fotos[id]}" alt="">` : `<span class="ph" data-f="${id}">Ver foto</span>`).join("") || '<span class="hint">Sin fotos</span>';
   $("d-fotos").querySelectorAll("[data-f]").forEach(el => el.onclick = async () => {
