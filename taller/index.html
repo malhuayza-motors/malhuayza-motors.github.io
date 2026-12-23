@@ -67,6 +67,7 @@ input.err{border-color:var(--bad);background:var(--bad-bg)}
 .tag.falta{background:var(--bad-bg);color:var(--bad)}
 .tag.pend{background:var(--warn-bg);color:var(--warn)}
 .tag.cerr{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.tag.ok{background:var(--good-bg);color:var(--good)}
 button.d{cursor:pointer}
 button.d:hover{border-color:var(--accent)}
 dialog{border:0;border-radius:14px;padding:0;max-width:420px;width:calc(100% - 32px);background:var(--panel);color:var(--fg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
@@ -134,6 +135,11 @@ dialog.big{max-width:560px}
 .hist{font-size:12.5px;color:var(--muted);white-space:pre-wrap;margin:0;background:var(--soft);border-radius:8px;padding:8px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px}
 .kv span{color:var(--muted)}
+.cb{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;cursor:pointer}
+.cb input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.ck{display:grid;gap:8px}
+.ck .cb{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--soft);font-weight:500}
+h3.sub{font-family:var(--f-display);font-size:20px;margin:10px 0 0}
 .wa{background:#1FA855;color:#fff;border-color:#1FA855}
 </style>
 <!-- Vista previa al compartir el link (WhatsApp, Facebook). La imagen se cambia en comun/vista-previa.jpg -->
@@ -172,12 +178,34 @@ dialog.big{max-width:560px}
     <div class="chips" id="f-vista">
       <button class="chip" data-v="activos" aria-pressed="true">En taller</button>
       <button class="chip" data-v="entregados" aria-pressed="false">Entregados</button>
+      <button class="chip" data-v="armado" aria-pressed="false">Armado de motos</button>
     </div>
     <button class="btn primary" id="nuevo" type="button">+ Recibir moto</button>
   </div>
   <label class="f">Buscar<input id="f-q" placeholder="Cliente, placa, modelo u OS…" autocomplete="off"></label>
   <div class="lista" id="lista"></div>
+  <div id="arm" hidden>
+    <p class="hint">Cada moto que llega a tienda se arma con el checklist y 2 o 3 fotos. Queda registrado quién la armó; David o Pelayo la revisan.</p>
+    <div class="msg warn" id="arm-carg" hidden>Cargando…</div>
+    <h3 class="sub">Por armar</h3>
+    <div class="lista" id="arm-por"></div>
+    <h3 class="sub">Armadas (últimos 60 días)</h3>
+    <div class="lista" id="arm-hechas"></div>
+  </div>
 </div>
+
+<dialog id="da" class="big">
+  <form class="dlg" id="fa" method="dialog">
+    <h3 id="a-t">Registrar armado</h3>
+    <p class="hint">Marca cada punto solo después de revisarlo.</p>
+    <div class="ck" id="a-ck"></div>
+    <label class="f">¿Te ayudó alguien? (opcional)<select id="a-ayu"></select></label>
+    <label class="f">Nota (opcional)<textarea id="a-nota" maxlength="300" placeholder="Ej.: se cambió un foco que llegó quemado"></textarea></label>
+    <label class="f">Fotos de la moto armada (mínimo 2: frente y costado)<input type="file" id="a-fotos" accept="image/*" capture="environment" multiple data-keep-accept></label>
+    <div class="msg bad" id="a-err" hidden></div>
+    <div class="acciones"><button class="btn" type="button" data-cerrar="da">Cancelar</button><button class="btn primary" type="submit" id="a-ok">Registrar armado</button></div>
+  </form>
+</dialog>
 
 <dialog id="dn" class="big">
   <form class="dlg" id="fn" method="dialog">
@@ -194,6 +222,8 @@ dialog.big{max-width:560px}
       <label class="f">Entrega prometida<input type="datetime-local" id="n-prom" required></label>
       <label class="f">Técnico<select id="n-tec"></select></label>
     </div>
+    <label class="cb"><input type="checkbox" id="n-recl"> Vuelve por reclamo o retrabajo de un servicio anterior</label>
+    <p class="hint">Las garantías se registran aquí el mismo día que llega el cliente.</p>
     <label class="f">Fotos de cómo llega la moto (rayones, golpes)<input type="file" id="n-fotos" accept="image/*" capture="environment" multiple></label>
     <p class="hint">Toma 2 a 4 fotos: los costados, el tablero y cualquier golpe. Sirven ante cualquier reclamo.</p>
     <div class="msg bad" id="n-err" hidden></div>
@@ -224,6 +254,7 @@ dialog.big{max-width:560px}
       <label class="f">Entrega prometida<input type="datetime-local" id="d-prom"></label>
     </div>
     <label class="f">Repuestos usados<textarea id="d-rep" maxlength="800" placeholder="Ej.: 1 filtro de aceite, 1 L aceite 20W50"></textarea></label>
+    <label class="cb"><input type="checkbox" id="d-recl"> Volvió por reclamo o retrabajo de un servicio anterior</label>
     <p class="hint">La mano de obra se cobra en caja junto con lo del día; aquí solo queda anotada para saber cuánto deja el taller.</p>
     <details><summary class="hint">Historial</summary><p class="hist" id="d-hist"></p></details>
     <div class="msg bad" id="d-err" hidden></div>
@@ -299,7 +330,7 @@ $("fn").onsubmit = async ev => {
     let os = S.creado, j = null;
     if (!os){
       j = await MM.llamar({accion: "taller_guardar", idem: S.idem, cliente: $("n-cliente").value, celular: $("n-cel").value, modelo: $("n-modelo").value,
-      placa: $("n-placa").value, tipo: segVal("n-tipo"), pedido: $("n-pedido").value, prometida: $("n-prom").value, tecnico: $("n-tec").value});
+      placa: $("n-placa").value, tipo: segVal("n-tipo"), pedido: $("n-pedido").value, prometida: $("n-prom").value, tecnico: $("n-tec").value, reclamo: $("n-recl").checked});
       if (!j.ok) throw new Error(j.error);
       os = S.creado = j.os;
     }
@@ -326,6 +357,7 @@ function detalle(os, refrescar){
   $("d-mo").value = s.manoObra === "" || s.manoObra == null ? "" : s.manoObra; $("d-rep").value = s.repuestos || "";
   $("d-prom").value = s.prometida ? String(s.prometida).replace(" ", "T").slice(0, 16) : "";
   $("d-hist").textContent = s.historial || "";
+  $("d-recl").checked = !!s.reclamo;
   const cel = String(s.celular || "").replace(/\D/g, "");
   $("d-wa").hidden = !cel;
   $("d-wa").href = "https://wa.me/51" + cel.slice(-9) + "?text=" + encodeURIComponent(`Hola ${String(s.cliente).split(" ")[0]}, le saludamos de Malhuayza Motors. Su moto ${s.modelo}${s.placa ? " (" + s.placa + ")" : ""} ya está lista. Puede recogerla en el taller de Jr. Américo Oré 145, de lunes a sábado de 8:00 a.m. a 7:00 p.m. Tiene 24 horas para recogerla; luego se cobra S/ 5 por día de cochera. Orden: ${s.os}.`);
@@ -344,7 +376,7 @@ $("fd").onsubmit = async ev => {
   try {
     const s = S.data.servicios.find(x => x.os === S.sel);
     const datos = {accion: "taller_guardar", os: S.sel, estado: $("d-estado").value, tecnico: $("d-tec").value, diagnostico: $("d-diag").value,
-      manoObra: ($("d-mo").value || "").replace(/,/g, ""), repuestos: $("d-rep").value, prometida: $("d-prom").value || undefined};
+      manoObra: ($("d-mo").value || "").replace(/,/g, ""), repuestos: $("d-rep").value, prometida: $("d-prom").value || undefined, reclamo: $("d-recl").checked};
     if (s.tipo === "Garantía"){ datos.garantia = $("d-gar").value; datos.boleta = $("d-boleta").value; }
     const j = await MM.llamar(datos);
     if (!j.ok) throw new Error(j.error);
@@ -358,7 +390,53 @@ $("fd").onsubmit = async ev => {
 };
 $("nuevo").onclick = () => { $("fn").reset(); S.idem = nuevoIdem(); S.creado = ""; $("n-ok").textContent = "Registrar ingreso"; $("n-err").hidden = true; $("n-tec").value = "wilman"; const t = new Date(Date.now() + 3 * 3600000 - new Date().getTimezoneOffset() * 60000); $("n-prom").value = t.toISOString().slice(0, 14) + "00"; $("dn").showModal(); };
 segs("n-tipo");
-$("f-vista").querySelectorAll(".chip").forEach(b => b.onclick = () => { S.vista = b.dataset.v; $("f-vista").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); pintar(); });
+$("f-vista").querySelectorAll(".chip").forEach(b => b.onclick = () => {
+  S.vista = b.dataset.v; $("f-vista").querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const arm = S.vista === "armado";
+  $("arm").hidden = !arm; $("lista").hidden = arm; $("f-q").closest("label").hidden = arm; $("nuevo").hidden = arm;
+  if (arm) cargarArmado(); else pintar();
+});
+/* ---------- Armado de motos ---------- */
+const A = { data: null, sel: null, fotos: {} };
+async function cargarArmado(){
+  $("arm-carg").hidden = false;
+  try { const j = await MM.llamar({accion: "armado_inicio"}); if (!j.ok) throw new Error(j.error); A.data = j; pintarArmado(); }
+  catch(e){ $("arm-por").innerHTML = `<div class="msg bad">${esc(e.message)}</div>`; }
+  $("arm-carg").hidden = true;
+}
+const EST_A = { "Por revisar": "Por revisar", "Aprobado": "Aprobado", "Observado": "Observado" };
+function pintarArmado(){
+  const d = A.data, nom = u => String(u || "").split(" + ").map(x => { const p = d.equipo.find(e => e.usuario === x); return p ? p.nombre.split(" ")[0] : x; }).join(" + ");
+  $("arm-por").innerHTML = d.porArmar.length ? d.porArmar.map(u => `<button class="os" type="button" data-u="${esc(u.id)}"><span class="n">${esc(u.id)}</span><span class="e"><span class="tag pend">Por armar</span></span>
+    <span class="m">${esc(u.modelo)} · ${esc(u.color)}</span><span class="pr">Llegó ${esc(fmt(u.llegada))}</span></button>`).join("") : '<p class="hint">No hay motos pendientes de armar.</p>';
+  $("arm-por").querySelectorAll("[data-u]").forEach(b => b.onclick = () => abrirArmado(d.porArmar.find(x => x.id === b.dataset.u)));
+  $("arm-hechas").innerHTML = d.armados.length ? d.armados.map(a => `<div class="os" style="cursor:default"><span class="n">${esc(a.unidad)}</span><span class="e"><span class="tag ${a.estado === "Aprobado" ? "ok" : a.estado === "Observado" ? "falta" : "pend"}">${esc(EST_A[a.estado] || a.estado)}</span></span>
+    <span class="m">${esc(a.modelo)}</span><span class="pr">${esc(nom(a.armadoPor))} · ${esc(fmt(a.fecha))}</span>${a.observacion ? `<span class="c" style="grid-column:1/-1">${esc(a.observacion)}</span>` : ""}</div>`).join("") : '<p class="hint">Todavía no hay armados registrados.</p>';
+}
+function abrirArmado(u){
+  A.sel = u; $("fa").reset(); $("a-err").hidden = true;
+  $("a-t").textContent = "Armado · " + u.id + " " + u.modelo + " " + u.color;
+  $("a-ck").innerHTML = A.data.checklist.map((c, i) => `<label class="cb"><input type="checkbox" data-i="${i}"> ${esc(c)}</label>`).join("");
+  $("a-ayu").innerHTML = '<option value="">Nadie, lo armé solo(a)</option>' + A.data.equipo.filter(x => x.usuario !== A.data.yo).map(x => `<option value="${esc(x.usuario)}">${esc(x.nombre)}</option>`).join("");
+  $("da").showModal();
+}
+$("fa").onsubmit = async ev => {
+  ev.preventDefault();
+  const err = $("a-err"), ok = $("a-ok"); err.hidden = true;
+  const ck = [...$("a-ck").querySelectorAll("input")].map(x => x.checked), files = [...$("a-fotos").files];
+  const falla = t => { err.className = "msg bad"; err.textContent = t; err.hidden = false; };
+  if (ck.some(x => !x)) return falla("Marca todos los puntos del checklist.");
+  if (files.length < 2) return falla("Toma al menos 2 fotos de la moto armada.");
+  ok.disabled = true; err.className = "msg warn"; err.textContent = "Preparando fotos…"; err.hidden = false;
+  try {
+    const fotos = []; for (const f of files.slice(0, 4)) fotos.push(await comprimir(f));
+    err.textContent = "Enviando…";
+    const j = await MM.llamar({accion: "armado_guardar", unidad: A.sel.id, checklist: ck, ayudante: $("a-ayu").value, nota: $("a-nota").value, fotos});
+    if (!j.ok) throw new Error(j.error);
+    A.data = j; pintarArmado(); $("da").close();
+  } catch(e){ falla(e.message); }
+  ok.disabled = false;
+};
 $("f-q").oninput = () => S.data && pintar();
 (async () => {
   if (!MM.api || !MM.sesion || MM.sesion.herramientas.indexOf("taller") === -1) return;

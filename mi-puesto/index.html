@@ -141,6 +141,33 @@ h2{font-family:var(--f-display);font-size:22px;margin:6px 0 0;letter-spacing:.02
     <div class="stack" id="inds"></div>
     <p class="nota" id="metas-nota"></p>
   </section>
+  <section class="stack" id="sec-rec" hidden>
+    <h2>Recepción de mercadería</h2>
+    <p class="hint">Cuando llegue mercadería, revísala contra la guía o factura, toma la foto de lo recibido y de la guía, y regístrala aquí el mismo día.</p>
+    <div class="stack" id="rec-pend"></div>
+    <button class="btn" type="button" id="rec-nueva">+ Registrar una recepción que no está en la lista</button>
+    <div class="card" id="rec-form" hidden>
+      <p class="label" id="rec-tit">Nueva recepción</p>
+      <div class="grid2" id="rec-datos">
+        <label class="f">Proveedor<input id="rec-prov" autocomplete="off" placeholder="Ej.: JCH, ULTRA, BJR"></label>
+        <label class="f">N.° de guía o factura<input id="rec-fac" autocomplete="off"></label>
+      </div>
+      <label class="btn">📷 Foto de la mercadería recibida<input type="file" accept="image/*" capture="environment" multiple data-keep-accept id="rec-f1" hidden></label>
+      <div class="hint" id="rec-f1t">Sin foto todavía.</div>
+      <label class="btn">📷 Foto de la guía o factura<input type="file" accept="image/*" capture="environment" data-keep-accept id="rec-f2" hidden></label>
+      <div class="hint" id="rec-f2t">Sin foto todavía.</div>
+      <p class="label">¿Llegó todo completo y en buen estado?</p>
+      <div class="seg" id="rec-conf"><button type="button" data-v="1">Sí, conforme</button><button type="button" data-v="0">No, hay observaciones</button></div>
+      <label class="f" id="rec-obsl" hidden>¿Qué faltó o llegó dañado?<textarea id="rec-obs"></textarea></label>
+      <div class="msg" id="rec-msg" hidden></div>
+      <div class="grid2"><button class="btn" type="button" id="rec-cancel">Cancelar</button><button class="btn primary" type="button" id="rec-env">Registrar recepción</button></div>
+    </div>
+    <div class="stack" id="rec-recientes"></div>
+  </section>
+  <section class="stack" id="sec-docs" hidden>
+    <h2>Mis documentos</h2>
+    <div class="lnk" id="docs"></div>
+  </section>
   <section class="stack" id="sec-pend" hidden>
     <h2>Mis pendientes</h2>
     <div class="lnk" id="pend"></div>
@@ -213,7 +240,75 @@ async function cargar(){
   } catch(e){ $("error").textContent = e.message; $("error").hidden = false; }
   $("cargando").hidden = true;
 }
-if (MM.api && MM.sesion && MM.sesion.herramientas.indexOf("mi-puesto") !== -1) cargar(); else $("cargando").hidden = true;
+/* ---------- Recepción de mercadería ---------- */
+let REC = null, recSel = null, recConf = null;
+function pintarRec(){
+  $("sec-rec").hidden = !REC.puede;
+  if (!REC.puede) return;
+  $("rec-pend").innerHTML = REC.pendientes.length ? REC.pendientes.map((r, k) => `<div class="tk"><div class="r1"><div><div class="t">${esc(r.proveedor)} · ${esc(r.factura || "sin número")}</div>
+    <div class="s">Por recibir · registrada ${esc(String(r.creado).slice(0, 10))}${r.items ? " · " + esc(r.items) : ""}</div></div><span class="es Pendiente">Por recibir</span></div>
+    <button class="btn primary" type="button" data-k="${k}">Registrar recepción</button></div>`).join("") : '<p class="hint">No hay mercadería pendiente de recibir.</p>';
+  $("rec-pend").querySelectorAll("button[data-k]").forEach(b => b.onclick = () => abrirRec(REC.pendientes[b.dataset.k]));
+  $("rec-recientes").innerHTML = REC.recientes.length ? '<p class="label">Últimas recepciones</p>' + REC.recientes.slice(0, 6).map(r => `<div class="tk"><div class="r1"><div><div class="t">${esc(r.proveedor)} · ${esc(r.factura || "")}</div>
+    <div class="s">${esc(r.recibido)} · ${esc(r.recibidoPor)}${r.revisadoPor ? " · revisada por " + esc(r.revisadoPor) : ""}</div></div>
+    <span class="es ${r.estado === "Recibida conforme" ? "Aprobada" : "Atrasada"}">${esc(r.estado)}</span></div>${r.observaciones ? `<div class="s">${esc(r.observaciones)}</div>` : ""}</div>`).join("") : "";
+}
+function abrirRec(r){
+  recSel = r || null; recConf = null;
+  $("rec-tit").textContent = r ? "Recepción: " + r.proveedor + " " + (r.factura || "") : "Nueva recepción";
+  $("rec-datos").hidden = false;
+  $("rec-prov").value = r ? r.proveedor : ""; $("rec-prov").disabled = !!r;
+  $("rec-fac").value = r ? (r.factura || "") : "";
+  ["rec-f1", "rec-f2"].forEach(id => { $(id).value = ""; $(id + "t").textContent = "Sin foto todavía."; });
+  $("rec-obs").value = ""; $("rec-obsl").hidden = true; $("rec-msg").hidden = true;
+  $("rec-conf").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  $("rec-form").hidden = false; $("rec-form").scrollIntoView({behavior: "smooth", block: "start"});
+}
+$("rec-nueva").onclick = () => abrirRec(null);
+$("rec-cancel").onclick = () => { $("rec-form").hidden = true; };
+["rec-f1", "rec-f2"].forEach(id => $(id).onchange = () => { const n = $(id).files.length; $(id + "t").textContent = n ? n + (n === 1 ? " foto lista." : " fotos listas.") : "Sin foto todavía."; });
+$("rec-conf").querySelectorAll("button").forEach(b => b.onclick = () => {
+  recConf = b.dataset.v === "1";
+  $("rec-conf").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  $("rec-obsl").hidden = recConf;
+});
+$("rec-env").onclick = async () => {
+  const msg = $("rec-msg"), btn = $("rec-env");
+  const f1 = [...$("rec-f1").files], f2 = [...$("rec-f2").files];
+  const falla = t => { msg.className = "msg bad"; msg.textContent = t; msg.hidden = false; };
+  if (!recSel && !$("rec-prov").value.trim()) return falla("Escribe el proveedor.");
+  if (!f1.length) return falla("Falta la foto de la mercadería.");
+  if (!f2.length) return falla("Falta la foto de la guía o factura.");
+  if (recConf === null) return falla("Indica si llegó todo conforme.");
+  if (!recConf && !$("rec-obs").value.trim()) return falla("Escribe qué faltó o llegó dañado.");
+  btn.disabled = true; msg.className = "msg warn"; msg.hidden = false; msg.textContent = "Preparando fotos…";
+  try {
+    const fotos = [];
+    for (const f of f1.concat(f2).slice(0, 6)) fotos.push(await comprimir(f));
+    msg.textContent = "Enviando…";
+    const j = await MM.llamar({accion: "rec_guardar", id: recSel ? recSel.id : "", proveedor: $("rec-prov").value, factura: $("rec-fac").value,
+      conforme: recConf, observaciones: $("rec-obs").value, fotos: fotos});
+    if (!j.ok) throw new Error(j.error);
+    REC = j; pintarRec();
+    msg.className = "msg good"; msg.textContent = "¡Recepción registrada!";
+    setTimeout(() => { $("rec-form").hidden = true; }, 1200);
+  } catch(e){ falla(e.message); }
+  btn.disabled = false;
+};
+async function cargarRec(){
+  try { const j = await MM.llamar({accion: "rec_inicio"}); if (j.ok){ REC = j; pintarRec(); } } catch(e){}
+}
+async function cargarDocs(){
+  try {
+    const j = await MM.llamar({accion: "docs_estado"});
+    if (!j.ok) return;
+    const todos = j.firmados.concat(j.pendientes);
+    if (!todos.length) return;
+    $("docs").innerHTML = todos.map(d => `<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.nombre.replace(/^(Perfil de Puesto|Guía del Puesto|Guía de Uso) - /, "$1: "))}</a>`).join("");
+    $("sec-docs").hidden = false;
+  } catch(e){}
+}
+if (MM.api && MM.sesion && MM.sesion.herramientas.indexOf("mi-puesto") !== -1){ cargar(); cargarRec(); cargarDocs(); } else $("cargando").hidden = true;
 </script>
 </body>
 </html>

@@ -172,6 +172,39 @@
       }
     }).catch(function(){});
 
+    /* Firma digital obligatoria: antes de usar las herramientas, cada colaborador acepta sus documentos
+       (perfil, guía, normas). Si cambia la versión de un documento, se vuelve a pedir. */
+    var DOCS_OK = "mm-docs-ok-" + sesion.usuario;
+    var okDocs = false; try { okDocs = sessionStorage.getItem(DOCS_OK) === "1"; } catch(e){}
+    if (!sesion.admin && !okDocs){
+      llamar({accion: "docs_estado"}).then(function(j){
+        if (!j || !j.ok) return;
+        if (!j.pendientes.length){ try { sessionStorage.setItem(DOCS_OK, "1"); } catch(e){} return; }
+        var mostrar = function(){
+          var cont = pantalla('<h2>Mis documentos</h2><p>Antes de usar las herramientas, lee cada documento y marca <b>Leí y acepto</b>.</p>' +
+            j.pendientes.map(function(d, i){
+              return '<div style="border:1px solid #D5DAE0;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">' +
+                '<div style="font-weight:600;font-size:14.5px">' + esc(d.nombre) + ' <span style="color:#5B6570;font-weight:400">v' + esc(d.version) + '</span></div>' +
+                '<a href="' + esc(d.url) + '" target="_blank" rel="noopener" style="text-align:left">Abrir documento</a>' +
+                '<label style="flex-direction:row;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:#16191D">' +
+                '<input type="checkbox" data-i="' + i + '" style="width:22px;height:22px"> Leí y acepto</label></div>';
+            }).join('') +
+            '<div class="err" id="mm-de" hidden></div><button type="button" id="mm-dok" disabled>Continuar</button>' +
+            '<a href="#" id="mm-dout">Cerrar sesión</a>');
+          var cks = cont.querySelectorAll('input[type=checkbox]'), btn = cont.querySelector('#mm-dok'), er = cont.querySelector('#mm-de');
+          cks.forEach(function(c){ c.onchange = function(){ btn.disabled = [].some.call(cks, function(x){ return !x.checked; }); }; });
+          cont.querySelector('#mm-dout').onclick = function(ev){ ev.preventDefault(); salir(); };
+          btn.onclick = function(){
+            btn.disabled = true; btn.textContent = "Guardando…"; er.hidden = true;
+            j.pendientes.reduce(function(p, d){ return p.then(function(){ return llamar({accion: "docs_aceptar", id: d.id}).then(function(r){ if (!r.ok) throw new Error(r.error || "No se pudo guardar."); }); }); }, Promise.resolve())
+              .then(function(){ try { sessionStorage.setItem(DOCS_OK, "1"); } catch(e){} cont.remove(); document.documentElement.classList.remove("mm-bloq"); })
+              .catch(function(err){ er.textContent = err.message; er.hidden = false; btn.disabled = false; btn.textContent = "Continuar"; });
+          };
+        };
+        if (document.body) mostrar(); else document.addEventListener("DOMContentLoaded", mostrar);
+      }).catch(function(){});
+    }
+
     var chip = function(flotante){
       var c = document.createElement("div");
       c.className = "mm-user" + (flotante ? " flot" : "");

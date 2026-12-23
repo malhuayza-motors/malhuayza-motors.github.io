@@ -44,14 +44,16 @@
     if (opt && opt.pct) i = enPorcentaje(i);
     var pm = i.unidad === "% meta";
     var pct = i.unidad === "%";
-    var max = pct ? 100 : Math.max(i.sup * 1.12, i.valor || 0, 1);
+    var max = pct ? 100 : i.inv ? Math.max(i.min * 1.4, i.valor || 0, 1) : Math.max(i.sup * 1.12, i.valor || 0, 1);
     var pos = function(v){ return Math.max(0, Math.min(100, 100 * v / max)); };
     var cls = i.nivel === "sin datos" ? "sin" : i.nivel;
     var unidad = pct || pm ? "%" : i.unidad === "S/" ? "" : " " + i.unidad;
     var marcas = [["Mín.", i.min], ["Meta", i.meta], ["Sup.", i.sup]].filter(function(m, k, a){ return !(pct && k === 2 && m[1] >= 100 && a[1][1] >= 100); })
       .map(function(m){ return '<i class="av-mk" style="left:' + pos(m[1]) + '%"></i>'; }).join("");
     var f = function(v){ return i.unidad === "S/" ? "S/ " + Math.round(v / 1000) + "k" : v + (pct || pm ? "%" : ""); };
-    var leyenda = '<div class="av-ley"><span>Mínimo <b>' + f(i.min) + '</b></span><span>Meta <b>' + f(i.meta) + '</b></span><span>Superior <b>' + f(i.sup) + "</b></span></div>";
+    var leyenda = i.inv
+      ? '<div class="av-ley"><span>Menos es mejor ·</span><span>Aceptable <b>hasta ' + f(i.min) + '</b></span><span>Meta <b>hasta ' + f(i.meta) + '</b></span><span>Superior <b>hasta ' + f(i.sup) + "</b></span></div>"
+      : '<div class="av-ley"><span>Mínimo <b>' + f(i.min) + '</b></span><span>Meta <b>' + f(i.meta) + '</b></span><span>Superior <b>' + f(i.sup) + "</b></span></div>";
     var ritmo = i.ritmo != null ? '<i class="av-rt" style="left:' + pos(i.ritmo) + '%" title="Ritmo para la meta"></i>' : "";
     var nota = [];
     if (i.ritmo != null && i.valor != null){
